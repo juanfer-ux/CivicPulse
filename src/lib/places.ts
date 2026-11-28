@@ -32,5 +32,13 @@ export const orderPlaces = (list: Place[]) => [...list].sort((a, b) => Number(LO
 const FALLBACK_N = 5
 export const shownCount = (ordered: Place[]) => ordered.filter((p) => p.dist <= NEAR_M && !LOW.has(p.label)).length || Math.min(FALLBACK_N, ordered.length)
 
+/** The places that could help explain why a recurrence keeps coming back (docs/ai-agent.md, the cause question), nearest first. Parking: what brings people who park (food, shops, bars, offices, car parks). Dumping: what produces waste (food, markets, building supplies, construction, waste points). */
+const CAUSE_LABELS: Record<string, string[]> = {
+  parking: ['parking', 'parking space', 'bar', 'pub', 'office', 'company'],
+  illegal_dumping: ['marketplace', 'supermarket', 'greengrocer', 'doityourself', 'hardware', 'construction', 'waste disposal', 'waste basket', 'recycling'],
+}
+export const causePlaces = (list: Place[], category: string) =>
+  list.filter((p) => p.kind === 'food' || (category === 'parking' && p.kind === 'shop') || CAUSE_LABELS[category]?.includes(p.label)).sort((a, b) => a.dist - b.dist)
+
 /** Metres between two points (flat approximation, fine under a few hundred metres). */
 export const metres = (aLat: number, aLng: number, bLat: number, bLng: number) => Math.hypot((bLat - aLat) * 111320, (bLng - aLng) * 111320 * Math.cos((aLat * Math.PI) / 180))

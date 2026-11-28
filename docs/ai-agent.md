@@ -35,7 +35,7 @@ Say "illegal dumping" or "parking" in the question to limit it to that category.
 
 Unsupported questions get an honest "I cannot answer that yet". The agent does not guess.
 
-## 🧭 Questions about the surroundings of an open recurrence (design; owner and agent, 2026-11-23; not built yet)
+## 🧭 Questions about the surroundings of an open recurrence (design; owner and agent, 2026-11-23; the cause question built 2026-11-28)
 "What is around this recurrence?" (row F above) is a **lookup**: it lists places. An operator analyzing a recurrence does not want an inventory, they want to know whether the surroundings change what they should do. So the agent should answer questions about **intent**, using the same stored places and the same tool (`tool_recurrence_places`), filtered and ordered by the recurrence's category and subtype.
 
 | What the operator is really asking | Question to mock | What the answer picks out |
@@ -49,7 +49,7 @@ How these answers behave:
 - 🥇 **They lead with the few places that matter,** not the nearest ones (this also fixes lists of 40 places). The kinds that matter first: education, health, transport, civic.
 - 🧑 **The person still decides.** The wording is "could explain" and "worth checking", never "this is the cause"; it is in the sentence itself, not in a disclaimer (disclaimers are not shown under answers since 2026-11-23).
 - 🔁 **Same machinery.** Same tool, same "Show places on map" button, same map layer; the planner (rule-based) maps these phrasings to the new answers, and "what is around this recurrence?" stays as the general fallback.
-- ⬜ **Build order:** 1. the priority question ("blocking or affecting anything important?"), which is about what the operator decides; 2. the cause question; 3. the help question. Not built: today only the fallback exists (`nearby` in `lib/agent.ts`).
+- 🟨 **Built:** the cause question (2026-11-28; `causePlaces` in `lib/places.ts`, `causesAnswer` in `lib/agent.ts`): it counts the matching places, lists the eight nearest and says they are worth checking, not that they are the cause; **Show places on map** still draws the nearest places of every kind. Offices are only recognized when the map labels them `office` or `company`. **Not built:** the priority question and the help question.
 
 ## 🗑️ Dumping questions from other angles (mock-up, 2026-11-27; not built)
 In Figma: **Quick Questions · Dumping Angles** (page Map & agent). Basis: the owner's research notes, the app's data and a web search (road access and vacant land appear as predictors in studies abroad; nothing solid on how often dumping returns after cleanup).
