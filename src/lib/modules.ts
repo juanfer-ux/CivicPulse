@@ -79,6 +79,9 @@ export const parseLayout = (raw: string | null): { placed: Placed[]; follow: boo
 export const isVisible = (p: Placed, follow: boolean, openId: string | null) => follow || p.target === openId
 export const inArea = (list: Placed[], area: Area, follow: boolean, openId: string | null) => list.filter((p) => p.area === area && isVisible(p, follow, openId)).sort((a, b) => a.pos - b.pos)
 
+/** What the map's areas show: the placed modules the open case offers. A timeline left on the map from a recurrence stays saved but hidden while an incident is open (bug, owner 2026-11-28). */
+export const dockedIn = (kind: 'recurrence' | 'incident' | null, list: Placed[], area: Area, follow: boolean, openId: string | null) => (kind ? inArea(list, area, follow, openId).filter((p) => modulesFor(kind).includes(p.type)) : [])
+
 /** How much a column pushes the map content aside: only while no recurrence is open (an open recurrence has its header across the top and the columns below it). */
 export const pushOf = (list: Placed[], area: 'left' | 'right', follow: boolean, openId: string | null, recurrenceOpen: boolean) => (!recurrenceOpen && inArea(list, area, follow, openId).length ? COLUMN_PUSH : 0)
 

@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
 import { DotsSixVertical, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-import { BOTTOM_H, COLUMN_MIN_H, COLUMN_NATURAL_H, COLUMN_W, DOCK_GAP, MODULES, fitsArea, inArea, shapeFor, suggestedArea, type Area, type Placed, HISTORY_W, homeModules, PANEL_TITLE } from '@/lib/modules'
+import { BOTTOM_H, COLUMN_MIN_H, COLUMN_NATURAL_H, COLUMN_W, DOCK_GAP, MODULES, dockedIn, fitsArea, shapeFor, suggestedArea, type Area, type Placed, HISTORY_W, homeModules, PANEL_TITLE } from '@/lib/modules'
 import type { Incident } from '@/lib/incidents'
 import type { ProblemDetailData, ProblemRow } from '@/lib/problems'
 import { useModules } from '@/components/modules/ModulesProvider'
-import { HistoryTitle } from '@/components/HistoryTitle'
+import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
 const NumbersModule = lazy(() => import('@/components/modules/NumbersModule'))
@@ -20,7 +20,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   const recurrenceOpen = openKind === 'recurrence'
   const flush = openKind !== null // an incident's modules sit exactly where a recurrence's do (owner, 2026-11-27)
   useEffect(() => setOpen({ id: openProblemId, kind: openKind }), [openProblemId, openKind, setOpen])
-  const mods = (a: Area) => (openKind ? inArea(placed, a, follow, openProblemId) : []) // modules show only while a recurrence or an incident is open, and take no room otherwise (owner, 2026-11-20); the layout is kept and saved
+  const mods = (a: Area) => dockedIn(openKind, placed, a, follow, openProblemId) // modules show only while a recurrence or an incident is open, and take no room otherwise (owner, 2026-11-20); the layout is kept and saved
   const [left, bottom] = [mods('left'), mods('bottom')]
   const home = openKind ? homeModules(openKind, placed, follow, openProblemId) : [] // the right sidebar's Modules window
   // the map recentres in the free area when a column appears or goes (the map itself does not resize)
@@ -89,10 +89,10 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   const sidebar = openKind && (
     <div data-col="right" data-float="" className="pointer-events-auto absolute z-20 hidden flex-col border-l border-l-(--neutral-500) bg-(--neutral-900) desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'var(--map-pad)', width: HISTORY_W }}>
       {recurrenceOpen && <div data-panel="history" ref={setRightSlot} className="min-h-0 flex-1 basis-0 [&>*]:h-full" style={{ order: modulesTop ? 2 : 1 }} />}
-      <section data-panel="modules" aria-label={PANEL_TITLE.modules} className={`flex min-h-0 flex-col ${recurrenceOpen ? `max-h-1/2 shrink-0 ${modulesTop ? 'border-b-2' : 'border-t-2'} border-(--neutral-400)` /* the line between the two windows is brighter than the others, whichever is on top (owner, 2026-11-29) */ : 'flex-1'}`} style={{ order: modulesTop ? 1 : 2 }}>
-        <HistoryTitle title={PANEL_TITLE.modules} icon="modules" panel={recurrenceOpen ? 'modules' : undefined} />
+      <section data-panel="modules" aria-label={PANEL_TITLE.modules} className={`flex min-h-0 flex-col ${recurrenceOpen ? `max-h-1/2 shrink-0 ${modulesTop ? 'border-b' : 'border-t'} border-(--neutral-600)` /* the 1 px `neutral-600` line between the two windows, whichever is on top (owner, 2026-11-28; 2 px before) */ : 'flex-1'}`} style={{ order: modulesTop ? 1 : 2 }}>
+        <ToolsWindowHeader title={PANEL_TITLE.modules} icon="modules" panel={recurrenceOpen ? 'modules' : undefined} />
         <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
-          <div className="flex flex-col gap-3 p-3">
+          <div className="flex flex-col gap-3 p-4">
             {home.map((type) => card({ type, area: 'right', target: openProblemId, pos: 0 }, 'right', true))}
             {!home.length && <p className="text-meta text-muted-foreground">Every module is on the map. Close one to bring it back.</p>}
           </div>
