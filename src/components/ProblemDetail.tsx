@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { BarList } from '@/components/BarList'
-import { HistoryTitle, type HistorySort } from '@/components/HistoryTitle'
+import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
 import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Wrench, X, UserCheck, type Icon, type IconWeight } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
@@ -31,8 +31,7 @@ export function ProblemDetail({
   event,
   newest,
   onClose,
-  ...sort
-}: HistorySort & {
+}: {
   newest?: Incident // the newest report, whose description and photos head the Overview card
   problem: ProblemRow
   event?: ProblemEvent // the latest status event, shown with the numbers
@@ -53,7 +52,7 @@ export function ProblemDetail({
       aria-label="Recurrence details"
       className={`max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none ${WIDE ? 'desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px)] desk:w-[330px] desk:flex-col desk:items-stretch desk:gap-2 desk:overflow-visible desk:rounded-none desk:border-0 desk:bg-transparent! desk:shadow-none' : 'desk:absolute desk:top-[calc(var(--map-pad)+var(--banner-offset,0px))] desk:left-(--col-left) desk:z-20 desk:max-h-[calc(100%-var(--map-pad)-var(--map-pad)-var(--banner-offset,0px))] desk:w-[400px] desk:rounded-sm desk:border desk:border-(--neutral-600) desk:bg-[color-mix(in_srgb,var(--neutral-700)_95%,transparent)]'}`}
     >
-      {WIDE && <div className="hidden desk:block desk:min-h-0 desk:overflow-y-auto desk:rounded-lg desk:shadow-lg"><Overview problem={problem} event={event} newest={newest} {...sort} /></div>} {/* the numbers (last reported, occurrences, returns, reports, interventions) float at the top left on every recurrence (owner, 2026-11-24) */}
+      {WIDE && <div className="hidden desk:block desk:min-h-0 desk:overflow-y-auto desk:rounded-lg desk:shadow-lg"><Overview problem={problem} event={event} newest={newest} /></div>} {/* the numbers (last reported, occurrences, returns, reports, interventions) float at the top left on every recurrence (owner, 2026-11-24) */}
       <div className={`flex flex-col gap-4 px-4 py-6 ${WIDE ? 'desk:hidden' : ''}`}>
         <header className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-1">
@@ -176,12 +175,12 @@ const moment = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'nu
 /** The summary of an open incident (Figma **Incident Overview**, owner 2026-11-28): the recurrence Overview's style with the incident's facts: three rows (occurred, reported, vehicle) and two tiles (AI confidence, validation). The reference, the AI's classification, uncertainty flags and the outcome are not in the Figma component; they stay so nothing the person needs to judge a report is lost. */
 export function IncidentOverview({ incident, localityName }: { incident: Incident; localityName: string | undefined }) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg bg-(--neutral-900)">
-      <HistoryTitle title="Overview" />
-      <div className="flex flex-col gap-4 p-3"> {/* Figma (owner, 2026-11-28): the address with the status pill 32 px to its right, 16 px to the description */}
+    <div className="flex flex-col gap-1 rounded-lg bg-(--neutral-900)">
+      <ToolsWindowHeader title="Overview" />
+      <div className="flex flex-col gap-4 p-4"> {/* Figma (owner, 2026-11-28): the address with the status pill 32 px to its right, 16 px to the description */}
         <div className="flex items-start gap-8">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h4 className="font-display-semi text-display-xs-strong whitespace-pre-line text-(--fg-emphasis)">{twoLines(incident.location_description)}</h4>
+            <h4 className="font-display-semi text-display-xs-strong text-(--fg-emphasis)">{incident.location_description}</h4>
             <p className="text-meta text-(--fg-secondary)">{incident.reference}{localityName ? ` · ${localityName}` : ''}</p>
           </div>
           <IncidentStatusPill group={groupOf(incident.status)} />
@@ -194,7 +193,7 @@ export function IncidentOverview({ incident, localityName }: { incident: Inciden
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-4 p-3">
+      <div className="flex flex-col gap-4 p-4">
         <MediaGallery incidentId={incident.id} cover />
         <OverviewRows closed rows={[
           { Icon: Calendar, label: 'Occurred', value: moment(incident.occurred_at) },
@@ -210,21 +209,20 @@ export function IncidentOverview({ incident, localityName }: { incident: Inciden
   )
 }
 
-/** The numbers of an open recurrence (Figma Overview, owner 2026-11-26): a `neutral-900` box (8 px radius): the history title row, then, 8 px in and 12 px apart, last report and the latest status event (a `neutral-600` line between them), then four equal 84 px tiles in two columns (the label, 12 px, the number; no icons since 2026-11-27) and a bar list (sample data for now). */
-export function Overview({ problem, event, newest, ...sort }: HistorySort & { problem: ProblemRow; event?: ProblemEvent; newest?: Incident }) {
+/** The numbers of an open recurrence (Figma Overview, owner 2026-11-26): a `neutral-900` box (8 px radius), no title row since 2026-11-28: the address, then, 8 px in and 12 px apart, last report and the latest status event (a `neutral-600` line between them), then four equal 84 px tiles in two columns (the label, 12 px, the number; no icons since 2026-11-27) and a bar list (sample data for now). */
+export function Overview({ problem, event, newest }: { problem: ProblemRow; event?: ProblemEvent; newest?: Incident }) {
   const [occ, ret, rep, int, last] = stats(problem)
   const rows = [{ Icon: last.Icon, label: last.label, value: last.value }, ...(event ? [{ Icon: event.kind === 'resolved' ? UserCheck : last.Icon, label: event.kind === 'resolved' ? 'Resolved by an operator' : 'Reopened by a new occurrence', value: day(event.created_at) }] : [])] // a person icon when an operator resolved it (owner, 2026-11-26)
   return (
-    <div className="hidden flex-col gap-2 rounded-lg bg-(--neutral-900) desk:flex">
-      <HistoryTitle title="Recurrence Overview" {...sort} />
-      <div className="flex flex-col gap-4 p-3"> {/* the address with the status pill at its right, and the newest report's description (owner's Figma, 2026-11-28; a recurrence has no description of its own) */}
-        <div className="flex items-start gap-8">
-          <h4 className="min-w-0 flex-1 font-display-semi text-display-xs-strong whitespace-pre-line text-(--fg-emphasis)">{twoLines(problem.location_description)}</h4>
+    <div className="hidden flex-col gap-1 rounded-lg bg-(--neutral-900) desk:flex">
+      <div className="flex flex-col gap-4 p-4"> {/* the address with the status pill at its right, and the newest report's description (owner's Figma, 2026-11-28; a recurrence has no description of its own) */}
+        <div className="flex items-start gap-8 py-2">
+          <h4 className="min-w-0 flex-1 font-display-semi text-display-xs-strong text-(--fg-emphasis)">{problem.location_description}</h4>
           <ProblemStatusPill status={problem.status} />
         </div>
         {newest && <p className="text-body-sm text-(--fg-primary)">{newest.description}</p>}
       </div>
-      <div className="flex flex-col gap-4 p-3">
+      <div className="flex flex-col gap-4 p-4">
         {newest && <MediaGallery key={newest.id} incidentId={newest.id} cover />} {/* the photos of the newest report (owner, 2026-11-27) */}
         <OverviewRows closed rows={rows} />
         <OverviewTiles tiles={[occ, ret, rep, int].map((x) => ({ label: x.label, value: x.value, big: true }))} />

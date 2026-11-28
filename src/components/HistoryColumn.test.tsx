@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { HistoryColumn } from '@/components/HistoryColumn'
 import type { ProblemDetailData } from '@/lib/problems'
@@ -20,11 +19,8 @@ const detail = {
 } as unknown as ProblemDetailData
 
 const headers = () => screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)
-function History() {
-  const [oldestFirst, setOldestFirst] = useState(false)
-  return <HistoryColumn category="parking" status="resolved" detail={detail} openReportId={null} onSelectIncident={() => {}} focus={null} viewport={{ current: null }} oldestFirst={oldestFirst} onSort={() => setOldestFirst((o) => !o)} />
-}
-const show = () => render(<History />)
+const column = (openReportId: string | null) => <HistoryColumn category="parking" status="resolved" detail={detail} openReportId={openReportId} onSelectIncident={() => {}} focus={null} viewport={{ current: null }} />
+const show = () => render(column(null))
 
 describe('HistoryColumn', () => {
   it('shows every occurrence open, newest first, with its plate, reports and intervention', () => {
@@ -36,19 +32,28 @@ describe('HistoryColumn', () => {
   })
   it('keeps a report\'s details only while it is open', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true })) // reduced motion: the animation is instant
-    const column = (openReportId: string | null) => <HistoryColumn category="parking" status="resolved" detail={detail} openReportId={openReportId} onSelectIncident={() => {}} focus={null} viewport={{ current: null }} oldestFirst={false} onSort={() => {}} />
     const { rerender } = render(column('i1'))
     expect(screen.getByText('Vehicle')).toBeInTheDocument()
+    expect(screen.getByText('Source').nextSibling).toHaveTextContent('SIMUR') // every opened report says where it was reported
     rerender(column(null))
     await waitFor(() => expect(screen.queryByText('Vehicle')).toBeNull())
     vi.unstubAllGlobals()
   })
-  it('sorts oldest first and searches by reference or source', () => {
+  it('searches by reference or source', () => {
     show()
-    fireEvent.click(screen.getByRole('button', { name: 'Show oldest first' }))
-    expect(headers()).toEqual(['Occurrence2 Aug', 'Occurrence12 AugFIC 602'])
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'simur' } })
     expect(headers()).toEqual(['Occurrence2 Aug'])
     expect(screen.queryByText('PRK-0002')).toBeNull()
+  })
+  it('draws a card for every outcome and status event, and says "Road Cleared" only when it was', () => {
+    const outcomes = ['cleared', 'partial', 'no_effect', 'unknown', null]
+    const all = {
+      ...detail,
+      interventions: outcomes.map((outcome, n) => ({ id: `v${n}`, action_type: 'tow', agency: 'Movilidad', performed_at: `2026-08-1${n}T10:00:00`, description: 'Tow sent.', outcome })),
+      events: [{ kind: 'resolved', created_at: '2026-08-16T10:00:00' }, { kind: 'reopened', created_at: '2026-08-17T10:00:00' }],
+    } as unknown as ProblemDetailData
+    render(<HistoryColumn category="parking" status="resolved" detail={all} openReportId={null} onSelectIncident={() => {}} focus={null} viewport={{ current: null }} />)
+    for (const title of ['Partially Cleared', 'No Effect', 'Outcome Unknown', 'Outcome Not Recorded', 'Marked Resolved', 'Reopened']) expect(screen.getByText(title)).toBeInTheDocument()
+    expect(screen.getAllByText('Road Cleared')).toHaveLength(1)
   })
 })

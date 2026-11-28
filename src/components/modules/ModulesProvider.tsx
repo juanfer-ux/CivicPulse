@@ -168,7 +168,7 @@ export function ModulesProvider({ children }: { children: ReactNode }) {
       {ghost && (
         <div aria-hidden className="pointer-events-none fixed z-50 flex h-17 items-center gap-2 rounded-lg border border-(--neutral-500) bg-(--neutral-900) px-4 opacity-90 shadow-lg" style={{ left: ghost.x - ghost.dx, top: ghost.y - Math.min(ghost.dy, 48), width: ghost.width }}>
           {ghost.icon && <PanelIcon id={ghost.icon} />}
-          <span className="flex-1 truncate text-label text-(--fg-secondary)">{ghost.title}</span>
+          <span className="flex-1 truncate text-label text-(--fg-primary)">{ghost.title}</span>
           <List weight="regular" className="size-4 shrink-0 text-(--neutral-200)" />
         </div>
       )}

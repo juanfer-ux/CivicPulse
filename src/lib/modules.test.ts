@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { homeModules, modulesOnTop, COLUMN_PUSH, MAX_PER_AREA, canDock, fitsArea, inArea, insertPos, isVisible, parseLayout, place, pushOf, shapeFor, suggestedArea, type Placed, HISTORY_W } from '@/lib/modules'
+import { dockedIn, homeModules, modulesOnTop, COLUMN_PUSH, MAX_PER_AREA, canDock, fitsArea, inArea, insertPos, isVisible, parseLayout, place, pushOf, shapeFor, suggestedArea, type Placed, HISTORY_W } from '@/lib/modules'
 
 describe('modules', () => {
   it('lights only the areas a module supports and suggests its first choice', () => {
@@ -89,5 +89,11 @@ describe('the right sidebar', () => {
     expect(homeModules('recurrence', [], true, 'p1')).toEqual(['timeline', 'numbers'])
     expect(homeModules('recurrence', [{ type: 'timeline', area: 'bottom', target: 'p1', pos: 1 }], true, 'p1')).toEqual(['numbers'])
     expect(homeModules('incident', [], true, 'i1')).toEqual(['numbers'])
+  })
+  it('hides a timeline left on the map while an incident is open, and brings it back on a recurrence', () => {
+    const left: Placed[] = [{ type: 'timeline', area: 'left', target: 'p1', pos: 1 }, { type: 'numbers', area: 'left', target: 'p1', pos: 2 }]
+    expect(dockedIn('incident', left, 'left', true, null).map((p) => p.type)).toEqual(['numbers'])
+    expect(dockedIn('recurrence', left, 'left', true, 'p1').map((p) => p.type)).toEqual(['timeline', 'numbers'])
+    expect(dockedIn(null, left, 'left', true, null)).toEqual([])
   })
 })
