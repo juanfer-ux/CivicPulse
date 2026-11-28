@@ -4,7 +4,7 @@ import type { Draft } from '@/lib/recommendations'
 import { timeBlockLabel } from '@/lib/utils'
 import { fetchLinkedIncidentIds, fetchProblems, type ProblemRow } from '@/lib/problems'
 import { fetchRecurrencePlaces } from '@/lib/placesDb'
-import { RADIUS_M, niceLabel, shownCount } from '@/lib/places'
+import { RADIUS_M, causePlaces, niceLabel, shownCount } from '@/lib/places'
 import type { Shape } from '@/lib/modules'
 import type { ProblemStatus } from '@/lib/statusColors'
 
@@ -83,6 +83,7 @@ type Plan = { category: string | null } & (
   | { kind: 'attention' }
   | { kind: 'timeline' }
   | { kind: 'nearby' }
+  | { kind: 'causes' }
 )
 
 /** Display names, mirroring incident_categories. */
@@ -135,6 +136,8 @@ export function plan(question: string, localities: Locality[]): Plan | null {
   const parking = /\b(parking|parked|obstruction\w*|obstructive|blocking)\b/.test(q)
   const category = dumping && !parking ? 'illegal_dumping' : parking && !dumping ? 'parking' : null
 
+  // Why it keeps coming back (owner, 2026-11-28): "what nearby could explain why it keeps coming back?", "why does this keep happening here?"
+  if (/\bkeeps? (coming back|happening|returning)\b/.test(q) || (/\b(explain\w*|caus\w+)\b/.test(q) && /\b(nearby|around|near)\b/.test(q))) return { kind: 'causes', category }
   // What is around the open recurrence (owner, 2026-11-23): "what is around this recurrence?", "nearby places", "shops near here". It needs words that point at the spot, so "areas near schools" keeps going to the investigations.
   if (/\b(around|near(by)?|close to|next to|surround\w*)\b/.test(q) && /\b(this|that|here|selected|the open|open recurrence|spot|recurrence)\b/.test(q)) return { kind: 'nearby', category }
   if (/\bnearby (places|shops|stores|businesses|schools|things)\b/.test(q)) return { kind: 'nearby', category }
@@ -303,6 +306,35 @@ async function nearbyAnswer(recurrenceId: string | null): Promise<Answer> {
   }
 }
 
+/** Why it keeps coming back: the places around the open recurrence that could explain it, worded as something to check, never as the cause. */
+async function causesAnswer(recurrenceId: string | null): Promise<Answer> {
+  if (!recurrenceId) {
+    return { text: 'Pick a recurrence first: open one on the map or from the list, then ask again what nearby could explain it.', bars: [], evidence: [], limitations: ['I do not guess: without an open recurrence there is no spot to look around.'], highlightIds: [] }
+  }
+  const r = (await fetchProblems()).find((x) => x.id === recurrenceId)
+  if (!r) return { text: 'I cannot find that recurrence in your scope.', bars: [], evidence: [], limitations: [], highlightIds: [] }
+  const list = causePlaces(await fetchRecurrencePlaces(recurrenceId), r.category)
+  const what = `${r.title} (${r.reference})`
+  const evidence = [{ tool: 'tool_recurrence_places', scope: `${r.reference} · within ${RADIUS_M} m`, period: 'OpenStreetMap, stored snapshot', incidentCount: list.length, references: [r.reference], unit: 'Places' }]
+  const limitations = [MORE, 'A place nearby is not proof of a cause. The places are real map data around a synthetic recurrence.']
+  if (!list.length) {
+    return { text: `${what}: none of the mapped places within ${RADIUS_M} m is of a kind that would usually help explain it. That does not mean nothing nearby does.`, bars: [], evidence, limitations, highlightIds: [] }
+  }
+  const counts = new Map<string, number>()
+  for (const p of list) counts.set(niceLabel(p.label), (counts.get(niceLabel(p.label)) ?? 0) + 1)
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, n]) => `${name} (${n})`).join(', ')
+  const shown = list.slice(0, 8)
+  return {
+    text: `${what} has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m that could help explain why it keeps coming back, so they are worth checking; this does not show they are the cause. Most common: ${top}. Nearest: ${list[0].name || niceLabel(list[0].label)}, ${list[0].dist} m away.${list.length > shown.length ? ` The ${shown.length} nearest are listed.` : ''}`,
+    bars: shown.map((p) => ({ label: p.name ? `${p.name} · ${niceLabel(p.label)}` : niceLabel(p.label), value: p.dist })),
+    chart: 'places',
+    evidence,
+    limitations,
+    highlightIds: [],
+    places: { problemId: r.id, reference: r.reference },
+  }
+}
+
 // ───────── Answers ─────────
 export async function answer(question: string, localities: Locality[], ctx: AskContext = {}): Promise<Answer> {
   const p = plan(question, localities)
@@ -310,6 +342,7 @@ export async function answer(question: string, localities: Locality[], ctx: AskC
   if (p.kind === 'attention') return withCategory(await attention(p.category), p.category)
   if (p.kind === 'timeline') return timelineAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'nearby') return nearbyAnswer(ctx.recurrenceId ?? null)
+  if (p.kind === 'causes') return causesAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'candidates') return candidates(p.category) // names its own category
   const result =
     p.kind === 'ranking'

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Locality } from '@/lib/incidents'
+import { causePlaces, type PlaceKind } from '@/lib/places'
 
 // The agent talks to Postgres only through supabase.rpc (controlled tools) and one references lookup.
 const rpc = vi.fn()
@@ -208,6 +209,8 @@ describe('recurrences that need attention', () => {
 
   it('sends "what is around this recurrence" to the places answer, and leaves the other questions alone', () => {
     expect(plan('What is around this recurrence?', localities)?.kind).toBe('nearby')
+    expect(plan('What nearby could explain why it keeps coming back?', localities)?.kind).toBe('causes')
+    expect(plan('Why does this keep happening here?', localities)?.kind).toBe('causes')
     expect(plan('Which shops are near here?', localities)?.kind).toBe('nearby')
     expect(plan('Show me nearby places', localities)?.kind).toBe('nearby')
     for (const q of [...SUGGESTIONS, ...WORTH_INVESTIGATING.map((w) => (typeof w === 'string' ? w : (w as { question: string }).question))]) expect(plan(q, localities)?.kind).not.toBe('nearby')
@@ -225,3 +228,13 @@ describe('recurrences that need attention', () => {
     expect(a.text).toMatch(/Pick a recurrence first/)
   })
 })
+
+describe('the cause question', () => {
+  it('keeps only the places that could explain a recurrence of that category, nearest first', () => {
+    const at = (label: string, kind: PlaceKind, dist: number) => ({ id: label, lat: 0, lng: 0, kind, name: '', label, dist })
+    const list = [at('school', 'education', 5), at('supermarket', 'shop', 40), at('restaurant', 'food', 20), at('parking', 'other', 30), at('clothes', 'shop', 10)]
+    expect(causePlaces(list, 'parking').map((p) => p.label)).toEqual(['clothes', 'restaurant', 'parking', 'supermarket'])
+    expect(causePlaces(list, 'illegal_dumping').map((p) => p.label)).toEqual(['restaurant', 'supermarket'])
+  })
+})
+
