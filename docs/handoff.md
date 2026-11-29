@@ -3,6 +3,7 @@
 For a new session (local or cloud) that has no memory of the earlier chats. Updated 2026-11-28. This is the only place for "where did we stop"; the decisions and the specs live in their own documents.
 
 ## 📍 Where we stopped
+- **Fix: Cra 7 back in row 1 (owner's bug, 2026-11-28):** after it became Monitoring no demo conversation mentioned it, and the Recurrences list only drew mentioned ones. It is now listed whenever it is asked for in row 1 (`Sidebar.tsx`, with a test). Released 2026-11-28.
 - **Cra 7 shows Monitoring (owner, 2026-11-28):** run on the live database with the owner's OK, from the Supabase SQL editor: its status is `monitoring` and the planted "resolved" entry is relabelled `note` (nothing deleted). The SQL file now does exactly that, with the undo. This replaces "the owner still has to run it" below.
 - **Released (owner, 2026-11-28):** the places, cause-answer, Overview, spacing and video-script entries below were committed, merged and deployed together. The status SQL for Cra 7 still has to be run by the owner.
 - **Video script (owner, 2026-11-28):** on Cra 7 the next question is suggested above the composer, five steps ([ai-agent.md](ai-agent.md), Demo flow; remove after recording: `lib/demoScript.ts`). `supabase/seed/demo_cra7_ongoing.sql` changes its status to Monitoring; **the owner has to run it.**

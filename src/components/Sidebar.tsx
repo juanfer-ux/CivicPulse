@@ -401,11 +401,11 @@ function Menu_({ collapsed, chats, activeId, exploring, onPick, onNew, cases, on
   const [incOpen, setIncOpen] = useState(false) // the Incidents chevron (DEMO)
   const [query, setQuery] = useState('')
   const hit = (t: string) => t.toLowerCase().includes(query.trim().toLowerCase())
-  // Only what a conversation touched is listed (owner, 2026-11-08); the map still shows everything.
+  // Only what a conversation touched is listed (owner, 2026-11-08); the map still shows everything. A recurrence in `ongoingIds` (typed on, or the demo's row 1) is listed even if no conversation touched it.
   const convs = chatItems
   const tags = new Map<string, string[]>()
   convs.forEach((c) => c.ids.forEach((id) => tags.set(id, [...(tags.get(id) ?? []), c.title])))
-  const recurrences: RecurrenceRow[] = [...cases.map((c): RecurrenceRow => ({ id: c.id, title: c.title, status: 'active' })), ...real.filter((r) => tags.has(r.id))].filter((c) => hit(c.title) || hit(c.address ?? '') || hit(c.reference ?? ''))
+  const recurrences: RecurrenceRow[] = [...cases.map((c): RecurrenceRow => ({ id: c.id, title: c.title, status: 'active' })), ...real.filter((r) => tags.has(r.id) || ongoingIds?.includes(r.id))].filter((c) => hit(c.title) || hit(c.address ?? '') || hit(c.reference ?? ''))
   const allRecurrences: RecurrenceRow[] = [...cases.map((c): RecurrenceRow => ({ id: c.id, title: c.title, status: 'active' })), ...real].filter((c) => hit(c.title) || hit(c.address ?? '') || hit(c.reference ?? '')) // DEMO (owner, 2026-11-23): every recurrence, like the incidents
   const [recOpen, setRecOpen] = useState(false) // the Recurrences chevron (DEMO)
   const incidentRows = incidents.filter((i) => hit(i.title) || hit(i.address ?? '') || hit(i.reference)) // DEMO (owner, 2026-11-23): every incident, drawn 3 at a time collapsed and in batches of 30 when expanded; it was only the ones a conversation touched
