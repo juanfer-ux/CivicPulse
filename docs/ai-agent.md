@@ -63,7 +63,7 @@ Open **Cra 7 #120-18, rampa de acceso** (row 1 of Recurrences). The next questio
 | 4 | When do parking obstruction incidents occur most frequently in Usaquén? | The day's chart; the map zooms out to the locality |
 | 5 | Which parking obstruction recurrences need the most attention? | The ranked list, to move to the next case |
 
-It is **Resolved** in the original data. For the video, run [`supabase/seed/demo_cra7_ongoing.sql`](../supabase/seed/demo_cra7_ongoing.sql) to show it as Monitoring (the file also puts it back).
+It is **Resolved** in the original data. For the video, run [`supabase/seed/demo_cra7_ongoing.sql`](../supabase/seed/demo_cra7_ongoing.sql) to show it as Monitoring; nothing is deleted and the file also puts it back. **Run on 2026-11-28**, so it shows Monitoring now.
 
 Why this recurrence (counted from the seed files around approximate positions, so live numbers may differ):
 
