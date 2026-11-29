@@ -78,6 +78,7 @@ Three rules for every viewport size; details in [docs/design.md](docs/design.md)
 
 ## Icon weight: informing or acting (owner, 2026-11-28)
 - **An icon that only informs (nothing to click) may be solid** (Phosphor `fill`). **An icon that is part of an action or interaction (a button, a link, a menu item, anything clickable) is `regular`.** Check it on every icon you add or touch, in code and in Figma. The Overview cards' rows are solid in `neutral-300`. Bold stays for the send arrow and the Stat Trend icons only. Why and the older exceptions: [docs/decisions/0050-icon-weight-informing-or-action.md](docs/decisions/0050-icon-weight-informing-or-action.md).
+- **Icon size (owner, 2026-11-28):** interface icons are **16 px or more**; map controls and filter categories are 20 px. Under 16 px Phosphor's line is less than a pixel and looks crackled on 1x screens. When checking sizes, scan every component file (an audit that skipped files named "Gallery" missed `MediaGallery.tsx`). Map marker images are not covered.
 
 ## Figma component pages (this project)
 - **No hover on the active item (owner, 2026-11-17).** An item that is already active or selected (sidebar row, tab, menu item, list row) never changes on hover: give it the active fill and keep the same fill on hover (`hover:bg-<active>`). Hover applies only to inactive items. Check it on every selectable list you build or touch, in code and in Figma (no hover variant for the active state).
