@@ -1,7 +1,7 @@
 import { type Place, type PlaceKind } from '@/lib/places'
 import { placeIcon } from '@/lib/placeIcons'
 import { DASH_FRAMES, DASH_FRAME_MS, connectorLines } from '@/lib/connectors'
-import { frameAround } from '@/lib/camera'
+import { frontOf, frameAround } from '@/lib/camera'
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import { gsap } from 'gsap'
@@ -55,9 +55,11 @@ const fitPadding = () => ({ top: 40, bottom: 40, left: 40, right: 40 })
 /** The view that shows the open recurrence at the center of the free area with every place of an answer around it, as close as they allow, turning the map if that brings it closer (owner's rule, 2026-11-28). */
 const placesView = (map: maplibregl.Map, spot: { lng: number; lat: number }, places: Place[], padding: ReturnType<typeof freePadding>) => {
   const { clientWidth, clientHeight } = map.getContainer()
-  const offsets = places.map((p) => ({ east: (p.lng - spot.lng) * 111320 * Math.cos((spot.lat * Math.PI) / 180), north: (p.lat - spot.lat) * 111320 }))
+  const offsets = places.map((p) => offsetM(spot, p))
   return frameAround(offsets, { bearing: map.getBearing(), pitch: map.getPitch(), lat: spot.lat }, { width: clientWidth - padding.left - padding.right, height: clientHeight - padding.top - padding.bottom, canvasHeight: clientHeight })
 }
+/** Metres from `a` to `b`, east and north. */
+const offsetM = (a: { lng: number; lat: number }, b: { lng: number; lat: number }) => ({ east: (b.lng - a.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180), north: (b.lat - a.lat) * 111320 })
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const BADGE_ZOOM = 13 // from here the plain squares become squares with the category icon (owner, 2026-10-30; was 14)
@@ -1014,6 +1016,10 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       if (inReport) beforeReport.current ??= { view: { ...from }, problem: selectedProblemId } // moving from report to report keeps the first view
       if (back && !inReport && !selectedId && back.problem === selectedProblemId) to = back.view
       else to = { lng: target.lng, lat: target.lat, zoom: inReport ? REPORT_ZOOM : Math.max(from.zoom, selectedId ? INCIDENT_ZOOM : PROBLEM_ZOOM), bearing: from.bearing }
+      // A report of the open recurrence always faces the person, in front of the car or the pile (owner's rule, 2026-11-28).
+      const spot = inReport ? problems.find((p) => p.id === selectedProblemId) : undefined
+      const front = spot && frontOf(offsetM(target, spot), { zoom: to.zoom, pitch: map.getPitch(), lat: target.lat }, map.getContainer().clientHeight, MAX_ZOOM)
+      if (front) to = { ...to, ...front }
     } else if (home.current) {
       to = home.current
       home.current = null
@@ -1035,7 +1041,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
         onFlightEndRef.current?.()
         // places drawn before or during the flight: frame them now, and hiding them goes back to where the flight landed
         if (target && !incidentId && selectedProblemId && placesRef.current.length) {
-          framedRef.current = { id: selectedProblemId, zoom: to.zoom, bearing: to.bearing }
+          if (to !== back?.view) framedRef.current = { id: selectedProblemId, zoom: to.zoom, bearing: to.bearing } // coming back from a report keeps the view from before the places
           framePlaces(map, target, placesRef.current)
         }
       },

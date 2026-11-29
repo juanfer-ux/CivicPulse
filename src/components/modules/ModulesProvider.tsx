@@ -1,20 +1,19 @@
 import { List } from '@phosphor-icons/react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { useAuth } from '@/lib/auth'
-import { PanelIcon } from '@/components/modules/PanelIcon'
-import { MODULES, MODULES_ON, PANEL_TITLE, canDock, insertPos, modulesOnTop, parseLayout, place, type Area, type ModuleType, type PanelId, type Placed } from '@/lib/modules'
+import { MODULES, MODULES_ON, canDock, insertPos, parseLayout, place, type Area, type ModuleType, type Placed } from '@/lib/modules'
 
 /**
- * The modules' shared state (decision 0049, behind /?modules=1): what is docked where, the follow / stay option, the drag in progress and the case that is open. Modules live in the right sidebar and can be dragged out to the left or the bottom of the map; the dock (in Dashboard) shows the zones and takes the drop. The docked modules and the order of the sidebar's windows are saved in the browser per user (`modules:v1:<user id>`), so a reload brings them back. Safe to use without the provider (tests): everything is off.
+ * The modules' shared state (decision 0049, behind /?modules=1): what is docked where, the follow / stay option, the drag in progress and the case that is open. Modules live in the right sidebar and can be dragged out to the left or the bottom of the map; the dock (in Dashboard) shows the zones and takes the drop. The docked modules are saved in the browser per user (`modules:v1:<user id>`), so a reload brings them back. Safe to use without the provider (tests): everything is off.
  */
 type Drag = { type: ModuleType; x: number; y: number }
-/** The header that follows the pointer while a window or a module is dragged: its title, the width of the row picked up and where on it the pointer is. */
-type Ghost = { title: string; icon?: PanelId; width: number; dx: number; dy: number; x: number; y: number }
+/** The header that follows the pointer while a module is dragged: its title, the width of the row picked up and where on it the pointer is. */
+type Ghost = { title: string; width: number; dx: number; dy: number; x: number; y: number }
 
 /** Shows the picked-up header under the pointer once it has moved 4 px (a click shows nothing); returns the cleanup. */
-function followHeader(e: ReactPointerEvent, title: string, set: (g: Ghost | null) => void, icon?: PanelId) {
+function followHeader(e: ReactPointerEvent, title: string, set: (g: Ghost | null) => void) {
   const r = (e.currentTarget as HTMLElement).closest('[data-drag-header]')?.getBoundingClientRect() ?? (e.currentTarget as HTMLElement).getBoundingClientRect()
-  const from = { title, icon, width: r.width, dx: e.clientX - r.left, dy: e.clientY - r.top }
+  const from = { title, width: r.width, dx: e.clientX - r.left, dy: e.clientY - r.top }
   const [x0, y0] = [e.clientX, e.clientY]
   const move = (m: PointerEvent) => Math.hypot(m.clientX - x0, m.clientY - y0) >= 4 && set({ ...from, x: m.clientX, y: m.clientY })
   const end = () => {
@@ -32,11 +31,9 @@ type Ctx = {
   on: boolean
   placed: Placed[]
   follow: boolean
-  /** The Modules window sits above History in the right sidebar. */
-  modulesTop: boolean
-  movePanel: (moved: PanelId, to: 'top' | 'bottom') => void
-  /** Drag a window by its title row; letting go over the other window swaps them. */
-  startPanelDrag: (id: PanelId) => (e: ReactPointerEvent) => void
+  /** The AI modules sidebar shows, beside History (which moves left). */
+  sidebarOpen: boolean
+  toggleSidebar: () => void
   drag: Drag | null
   open: Open
   setOpen: (o: Open) => void
@@ -48,7 +45,7 @@ type Ctx = {
   dockAt: (area: Area | null | undefined, type: ModuleType, pos?: number) => void
   remove: (p: Placed) => void
 }
-const OFF: Ctx = { on: false, placed: [], follow: true, modulesTop: false, movePanel: () => {}, startPanelDrag: () => () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
+const OFF: Ctx = { on: false, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
 const ModulesContext = createContext<Ctx>(OFF)
 export const useModules = () => useContext(ModulesContext)
 
@@ -65,39 +62,8 @@ function dropPos(area: Area, type: ModuleType, x: number, y: number) {
 export function ModulesProvider({ children }: { children: ReactNode }) {
   const [placed, setPlaced] = useState<Placed[]>([])
   const follow = true // the docked modules follow the open case (the "stay with each case" choice left with the Modules menu, 2026-11-29)
-  const [modulesTop, setModulesTop] = useState(() => {
-    try {
-      return localStorage.getItem('case-column:modules-top') === '1'
-    } catch {
-      return false
-    }
-  })
-  const movePanel = useCallback((moved: PanelId, to: 'top' | 'bottom') => {
-    const top = modulesOnTop(moved, to)
-    setModulesTop(top)
-    try {
-      localStorage.setItem('case-column:modules-top', top ? '1' : '0')
-    } catch {
-      /* storage blocked: the order lasts this visit */
-    }
-  }, [])
-  const startPanelDrag = useCallback(
-    (id: PanelId) => (e: ReactPointerEvent) => {
-      if (e.button !== 0 || (e.target as HTMLElement).closest('button:not([data-grip])')) return // the sort button stays a button
-      e.preventDefault() // no text selection from the drag
-      followHeader(e, PANEL_TITLE[id], setGhost, id)
-      const up = (u: PointerEvent) => {
-        window.removeEventListener('pointerup', up)
-        window.removeEventListener('pointercancel', up)
-        if (u.type !== 'pointerup') return
-        const over = document.elementsFromPoint(u.clientX, u.clientY).map((el) => (el as HTMLElement).dataset?.panel as PanelId | undefined).find(Boolean)
-        if (over && over !== id) movePanel(id, (over === 'modules') === modulesTop ? 'top' : 'bottom') // take the other window's place
-      }
-      window.addEventListener('pointerup', up)
-      window.addEventListener('pointercancel', up)
-    },
-    [movePanel, modulesTop],
-  )
+  const [sidebarOpen, setSidebarOpen] = useState(false) // the AI modules sidebar is hidden until its button asks for it (owner, 2026-11-28)
+  const toggleSidebar = useCallback(() => setSidebarOpen((v) => !v), [])
   const [drag, setDrag] = useState<Drag | null>(null)
   const [ghost, setGhost] = useState<Ghost | null>(null)
   const [open, setOpen] = useState<Open>({ id: null, kind: null })
@@ -161,13 +127,12 @@ export function ModulesProvider({ children }: { children: ReactNode }) {
     [dockAt],
   )
   const remove = useCallback((p: Placed) => setPlaced((list) => list.filter((x) => x !== p)), [])
-  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, modulesTop, movePanel, startPanelDrag, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, modulesTop, movePanel, startPanelDrag, drag, open, message, rightSlot, startDrag, dockAt, remove])
+  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, sidebarOpen, toggleSidebar, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, sidebarOpen, toggleSidebar, drag, open, message, rightSlot, startDrag, dockAt, remove])
   return (
     <ModulesContext.Provider value={value}>
       {children}
       {ghost && (
         <div aria-hidden className="pointer-events-none fixed z-50 flex h-17 items-center gap-2 rounded-lg border border-(--neutral-500) bg-(--neutral-900) px-4 opacity-90 shadow-lg" style={{ left: ghost.x - ghost.dx, top: ghost.y - Math.min(ghost.dy, 48), width: ghost.width }}>
-          {ghost.icon && <PanelIcon id={ghost.icon} />}
           <span className="flex-1 truncate text-label text-(--fg-primary)">{ghost.title}</span>
           <List weight="regular" className="size-4 shrink-0 text-(--neutral-200)" />
         </div>

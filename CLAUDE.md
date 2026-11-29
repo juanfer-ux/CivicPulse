@@ -57,9 +57,13 @@ Rules:
 - **The sidebar follows the window both ways:** dropping under 1,800 px collapses an open sidebar, and growing back to 1,800 px or more opens it again at its own width (`Sidebar.tsx`, `NARROW` and `auto`). It only reopens if the resize collapsed it: one the person collapsed (or expanded) with the toggle stays as they left it. Details: [docs/handoff.md](docs/handoff.md).
 
 ## Map camera (owner, 2026-11-28)
-Two rules for every viewport size; details in [docs/design.md](docs/design.md) (Map camera).
+Three rules for every viewport size; details in [docs/design.md](docs/design.md) (Map camera).
 - **Selected means centered:** an open recurrence, incident or report sits at the center of the free map area between the left and right side panels. Every side panel says its side with `data-float="left"` or `"right"`.
 - **What an answer draws is all in view:** whatever an answer puts on the map is framed inside that area, as close as it allows. Around an open recurrence the recurrence stays centered and the map turns and zooms to fit the places. A person who moves the map keeps their view.
+- **A report faces the operator:** opening a report of a recurrence (History or its dot) turns the map so the report is in front of the car or pile, and comes closer if it would still be covered.
+
+## Right sidebar (owner, 2026-11-28)
+- It shows **History only**. The AI modules are a second column, **hidden until the "AI modules" button** at the map's top right (beside the close X) opens it; it appears at the right edge and moves History left. The two windows no longer stack or swap.
 
 ## Answers about the open case (owner, 2026-11-28)
 - **Never name the open recurrence or incident again** in an answer (no type, address or reference): begin "This recurrence …" or "This incident …". Applies to every such answer, built or mocked up (code and Figma); answers about other places still name them. Rule 7 in [docs/ai-agent.md](docs/ai-agent.md).

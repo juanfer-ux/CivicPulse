@@ -49,16 +49,19 @@ The switch is at **1,440 px** (owner's decision): any narrower window, including
 4. Check at **1,880 × 1,000** by **measuring** (heights, radius, text size), not only by eye.
 
 ## 🎥 Map camera (owner's rules, 2026-11-28)
-Both apply at every viewport size (above 700 px of map).
+All apply at every viewport size (above 700 px of map).
 
 | Rule | How |
 |---|---|
 | **Selected means centered.** An open recurrence, incident or report is at the center of the **free area**: between the left panels (agent, Overview or incident card, left modules) and the right sidebar, below and above what floats on the map. | Side panels declare `data-float="left"` or `"right"`, so a short panel on a tall screen still counts. While a case is held, the free area is read again every 300 ms, and the map re-centers when panels appear or change size. |
 | **What an answer draws is all in view**, and as close as that allows. | Places around a recurrence: the recurrence stays centered, the zoom is fitted to the places (16 to 20.8) and the map turns only when that gains at least 0.2 zoom levels (`lib/camera.ts`). Hiding them returns to the zoom and angle from before. Answers about incidents or localities fit their bounds as before. |
+| **A report faces the operator.** Opening a report of a recurrence (History or its dot) shows it unobstructed. | The map turns so the report is on the near side of the car or pile, and zooms past 21.3 only if it would still be under it (`frontOf` in `lib/camera.ts`; a report on the very same spot keeps the angle). Closing it returns to the view before. |
 | **Place names are readable.** | A place's name sits above its marker, never under the block, and the marker never draws smaller than designed (`placePinCanvas`, `carLayer.ts`). |
 | **The person wins.** | Dragging, scrolling or rotating the map releases the hold; it stays where they put it until something new is selected or answered. |
 
 A new kind of answer that draws on the map must frame what it draws and release or take the hold (`focusRef` in `IncidentMap.tsx`).
+
+**Right sidebar (owner, 2026-11-28):** History only. The **AI modules** button at the map's top right, beside the close X (regular sparkle icon; pressed = `neutral-600`, no hover change), shows the AI modules as a second 331 px column at the right edge, History moving left; hidden by default, and the windows no longer stack or swap. An incident has no right sidebar until the button opens it.
 
 ## 🖼️ Component gallery
 The four Stat Card states, then chart options for the agent's answers (the current bars next to shadcn Chart, a BarList and a metric tile, on the same data): open `/#charts` (no sign-in; loaded only when opened).
