@@ -19,8 +19,8 @@ export interface CarLayerOptions {
   badge: (status: string, dim: boolean) => HTMLCanvasElement // the warning triangle's picture (a square canvas)
   badgeFill: number // the share of that canvas the triangle's width takes
   badgePx: (zoom: number) => number // the triangle's width on screen
-  dots: () => { id: string; lng: number; lat: number; color: string; open: boolean; pid?: string; pin?: { category: string; group: string }; box?: string }[] // box: the color of a small block on the ground under the stem (a place from OpenStreetMap), always solid (owner, 2026-11-28: no see-through ones)
-  pinCanvas: (category: string, group: string) => Promise<HTMLCanvasElement> // the marker shown above a stem
+  dots: () => { id: string; lng: number; lat: number; color: string; open: boolean; pid?: string; pin?: { category: string; group: string; name?: string }; box?: string }[] // box: the color of a small block on the ground under the stem (a place from OpenStreetMap), always solid (owner, 2026-11-28: no see-through ones)
+  pinCanvas: (category: string, group: string, name?: string) => Promise<HTMLCanvasElement> // the marker shown above a stem
   dimDot: (d: { id: string; pid?: string }) => boolean // a stem toned down while another incident or recurrence is open // the report dots of the recurrences, each gets a stem (owner, 2026-11-15)
   selectedDot: () => string | null // the tapped report: its stem draws in front of the other stems
   dotsZoom: number // the zoom from which every recurrence's dots show; the open recurrence's show at any zoom
@@ -262,6 +262,8 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
       const proj = new Matrix4().fromArray(args.projectionMatrix) // camera space to clip space, with the map's own, very deep, near and far planes
       const view = proj.clone().invert().multiply(main) // map space to camera space
       const tilt = new Matrix4().makeRotationX(Math.PI / 2)
+      const middle = MercatorCoordinate.fromLngLat(map.getCenter(), 0)
+      const middleDepth = -new Vector3(middle.x, middle.y, 0).applyMatrix4(view).z // how far the camera is from the point it looks at
       for (const c of want) {
         const t = templates[c.kind]!
         const px = pxBase * (c.kind === 'dumping' ? DUMP_SCALE : CAR_SCALE)
@@ -354,7 +356,8 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
             sprite.frustumCulled = false
             sprite.visible = false
             st.add(sprite)
-            void o.pinCanvas(d.pin.category, d.pin.group).then((cv) => {
+            void o.pinCanvas(d.pin.category, d.pin.group, d.pin.name).then((cv) => {
+              sprite.userData = { w: Number(cv.dataset.w) || 30, h: Number(cv.dataset.h) || 30 } // screen px; a place's marker is bigger, with its name on top
               const t = new CanvasTexture(cv)
               t.colorSpace = SRGBColorSpace
               ;(sprite.material as SpriteMaterial).map = t
@@ -382,8 +385,11 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
         st.userData.h = h
         const pin = st.getObjectByName('pin')
         if (pin) {
-          pin.scale.set(30, 30, 1) // 30 screen px: the group is in screen-px units
-          pin.position.set(0, boxH + h + 15, 0)
+          const { w = 30, h: tall = 30 } = pin.userData as { w?: number; h?: number }
+          // A place's marker never draws smaller than designed, so a far name stays readable (owner, 2026-11-28); perspective still enlarges the near ones.
+          const k = d.box ? Math.max(1, -new Vector3(mc.x, mc.y, 0).applyMatrix4(view).z / middleDepth) : 1
+          pin.scale.set(w * k, tall * k, 1) // screen px: the group is in screen-px units
+          pin.position.set(0, boxH + h + (tall * k) / 2, 0)
         }
         const box = st.getObjectByName('box') as Mesh | undefined
         if (box) {

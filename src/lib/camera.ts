@@ -1,7 +1,7 @@
 /** Camera math for the map's framing rules (docs/design.md, Map camera). Pure, so it can be tested. */
 export type Offset = { east: number; north: number } // metres from the point at the center of the view
 export type Area = { width: number; height: number; canvasHeight: number } // the free area in px, and the whole map canvas
-const MARGIN = { x: 56, top: 110, bottom: 44 } // px a place needs around its spot on the ground: its marker stands above it, its name hangs under it
+const MARGIN = { x: 56, top: 140, bottom: 44 } // px a place needs around its spot on the ground: its marker stands above it, its name hangs under it
 const FOV = 0.6435011087932844 // MapLibre's vertical field of view
 const metresPerPx = (zoom: number, lat: number) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom)
 

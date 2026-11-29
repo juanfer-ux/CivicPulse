@@ -485,8 +485,6 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       )
       // Recurrence radius (owner, 2026-10-30): the same radius look as the agent's answer, one per problem in its status color, so a problem reads as an area and not just a marker. Real meters, under the dots and names.
       map.addSource('problem-radius', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-      map.addSource('places', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-      map.addLayer({ id: 'places-name', type: 'symbol', source: 'places', minzoom: 17, filter: ['!=', ['get', 'name'], ''], layout: { 'text-field': ['get', 'name'], 'text-font': ['Montserrat Medium', 'Open Sans Regular', 'Noto Sans Regular'], 'text-size': 11, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 8 }, paint: { 'text-color': token('--neutral-100'), 'text-halo-color': token('--neutral-900'), 'text-halo-width': 1.5 } })
       // From the first zoom (11, owner 2026-10-30; it used to fade in from 12) at full strength: 72 px in radius up to zoom 12, shrinking to 36 px at zoom 14, then to its real size (60 m, about 50 px in radius at zoom 17). Until the real size is bigger it never draws under that minimum on screen.
       const problemPx = (f: number) => ['interpolate', ['exponential', 2], ['zoom'], ...PROBLEM_STOPS.flatMap(([z, v]) => [z, v * f])] as never
       // The look is the owner's Figma Incident Radius (2026-10-30): a flat fill at 2.4 % and a ring, in the problem's status color; the ring is drawn 1 px at 20 % (the same brightness as the Figma 0.5 px at 35 %, without the crackle); from zoom 16 up the fill is 3.5 % and the ring 1 px at 50 % (reached evenly over zoom 14 to 16).
@@ -621,7 +619,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
           return withPlaces(looseStem.current ? [...answer, looseStem.current] : answer)
         },
         dimDot: (d) => !d.id.startsWith('place:') && !!carSelRef.current && d.id !== selectedIdRef.current && d.pid !== carSelRef.current,
-        pinCanvas: (category, group) => (category.startsWith('place:') ? placePinCanvas(placeIcon(category.slice(6), group as PlaceKind), token('--neutral-900'), token('--neutral-100')) : pinCanvas(category, group as keyof typeof GROUPS)),
+        pinCanvas: (category, group, name) => (category.startsWith('place:') ? placePinCanvas(placeIcon(category.slice(6), group as PlaceKind), token('--neutral-900'), token('--neutral-100'), name) : pinCanvas(category, group as keyof typeof GROUPS)),
         dotsZoom: DOTS_ZOOM,
         selectedDot: () => selectedIdRef.current,
         statusColor: (status) => token(PROBLEM_STATUS[status as keyof typeof PROBLEM_STATUS].token),
@@ -764,9 +762,8 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map) return
-    ;(map.getSource('places') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: places.map((p) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { name: p.name } })) })
     // each place is a block on the ground with a stem and a square marker on top, drawn by the 3D layer (owner, 2026-11-20)
-    placeDotsRef.current = places.map((p) => ({ id: `place:${p.id}`, lng: p.lng, lat: p.lat, color: token(PLACE_TONE), open: true, pin: { category: `place:${p.label}`, group: p.kind }, box: mix(token('--neutral-300'), token('--neutral-400'), 0.5) })) // the block is the same neutral for every kind (owner, 2026-11-20); the kind's color is on the stem and the marker
+    placeDotsRef.current = places.map((p) => ({ id: `place:${p.id}`, lng: p.lng, lat: p.lat, color: token(PLACE_TONE), open: true, pin: { category: `place:${p.label}`, group: p.kind, name: p.name }, box: mix(token('--neutral-300'), token('--neutral-400'), 0.5) })) // the block is the same neutral for every kind (owner, 2026-11-20); the kind's color is on the stem and the marker
     map.triggerRepaint()
   }, [ready, places])
 
@@ -798,9 +795,18 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     }
   }, [ready, places, problems, selectedProblemId])
 
+  const placesRef = useRef(places)
+  /** Turns and zooms to the places around the open recurrence, which stays at the center. */
+  const framePlaces = (map: maplibregl.Map, spot: { lng: number; lat: number }, list: Place[]) => {
+    const padding = freePadding(map)
+    focusRef.current = { lng: spot.lng, lat: spot.lat, places: list }
+    map.easeTo({ center: [spot.lng, spot.lat], ...placesView(map, spot, list, padding), padding, duration: reducedMotion() ? 0 : 900 })
+  }
+
   // Framing rule (owner, 2026-11-28): drawing places turns and zooms the map so all of them fit around the recurrence, inside the free area; hiding them goes back to the view before.
   useEffect(() => {
     const map = mapRef.current
+    placesRef.current = places
     if (!ready || !map) return
     const spot = problems.find((p) => p.id === selectedProblemId)
     const was = framedRef.current
@@ -813,9 +819,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       return
     }
     framedRef.current ??= { id: spot.id, zoom: map.getZoom(), bearing: map.getBearing() }
-    const padding = freePadding(map)
-    focusRef.current = { lng: spot.lng, lat: spot.lat, places }
-    map.easeTo({ center: [spot.lng, spot.lat], ...placesView(map, spot, places, padding), padding, duration: reducedMotion() ? 0 : 900 })
+    if (!flyingRef.current) framePlaces(map, spot, places) // during the flight to the case, the flight frames them when it lands
   }, [ready, places, selectedProblemId]) // eslint-disable-line react-hooks/exhaustive-deps -- a filter change must not move the camera
 
   // Centering rule (owner, 2026-11-28): the open case stays at the center of the free area between the side panels, at every viewport size. The panels appear and change size after the flight (and with the window or the sidebar), so the free area is looked at again while a case is held.
@@ -1029,6 +1033,11 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       onComplete: () => {
         flyingRef.current = false
         onFlightEndRef.current?.()
+        // places drawn before or during the flight: frame them now, and hiding them goes back to where the flight landed
+        if (target && !incidentId && selectedProblemId && placesRef.current.length) {
+          framedRef.current = { id: selectedProblemId, zoom: to.zoom, bearing: to.bearing }
+          framePlaces(map, target, placesRef.current)
+        }
       },
       duration: still ? 0 : Math.min(1.2, 0.5 + 0.4 * (Math.abs(dz) / MAX_FLY_ZOOM)), // 0.5 s for a short hop up to 1.2 s for the longest
       ease: 'sine.inOut', // peak speed 5 zoom levels/s and a soft start; power2.out peaked at 10 and started at full speed
