@@ -221,6 +221,13 @@ describe('Sidebar — three incidents collapsed, all of them expanded, and two i
   })
 })
 
+describe('Sidebar — the demo recurrence', () => {
+  it('lists a recurrence asked for in row 1 even when no conversation touched it', () => {
+    render(<Sidebar {...baseProps} recurrences={[...baseProps.recurrences, { id: 'p7', title: 'Cra 7 #120-18', status: 'monitoring' as const, reference: 'PR-00085' }]} ongoingIds={['p7']} />)
+    expect(screen.getByText('Cra 7 #120-18')).toBeInTheDocument()
+  })
+})
+
 describe('shownRecurrences', () => {
   const r = (id: string, updated: number) => ({ id, updated })
   const items = [r('red-dump', 5), r('red-park', 9), r('yellow', 3), r('old-resolved', 1), r('other', 20)]
