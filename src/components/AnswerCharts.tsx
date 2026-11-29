@@ -4,6 +4,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { BarList } from '@/components/BarList'
 import { donutTone } from '@/lib/donutTones'
 import type { Answer } from '@/lib/agent'
+import { placeIcon } from '@/lib/placeIcons'
 
 /** The agent's answer charts (shadcn Chart on Recharts), in the app's own colors. No grow-in animation (owner, 2026-11-05): the bars and the area appear at once, and do not replay when the panel is resized. Fetched right after the app loads (see InvestigatePanel), so no placeholder is needed. */
 const config = { value: { label: 'Incidents', color: 'var(--ai-border)' } } satisfies ChartConfig
@@ -158,15 +159,42 @@ function Period({ bars }: { bars: Answer['bars'] }) {
   )
 }
 
+/** The same square and solid icon as the place's marker on the map (owner, 2026-11-28; a plain dot before). It only informs, so it is solid (decision 0050). */
+function PlaceSquare({ label, kind }: NonNullable<Answer['bars'][number]['place']>) {
+  const Icon = placeIcon(label, kind)
+  return <span className="grid size-7 shrink-0 place-items-center rounded-[2px] bg-(--neutral-700)" aria-hidden><Icon weight="fill" className="size-4 text-(--neutral-100)" /></span>
+}
+
 /** The places around a recurrence (owner, 2026-11-23): one row each, nearest first, its name and its distance in metres. */
 function Places({ bars }: { bars: Answer['bars'] }) {
   return (
     <ul className="flex flex-col gap-2" aria-label={summary('Distance in metres to each place', bars)}>
       {bars.map((b, i) => (
         <li key={b.label + i} className={`flex items-center gap-3 py-2 ${i ? 'border-t border-(--neutral-700) pt-4' : ''}`}>
-          <span className="size-2 shrink-0 rounded-[1px] bg-(--neutral-100)" aria-hidden />
+          <PlaceSquare {...(b.place ?? { label: '', kind: 'other' as const })} />
           <span className="min-w-0 flex-1 truncate text-body-sm text-foreground" title={b.label}>{b.label}</span>
           <span className="shrink-0 text-body-sm tabular-nums text-(--neutral-300)">{b.value} m</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The kinds of places that could help explain a recurrence (owner, 2026-11-28): the marker's square, the kind and how many, the nearest distance, why, and the nearest one's name (the one drawn on the map). */
+function Causes({ bars }: { bars: Answer['bars'] }) {
+  return (
+    <ul className="flex flex-col" aria-label="Kinds of places that could help explain it">
+      {bars.map((b, i) => (
+        <li key={b.label} className={`flex items-start gap-3 py-3 ${i ? 'border-t border-(--neutral-700)' : ''}`}>
+          <PlaceSquare {...(b.place ?? { label: '', kind: 'other' as const })} />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex items-baseline gap-3">
+              <span className="min-w-0 flex-1 text-body-sm-medium text-foreground">{b.label}</span>
+              <span className="shrink-0 text-body-sm tabular-nums text-(--neutral-300)">nearest {b.value} m</span>
+            </div>
+            <p className="text-body-sm text-(--fg-primary)">{b.sub}</p>
+            {b.names && <p className="text-meta text-(--fg-secondary)">{b.names}</p>}
+          </div>
         </li>
       ))}
     </ul>
@@ -178,7 +206,7 @@ export default function AnswerChart({ kind, bars, onFocus, onPick, onPickRecurre
   const box = kind === 'dots' ? 'border-[0.5px] bg-(--neutral-700) p-4' : kind === 'period' ? 'border-[0.5px] bg-(--neutral-700) p-[15.5px]' : 'border bg-(--neutral-900) p-[15px]'
   return (
     <div className={`rounded-lg border-(--neutral-700) ${box}`}>
-      {kind === 'time' ? <Time bars={bars} /> : kind === 'period' ? <Period bars={bars} /> : kind === 'dots' ? <Dots bars={bars} /> : kind === 'rows' ? <Rows bars={bars} /> : kind === 'places' ? <Places bars={bars} /> : kind === 'recurrences' ? <Recurrences bars={bars} onPick={onPickRecurrence} /> : kind === 'donut' ? <Donut bars={bars} onFocus={onFocus} onPick={onPick} /> : <BarList bars={bars} onFocus={onFocus} onPick={onPick} />}
+      {kind === 'time' ? <Time bars={bars} /> : kind === 'period' ? <Period bars={bars} /> : kind === 'dots' ? <Dots bars={bars} /> : kind === 'rows' ? <Rows bars={bars} /> : kind === 'places' ? <Places bars={bars} /> : kind === 'causes' ? <Causes bars={bars} /> : kind === 'recurrences' ? <Recurrences bars={bars} onPick={onPickRecurrence} /> : kind === 'donut' ? <Donut bars={bars} onFocus={onFocus} onPick={onPick} /> : <BarList bars={bars} onFocus={onFocus} onPick={onPick} />}
     </div>
   )
 }

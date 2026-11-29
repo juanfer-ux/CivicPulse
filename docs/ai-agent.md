@@ -23,7 +23,7 @@ flowchart LR
 ## 🗂️ Categories
 Say "illegal dumping" or "parking" in the question to limit it to that category. With no category named (or both), the agent uses **all categories you may see** and says so in every answer ("Category: ..."). Specialists only ever get their assigned categories.
 
-## 🔎 The investigations (five, and the places question)
+## 🔎 The investigations (five, and the two places questions)
 | | Question type | Tool (SQL function) | Notes |
 |---|---|---|---|
 | ✅ A | Which localities have the most incidents? | `tool_incidents_by_locality` | Ties are reported, not hidden |
@@ -31,7 +31,8 @@ Say "illegal dumping" or "parking" in the question to limit it to that category.
 | ✅ C | Which locations have repeated reports? | `tool_recurring_locations` | **Exact** (same described place) vs **approximate** (~200 m); never claims "same event" |
 | ✅ D | Have incidents increased over the last N days? | `tool_period_comparison` | Default 30 days; no percentage if the previous period is empty; flags small samples and incomplete periods |
 | ✅ E | Which area deserves a look tomorrow evening? | `tool_candidate_areas` | Ranks by 16:00 to 20:00 incidents over 90 days; produces a **proposal for human review** |
-| ✅ F | What is around this recurrence? (owner, 2026-11-23) | `tool_recurrence_places` | Needs an **open recurrence**; the stored OpenStreetMap places within 100 m, nearest first, as a list with distances; the button **Show places on map** draws the nearest ten inside the recurrence's circle (blocks, stems, markers). Context for the person, never a cause; says the map is volunteer-made |
+| ✅ F | What is around this recurrence? (owner, 2026-11-23) | `tool_recurrence_places` | Needs an **open recurrence**; the stored OpenStreetMap places within 100 m, nearest first, as a list with distances; the map draws the listed places as soon as the answer arrives (blocks, stems, markers, also beyond the circle; since 2026-11-28, a button and the nearest ten inside the circle before), and **Hide places on map** removes them. Context for the person, never a cause; says the map is volunteer-made |
+| ✅ G | What nearby could explain why it keeps coming back? (owner, 2026-11-28; also "Why does this keep happening here?") | `tool_recurrence_places` + the recurrence's confirmed reports | Needs an **open recurrence**. Up to **three kinds** of places that could explain that category, the commonest first, each with its count, nearest distance, a **fixed reason** ("may", "worth checking") and the nearest one's name. Parking: one sentence on whether **report times** fall in the kinds' general busy hours (a kind is named only when more than half fit; under 3 reports, none). Dumping: times are not compared (a report says when waste was noticed, not left). Opening hours are not stored. Never says a place is the cause. The map draws **exactly what the rows show**: the nearest place of each kind (rule, owner 2026-11-28: the map and the answer show the same places) |
 
 Unsupported questions get an honest "I cannot answer that yet". The agent does not guess.
 
@@ -49,7 +50,29 @@ How these answers behave:
 - 🥇 **They lead with the few places that matter,** not the nearest ones (this also fixes lists of 40 places). The kinds that matter first: education, health, transport, civic.
 - 🧑 **The person still decides.** The wording is "could explain" and "worth checking", never "this is the cause"; it is in the sentence itself, not in a disclaimer (disclaimers are not shown under answers since 2026-11-23).
 - 🔁 **Same machinery.** Same tool, same "Show places on map" button, same map layer; the planner (rule-based) maps these phrasings to the new answers, and "what is around this recurrence?" stays as the general fallback.
-- 🟨 **Built:** the cause question (2026-11-28; `causePlaces` in `lib/places.ts`, `causesAnswer` in `lib/agent.ts`): it counts the matching places, lists the eight nearest and says they are worth checking, not that they are the cause; **Show places on map** still draws the nearest places of every kind. Offices are only recognized when the map labels them `office` or `company`. **Not built:** the priority question and the help question.
+- 🟨 **Built:** the cause question (2026-11-28; `causeGroups` and `causeTiming` in `lib/places.ts`, `causesAnswer` in `lib/agent.ts`; row G above). Offices are only recognized when the map labels them `office` or `company`. **Not built:** the priority question and the help question.
+
+### 🎬 Demo flow for the video (owner, 2026-11-28)
+Open **Cra 7 #120-18, rampa de acceso** (row 1 of Recurrences). The next question shows as a button above the composer (`lib/demoScript.ts`); `?script=0` hides it, and a reload starts the flow again.
+
+| Step | Question | What to show |
+|---|---|---|
+| 1 | What is around this recurrence? | The nearest places, on the map at once |
+| 2 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing; the map keeps those three |
+| 3 | Show me a timeline of this recurrence | Accept **Draw a timeline** |
+| 4 | When do parking obstruction incidents occur most frequently in Usaquén? | The day's chart; the map zooms out to the locality |
+| 5 | Which parking obstruction recurrences need the most attention? | The ranked list, to move to the next case |
+
+It is **Resolved** in the original data. For the video, run [`supabase/seed/demo_cra7_ongoing.sql`](../supabase/seed/demo_cra7_ongoing.sql) to show it as Monitoring (the file also puts it back).
+
+Why this recurrence (counted from the seed files around approximate positions, so live numbers may differ):
+
+| Recurrence | Places within 100 m | Of the kinds counted for the question |
+|---|---|---|
+| Cra 7 #120-18, rampa de acceso | 40 | 32 (18 restaurants, 3 pubs, 3 car parks) |
+| Cra 13 #62-40, entrada del edificio Aurora | 22 | 14 |
+| Cl 138 con Cra 55, esquina | 11 | 3 |
+| Cra 72 con Cl 80, cruce peatonal | 5 | 3 |
 
 ## 🗑️ Dumping questions from other angles (mock-up, 2026-11-27; not built)
 In Figma: **Quick Questions · Dumping Angles** (page Map & agent). Basis: the owner's research notes, the app's data and a web search (road access and vacant land appear as predictors in studies abroad; nothing solid on how often dumping returns after cleanup).
@@ -88,6 +111,7 @@ None is answerable today: the data holds parking and dumping reports, not the st
 4. 📷 Never claim to have inspected photos or video: media are placeholders today.
 5. 🧑 Never act. The agent only recommends; a person decides. (The screens for sending a proposal for review were removed on 2026-10-18; the database part is kept, see [decision 0009](decisions/0009-recommendations-screens-removed.md).)
 6. ❓ If the data cannot support an answer, say so.
+7. 📍 **An answer about the open recurrence or incident never names it again (owner, 2026-11-28):** no type, address or reference at the start; it begins **"This recurrence …"** or **"This incident …"**, because the panel already shows which one it is. It applies to every such answer, built or mocked up. Answers that list or compare **other** places still name them. Guarded by a test in `agent.test.ts`.
 
 ## 🔗 Matching is rules, not AI
 > 🟨 *Decision [0030](decisions/0030-problems-above-incidents.md); not built yet.* Linking reports to recurrences is **deterministic SQL in this version** (`match_unlinked()`, owner-only), not part of "Investigate and Ask" and not an AI. It uses place, category, address, subtype, vehicle identity, documented interventions and time; every link stores its score and explanation. The agent and its five `tool_*` functions are unchanged and still read incidents. Later, AI may add bounded signals (text and image similarity, explanations) server-side; it may never confirm a link, invent evidence or resolve a problem.

@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Composer } from '@/components/Composer'
 import { ModuleOffer } from '@/components/modules/ModuleOffer'
-import { answer, type Answer, type Area } from '@/lib/agent'
+import { answer, type Answer, type Area, type PlacesShown } from '@/lib/agent'
 import { fetchLocalities } from '@/lib/incidents'
+import { nextDemoQuestion } from '@/lib/demoScript'
 
 // The charts (Recharts) are their own file, fetched right after the app loads so the first answer already has them; nothing is drawn while they load, never the plain bars.
 const loadChart = () => import('@/components/AnswerCharts')
@@ -21,7 +22,7 @@ const AnswerChart = lazy(loadChart)
 export type Turn = { question: string; result?: Answer; error?: string }
 
 /** `turns` are this conversation's questions and answers; the app keeps one list per conversation (the sidebar's Investigations). `onTurns` edits the conversation with this id, even if the person has switched to another one meanwhile. */
-export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highlightIds, onFocusArea, onZoomArea, recurrenceId = null, emptyFor = null, recurrence = null, incident = null, onOpenRecurrence, onCollapse, placesFor = null, onPlaces }: { incident?: SidebarIncident | null; recurrence?: SidebarRecurrence | null; emptyFor?: 'recurrence' | 'incident' | null; placesFor?: string | null; onPlaces?: (problemId: string | null) => void; onCollapse?: () => void; recurrenceId?: string | null; onOpenRecurrence?: (id: string) => void; chatId: number; turns: Turn[]; onTurns: (id: number, edit: (t: Turn[]) => Turn[]) => void; onHighlight: (ids: string[], areas?: Area[], spots?: string[][]) => void; highlightIds: string[]; onFocusArea: (code: number | null) => void; onZoomArea: (code: number) => void }) {
+export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highlightIds, onFocusArea, onZoomArea, recurrenceId = null, emptyFor = null, recurrence = null, incident = null, onOpenRecurrence, onCollapse, placesFor = null, onPlaces }: { incident?: SidebarIncident | null; recurrence?: SidebarRecurrence | null; emptyFor?: 'recurrence' | 'incident' | null; placesFor?: PlacesShown | null; onPlaces?: (places: PlacesShown | null) => void; onCollapse?: () => void; recurrenceId?: string | null; onOpenRecurrence?: (id: string) => void; chatId: number; turns: Turn[]; onTurns: (id: number, edit: (t: Turn[]) => Turn[]) => void; onHighlight: (ids: string[], areas?: Area[], spots?: string[][]) => void; highlightIds: string[]; onFocusArea: (code: number | null) => void; onZoomArea: (code: number) => void }) {
   const setTurns = (edit: (t: Turn[]) => Turn[]) => onTurns(chatId, edit)
   const [busy, setBusy] = useState(false)
   const [text, setText] = useState('')
@@ -29,6 +30,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   const end = useRef<HTMLDivElement>(null)
   const star = useRef<SVGSVGElement>(null)
   const onLanding = turns.length === 0
+  const next = busy ? null : nextDemoQuestion(recurrence?.address, turns.map((t) => t.question)) // DEMO: the video's next question
   // The star glow breathes (owner, 2026-11-17): its opacity eases from 0.4 down to 0.12 and back, 3 s each way, forever (0.32 was almost invisible, owner 2026-11-17); still with reduced motion. It lives only on the landing, so the loop stops when a conversation starts.
   useEffect(() => {
     if (!onLanding || !star.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -51,6 +53,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
     try {
       const result = await answer(q, await fetchLocalities(), { recurrenceId })
       onHighlight(result.highlightIds, result.areas, result.spots)
+      if (result.places) onPlaces?.(result.places) // a question about places draws them at once, and only when the answer arrives (owner, 2026-11-28)
       turn = { question: q, result }
     } catch (e) {
       turn = { question: q, error: e instanceof Error ? e.message : 'Something went wrong' }
@@ -138,6 +141,12 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
         </div>
         <div className="w-full">
         <form onSubmit={onSubmit} className={`flex w-full max-w-[800px] items-center gap-2 max-desk:flex-row desk:flex-col desk:items-stretch desk:gap-3 max-desk:mx-auto desk:mx-auto desk:shrink-0 desk:px-4 desk:py-5 desk:max-w-[calc(var(--agent-content-w)+32px)]`}> {/* the same maximum width in every agent panel (owner, 2026-11-16): 816 with its 48 px sides, a 720 px Composer, on the landing and in a conversation */}
+          {next && (
+            <Button type="button" variant="outline" className="relative z-10 h-auto min-h-9 max-w-full justify-start gap-2 self-start border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3 py-2 text-left whitespace-normal max-desk:hidden" onClick={() => void ask(next)}> {/* DEMO (owner, 2026-11-28): the suggested next question, see lib/demoScript.ts */}
+              <Sparkle weight="regular" className="size-4 shrink-0 text-(--neutral-200)" aria-hidden />
+              {next}
+            </Button>
+          )}
           <div className="relative z-10"><Composer value={text} onChange={setText} busy={busy} /></div>
         </form>
         </div>
@@ -201,7 +210,7 @@ export function Bars({ bars, onFocus, onPick }: { bars: Answer['bars']; onFocus?
   )
 }
 
-export function AnswerView({ result, shown, onToggle, onFocusArea, onZoomArea, onPickRecurrence, placesOn = null, onPlaces }: { result: Answer; shown: boolean; placesOn?: string | null; onPlaces?: (problemId: string | null) => void; onToggle: (on: boolean) => void; onFocusArea?: (code: number | null) => void; onZoomArea?: (code: number) => void; onPickRecurrence?: (id: string) => void }) {
+export function AnswerView({ result, shown, onToggle, onFocusArea, onZoomArea, onPickRecurrence, placesOn = null, onPlaces }: { result: Answer; shown: boolean; placesOn?: PlacesShown | null; onPlaces?: (places: PlacesShown | null) => void; onToggle: (on: boolean) => void; onFocusArea?: (code: number | null) => void; onZoomArea?: (code: number) => void; onPickRecurrence?: (id: string) => void }) {
   // Only the answer that is on the map can point at it.
   const link = shown && result.areas?.length ? { onFocus: onFocusArea, onPick: onZoomArea } : {}
   return (
@@ -230,8 +239,8 @@ export function AnswerView({ result, shown, onToggle, onFocusArea, onZoomArea, o
         </Button>
       )}
       {result.places && onPlaces && (
-        <Button size="sm" variant="outline" className="self-start border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3" onClick={() => onPlaces(placesOn === result.places!.problemId ? null : result.places!.problemId)}>
-          {placesOn === result.places.problemId ? 'Hide places on map' : 'Show places on map'}
+        <Button size="sm" variant="outline" className="self-start border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3" onClick={() => onPlaces(placesOn === result.places ? null : result.places!)}>
+          {placesOn === result.places ? 'Hide places on map' : 'Show places on map'}
         </Button>
       )}
       <Feedback />

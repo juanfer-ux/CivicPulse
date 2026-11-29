@@ -1,6 +1,6 @@
 import type { Answer } from '@/lib/agent'
 
-/** Tremor's bar list (Figma **Answer Chart · Bar List**): the bar sits behind the label, the number on the right. Used by the agent's answer about localities and by the recurrence numbers card; its own file so the card does not load the chart library. */
+/** Tremor's bar list (Figma **Answer Chart · Bar List**): the bar sits behind the label, the number on the right. Used by the agent's answer about localities (the recurrence Overview had a sample one until 2026-11-28); its own file so it does not load the chart library. */
 export function BarList({ bars, onFocus, onPick }: { bars: Answer['bars']; onFocus?: (code: number | null) => void; onPick?: (code: number) => void }) {
   const max = Math.max(...bars.map((b) => b.value))
   return (

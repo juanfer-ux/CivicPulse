@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { BarList } from '@/components/BarList'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
 import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Wrench, X, UserCheck, type Icon, type IconWeight } from '@phosphor-icons/react'
@@ -130,9 +129,6 @@ export function CaseHeader({ title, category, reference, locality, pill }: { tit
   )
 }
 
-// ponytail: sample numbers from the Figma component, until the owner says what this list shows
-const SAMPLE_BARS = [{ label: 'Chapinero', value: 62 }, { label: 'Suba', value: 52 }, { label: 'Kennedy', value: 43 }, { label: 'Engativá', value: 36 }, { label: 'Others', value: 61 }]
-
 /** The icon rows of an Overview card, a line between them. They only inform, so their icons are solid, in `neutral-300` (owner, 2026-11-28, decision 0050). */
 export function OverviewRows({ rows, closed, weight = 'fill' }: { rows: { Icon: Icon; label: string; value: ReactNode }[]; closed?: boolean; weight?: IconWeight /* only the icon gallery changes it */ }) {
   return (
@@ -147,7 +143,7 @@ export function OverviewRows({ rows, closed, weight = 'fill' }: { rows: { Icon: 
           </div>
         </Fragment>
       ))}
-      {closed && <div className="-mb-px border-t border-(--neutral-600)" aria-hidden />} {/* a line under the last row too (both Overview cards, 2026-11-28) */}
+      {closed && <div className="-mb-px border-t border-(--neutral-600)" aria-hidden />} {/* a line under the last row too (the incident card; the recurrence one dropped it the same day) */}
     </div>
   )
 }
@@ -209,27 +205,20 @@ export function IncidentOverview({ incident, localityName }: { incident: Inciden
   )
 }
 
-/** The numbers of an open recurrence (Figma Overview, owner 2026-11-26): a `neutral-900` box (8 px radius), no title row since 2026-11-28: the address, then, 8 px in and 12 px apart, last report and the latest status event (a `neutral-600` line between them), then four equal 84 px tiles in two columns (the label, 12 px, the number; no icons since 2026-11-27) and a bar list (sample data for now). */
+/** The numbers of an open recurrence (Figma **Recurrence Overview**, owner 2026-11-28): a `neutral-900` box (8 px radius), 16 px inside and between its parts, no title row. The address with the status pill 12 px under it; the newest report's description (a recurrence has none of its own); the rows (last reported, the latest status event, a line between them); that report's photos; the four tiles. */
 export function Overview({ problem, event, newest }: { problem: ProblemRow; event?: ProblemEvent; newest?: Incident }) {
   const [occ, ret, rep, int, last] = stats(problem)
   const rows = [{ Icon: last.Icon, label: last.label, value: last.value }, ...(event ? [{ Icon: event.kind === 'resolved' ? UserCheck : last.Icon, label: event.kind === 'resolved' ? 'Resolved by an operator' : 'Reopened by a new occurrence', value: day(event.created_at) }] : [])] // a person icon when an operator resolved it (owner, 2026-11-26)
   return (
-    <div className="hidden flex-col gap-1 rounded-lg bg-(--neutral-900) desk:flex">
-      <div className="flex flex-col gap-4 p-4"> {/* the address with the status pill at its right, and the newest report's description (owner's Figma, 2026-11-28; a recurrence has no description of its own) */}
-        <div className="flex items-start gap-8 py-2">
-          <h4 className="min-w-0 flex-1 font-display-semi text-display-xs-strong text-(--fg-emphasis)">{problem.location_description}</h4>
-          <ProblemStatusPill status={problem.status} />
-        </div>
-        {newest && <p className="text-body-sm text-(--fg-primary)">{newest.description}</p>}
+    <div className="hidden flex-col gap-4 rounded-lg bg-(--neutral-900) p-4 desk:flex">
+      <div className="flex flex-col items-start gap-3 py-2">
+        <h4 className="font-display-semi text-display-xs-strong text-(--fg-emphasis)">{problem.location_description}</h4>
+        <ProblemStatusPill status={problem.status} />
       </div>
-      <div className="flex flex-col gap-4 p-4">
-        {newest && <MediaGallery key={newest.id} incidentId={newest.id} cover />} {/* the photos of the newest report (owner, 2026-11-27) */}
-        <OverviewRows closed rows={rows} />
-        <OverviewTiles tiles={[occ, ret, rep, int].map((x) => ({ label: x.label, value: x.value, big: true }))} />
-        <div className="rounded-lg border border-(--neutral-700) p-[15px]"> {/* Figma: the line is excluded from layout, so 16 px from the outer edge */}
-          <BarList bars={SAMPLE_BARS} />
-        </div>
-      </div>
+      {newest && <p className="py-3 text-body-sm text-(--fg-primary)">{newest.description}</p>}
+      <OverviewRows rows={rows} />
+      {newest && <MediaGallery key={newest.id} incidentId={newest.id} cover />} {/* the photos of the newest report (owner, 2026-11-27) */}
+      <OverviewTiles tiles={[occ, ret, rep, int].map((x) => ({ label: x.label, value: x.value, big: true }))} />
     </div>
   )
 }
