@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { kindOf, metres, niceLabel, orderPlaces, shownCount, type Place } from '@/lib/places'
+import { kindOf, metres, niceLabel, orderPlaces, shownCount, wrapWords, type Place } from '@/lib/places'
+
+describe('wrapWords', () => {
+  it('packs words into lines and keeps a long word whole', () => {
+    expect(wrapWords('Italia Rustica Pizzeria de la Septima', (l) => l.length <= 15)).toEqual(['Italia Rustica', 'Pizzeria de la', 'Septima'])
+    expect(wrapWords('Supermercado', (l) => l.length <= 5)).toEqual(['Supermercado'])
+  })
+})
 
 describe('kindOf', () => {
   it('sorts OSM tags into the four kinds', () => {

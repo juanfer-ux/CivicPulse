@@ -22,6 +22,13 @@ const NICE: Record<string, string> = {
   university: 'University', restaurant: 'Restaurant', cafe: 'Café', 'fast food': 'Fast food', bar: 'Bar', pub: 'Pub', 'bus stop': 'Bus stop', 'waste basket': 'Waste bin',
   'waste disposal': 'Waste disposal', 'recycling': 'Recycling point', police: 'Police', 'fire station': 'Fire station', 'travel agency': 'Travel agency', 'fitness station': 'Outdoor gym',
 }
+/** Words packed into lines that `fits` accepts; a word too long for a line gets its own. */
+export const wrapWords = (text: string, fits: (line: string) => boolean) =>
+  text.split(' ').reduce<string[]>((lines, word) => {
+    const joined = `${lines.at(-1)} ${word}`
+    return lines.length && fits(joined) ? [...lines.slice(0, -1), joined] : [...lines, word]
+  }, [])
+
 export const niceLabel = (label: string) => NICE[label] ?? (label ? label[0].toUpperCase() + label.slice(1) : 'Place')
 
 /** Places that rarely matter to an operator (sports grounds, parks, benches): they go after everything else (owner, 2026-11-20), still nearest first among themselves. */

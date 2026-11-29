@@ -3,6 +3,7 @@ import { Car, Trash } from '@phosphor-icons/react'
 import { GROUPS, PROBLEM_STATUS, type Group } from '@/lib/statusColors'
 import { BADGE_STEPS, PLAIN_PX, PROBLEM_CIRCLE_PX, PROBLEM_FAR, RING_EXTRA, carHeight, problemSizes, triangleOffset } from '@/lib/markerSizes'
 import { KEEP, mix, token } from '@/lib/tokens'
+import { wrapWords } from '@/lib/places'
 
 export { BADGE_STEPS, PLAIN_PX, PROBLEM_CIRCLE_BY_ZOOM, PROBLEM_CIRCLE_PX, PROBLEM_SIZE, PROBLEM_SWITCH_ZOOMS, RING_EXTRA, problemSizes } from '@/lib/markerSizes'
 
@@ -106,17 +107,31 @@ export async function pinCanvas(category: string, group: Group) {
 }
 
 /** A place's marker above its stem (owner, 2026-11-20): a 30 px square with 2 px rounded corners (owner, 2026-11-20) in one dark neutral with a light icon inside (owner, 2026-11-20: inverted from a light square with a dark icon); no outline ring and no glow, unlike an incident's pin. Drawn at 2x. */
-export async function placePinCanvas(Icon: typeof Car, fill: string, ink: string) {
+export async function placePinCanvas(Icon: typeof Car, fill: string, ink: string, name = '') {
   const side = 30 * PR
   const icon = await drawIcon(Icon, ink, 16 * PR)
   const c = document.createElement('canvas')
-  c.width = c.height = side
   const g = c.getContext('2d')!
+  // The name sits above the square (owner, 2026-11-28; under the point it hid behind the block), halo in the square's color.
+  const font = `500 ${11 * PR}px ${getComputedStyle(document.body).fontFamily}`
+  g.font = font
+  const lines = name ? wrapWords(name, (line) => g.measureText(line).width <= 96 * PR) : []
+  const top = lines.length ? (lines.length * 14 + 4) * PR : 0
+  c.width = Math.ceil(Math.max(side, ...lines.map((l) => g.measureText(l).width + 4 * PR))) // resizing clears the context's settings
+  c.height = side + top
+  Object.assign(g, { font, textAlign: 'center', textBaseline: 'middle', lineJoin: 'round', lineWidth: 3 * PR, strokeStyle: fill, fillStyle: ink })
+  lines.forEach((line, i) => {
+    const y = (i * 14 + 7) * PR
+    g.strokeText(line, c.width / 2, y)
+    g.fillText(line, c.width / 2, y)
+  })
   g.fillStyle = fill
   g.beginPath()
-  g.roundRect(0, 0, side, side, 2 * PR)
+  g.roundRect((c.width - side) / 2, top, side, side, 2 * PR)
   g.fill()
-  g.drawImage(icon, (side - 16 * PR) / 2, (side - 16 * PR) / 2, 16 * PR, 16 * PR)
+  g.drawImage(icon, (c.width - 16 * PR) / 2, top + (side - 16 * PR) / 2, 16 * PR, 16 * PR)
+  c.dataset.w = String(c.width / PR)
+  c.dataset.h = String(c.height / PR)
   return c
 }
 
