@@ -486,7 +486,7 @@ export function Dashboard({ placesFor: askedPlaces = null, highlightIds, areas, 
         className={`${tab !== 'explore' ? 'flex' : 'hidden md:max-desk:flex'} desk:transition-[width] desk:duration-300 min-h-0 flex-1 flex-col desk:pointer-events-none desk:absolute desk:top-0 desk:bottom-0 desk:left-0 desk:z-30 desk:flex desk:w-(--agent-w) desk:flex-none desk:pl-(--sidebar-gap)`}
       >
         {/* Outer container: no padding outside the panel any more (owner, 2026-11-15; it had the 12 px float padding since 2026-11-06): the sidebar and the agent panel touch the window's top, bottom and left edges. */}
-        <div data-float data-agent-panel className="relative flex min-h-0 flex-1 flex-col gap-3 desk:pointer-events-auto desk:backdrop-blur-[32px] desk:border-r-[0.5px] desk:border-r-(--neutral-500) desk:bg-(--neutral-900) desk:p-0">
+        <div data-float="left" data-agent-panel className="relative flex min-h-0 flex-1 flex-col gap-3 desk:pointer-events-auto desk:backdrop-blur-[32px] desk:border-r-[0.5px] desk:border-r-(--neutral-500) desk:bg-(--neutral-900) desk:p-0">
           {agentOff ? (
             <button type="button" aria-label="Open agent" title="Open agent" onClick={() => onAgentOff(false)} className="hidden h-full w-full flex-col items-center gap-3 py-4 text-(--fg-secondary) hover:text-(--fg-primary) desk:flex">
               <Sparkle className="size-4" />
@@ -537,7 +537,7 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
       ref={panel}
       tabIndex={-1}
       role="region"
-      data-float
+      data-float="left"
       aria-label="Incident details"
       className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px)] desk:w-[330px] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27) */
     >

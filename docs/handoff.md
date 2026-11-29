@@ -3,6 +3,7 @@
 For a new session (local or cloud) that has no memory of the earlier chats. Updated 2026-11-28. This is the only place for "where did we stop"; the decisions and the specs live in their own documents.
 
 ## 📍 Where we stopped
+- **Map camera rules (owner, 2026-11-28):** the open case is centered between the side panels at any size; places from an answer are framed around it, closer, turning the map if that helps ([design.md](design.md), Map camera).
 - **Connector lines, options gallery (owner, 2026-11-28):** `/#connectors` compares line style, motion, color and distance labels between an answer's places and the recurrence. The owner picked **C, motion 2, soft neutral, glow, distances**; built on the map with a subtle glow (`lib/connectors.ts`, `IncidentMap.tsx`). Released 2026-11-28.
 - **Fix: Cra 7 back in row 1 (owner's bug, 2026-11-28):** after it became Monitoring no demo conversation mentioned it, and the Recurrences list only drew mentioned ones. It is now listed whenever it is asked for in row 1 (`Sidebar.tsx`, with a test). Released 2026-11-28.
 - **Cra 7 shows Monitoring (owner, 2026-11-28):** run on the live database with the owner's OK, from the Supabase SQL editor: its status is `monitoring` and the planted "resolved" entry is relabelled `note` (nothing deleted). The SQL file now does exactly that, with the undo. This replaces "the owner still has to run it" below.

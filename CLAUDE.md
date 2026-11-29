@@ -56,6 +56,11 @@ Rules:
 - **Filters collapse the sidebar at any width (owner, 2026-11-23):** opening the filters collapses an expanded sidebar; closing or applying them brings it back, only if the filters were what collapsed it (`Sidebar.tsx`, `stepped`). Before: only at 1,600 px or below with the agent panel open.
 - **The sidebar follows the window both ways:** dropping under 1,800 px collapses an open sidebar, and growing back to 1,800 px or more opens it again at its own width (`Sidebar.tsx`, `NARROW` and `auto`). It only reopens if the resize collapsed it: one the person collapsed (or expanded) with the toggle stays as they left it. Details: [docs/handoff.md](docs/handoff.md).
 
+## Map camera (owner, 2026-11-28)
+Two rules for every viewport size; details in [docs/design.md](docs/design.md) (Map camera).
+- **Selected means centered:** an open recurrence, incident or report sits at the center of the free map area between the left and right side panels. Every side panel says its side with `data-float="left"` or `"right"`.
+- **What an answer draws is all in view:** whatever an answer puts on the map is framed inside that area, as close as it allows. Around an open recurrence the recurrence stays centered and the map turns and zooms to fit the places. A person who moves the map keeps their view.
+
 ## Answers about the open case (owner, 2026-11-28)
 - **Never name the open recurrence or incident again** in an answer (no type, address or reference): begin "This recurrence …" or "This incident …". Applies to every such answer, built or mocked up (code and Figma); answers about other places still name them. Rule 7 in [docs/ai-agent.md](docs/ai-agent.md).
 
