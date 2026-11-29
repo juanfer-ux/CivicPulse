@@ -58,7 +58,7 @@ Open **Cra 7 #120-18, rampa de acceso** (row 1 of Recurrences). The next questio
 | Step | Question | What to show |
 |---|---|---|
 | 1 | What is around this recurrence? | The nearest places, on the map at once |
-| 2 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing; the map keeps those three |
+| 2 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing; the map keeps those three, joined by flowing dotted lines with distances |
 | 3 | Show me a timeline of this recurrence | Accept **Draw a timeline** |
 | 4 | When do parking obstruction incidents occur most frequently in Usaquén? | The day's chart; the map zooms out to the locality |
 | 5 | Which parking obstruction recurrences need the most attention? | The ranked list, to move to the next case |

@@ -29,6 +29,8 @@ const DumpingModelsGallery = lazy(() => import('@/components/DumpingModelsGaller
 const dumpingModels = location.hash === '#dumping-models' // the candidate 3D models for dumping, each in context
 const filtersPanel = location.hash === '#filters-panel' // the Filters side panel
 const categoryIcons = location.hash === '#category-icons' // duotone icons for the category cards of the agent panel
+const ConnectorGallery = lazy(() => import('@/components/ConnectorGallery').then((m) => ({ default: m.ConnectorGallery })))
+const connectors = location.hash === '#connectors' // lines from an answer's places to the recurrence
 const PlaceBlocksGallery = lazy(() => import('@/components/PlaceBlocksGallery').then((m) => ({ default: m.PlaceBlocksGallery })))
 const placeBlocks = location.hash === '#place-blocks' // the block under an OSM place's stem in 16 tones and shadings
 const OverviewIconGallery = lazy(() => import('@/components/OverviewIconGallery').then((m) => ({ default: m.OverviewIconGallery })))
@@ -83,7 +85,7 @@ createRoot(document.getElementById('root')!).render(
     {/* Every Phosphor icon is the regular weight (owner, 2026-11-25; bold from 2026-10-30) unless it asks for another (fill, duotone). */}
     <IconContext.Provider value={{ weight: 'regular' }}>
       <ErrorBoundary>
-        {dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
+        {connectors ? <Suspense fallback={null}><ConnectorGallery /></Suspense> : dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
           <Suspense fallback={null}>
             <FiltersPanelGallery />
           </Suspense>

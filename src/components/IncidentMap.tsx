@@ -1,5 +1,6 @@
 import { type Place, type PlaceKind } from '@/lib/places'
 import { placeIcon } from '@/lib/placeIcons'
+import { DASH_FRAMES, DASH_FRAME_MS, connectorLines } from '@/lib/connectors'
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import { gsap } from 'gsap'
@@ -62,6 +63,7 @@ const MAX_ZOOM = 23 // owner, 2026-11-15 (it was 18)
 const MIN_ZOOM = 11
 const NO_PROBLEMS: ProblemRow[] = []
 const NO_PLACES: Place[] = []
+const CONNECTOR_LABEL_ZOOM = 15 // below this the distances of the connector lines would sit on top of each other
 const PLACE_TONE = '--neutral-100' // every place's marker and stem are this one neutral, whatever the kind (owner, 2026-11-20); the icon says what it is
 /** The recurrence marker's image by zoom; with `sel` (the open recurrence's id) every other recurrence gets the toned-down image (opaque, like the incidents'). An Active parking marker has no circle (owner's Figma, 2026-11-13) except while it is hovered (`hover`) or open (`sel`): then it gets the circled image (a test). */
 const problemImage = (sel: string | null, hover: string | null = null, badge = false) => ['step', ['zoom'], ...PROBLEM_CIRCLE_PX.flatMap((px, i) => { const id = (dim: boolean) => ['concat', 'problem-', badge ? 'badge-' : '', ['get', 'category'], dim ? '-dim-' : '-', ['get', 'status'], `-${px}`]; const base = sel ? ['case', ['==', ['get', 'id'], sel], id(false), id(true)] : id(false); const lit = ['all', ['==', ['get', 'category'], 'parking'], ['==', ['get', 'status'], 'active'], ['any', ['==', ['get', 'id'], sel ?? ''], ['==', ['get', 'id'], hover ?? '']]]; return [...(i ? [PROBLEM_SWITCH_ZOOMS[i - 1]] : []), (sel || hover) && !badge ? ['case', lit, problemCircledId(px), base] : base] })] as never
@@ -494,6 +496,10 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
           underLabels,
         ),
       )
+      // From the open recurrence to the places an answer shows (lib/connectors.ts): a subtle glow (owner, 2026-11-28) under a dotted line that flows outward.
+      map.addSource('connectors', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      map.addLayer({ id: 'connectors-glow', type: 'line', source: 'connectors', paint: { 'line-color': token('--neutral-200'), 'line-width': 9, 'line-blur': 7, 'line-opacity': 0.22 } }, underLabels)
+      map.addLayer({ id: 'connectors-dots', type: 'line', source: 'connectors', paint: { 'line-color': token('--neutral-200'), 'line-width': 3, 'line-dasharray': DASH_FRAMES[0] } }, underLabels)
       // An answer about localities (owner, 2026-10-27): the localities themselves are outlined in the radius ring color and filled with the radius fill color (LOCALITY_FILL, the same 4 % for every locality), with their names in neutral-100. No circles then.
       // The locality fill sits above the roads and under the names (owner, 2026-10-27), so it tints everything under it evenly and each locality reads as one shade; the outline is drawn on top of everything.
       map.addSource('answer-areas', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
@@ -747,6 +753,34 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     placeDotsRef.current = places.map((p) => ({ id: `place:${p.id}`, lng: p.lng, lat: p.lat, color: token(PLACE_TONE), open: true, pin: { category: `place:${p.label}`, group: p.kind }, box: mix(token('--neutral-300'), token('--neutral-400'), 0.5) })) // the block is the same neutral for every kind (owner, 2026-11-20); the kind's color is on the stem and the marker
     map.triggerRepaint()
   }, [ready, places])
+
+  // The connector lines and their distances: only while a recurrence is open and places are drawn. Still with reduced motion; the distances hide when zoomed out, where they would pile up.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const spot = problems.find((p) => p.id === selectedProblemId)
+    const links = spot ? connectorLines(spot, places) : []
+    ;(map.getSource('connectors') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: links.map((l) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: l.line }, properties: {} })) })
+    if (!links.length) return
+    const labels = links.map((l) => {
+      const el = document.createElement('div')
+      el.className = 'pointer-events-none rounded-sm bg-(--black) px-1.5 py-0.5 text-caption-medium text-(--neutral-100)'
+      el.textContent = l.label
+      return new maplibregl.Marker({ element: el }).setLngLat(l.mid).addTo(map)
+    })
+    const show = () => labels.forEach((m) => (m.getElement().hidden = map.getZoom() < CONNECTOR_LABEL_ZOOM))
+    show()
+    map.on('zoom', show)
+    let frame = 0
+    const flow = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? undefined
+      : window.setInterval(() => map.setPaintProperty('connectors-dots', 'line-dasharray', DASH_FRAMES[(frame = (frame + 1) % DASH_FRAMES.length)]), DASH_FRAME_MS)
+    return () => {
+      window.clearInterval(flow)
+      map.off('zoom', show)
+      labels.forEach((m) => m.remove())
+    }
+  }, [ready, places, problems, selectedProblemId])
 
   // The localities of an answer: load the boundaries once, draw the listed ones (shade by count) and move the map to show them all.
   const localities = useRef<{ features: { properties: { code: number; name: string }; geometry: { type: string; coordinates: unknown } }[] } | null>(null)
