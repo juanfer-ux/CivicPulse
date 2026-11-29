@@ -539,7 +539,7 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
       role="region"
       data-float="left"
       aria-label="Incident details"
-      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px)] desk:w-[330px] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27) */
+      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-[54px] desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-66px)] desk:w-[330px] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): under the top buttons since 2026-11-28 */
     >
       <div className="hidden desk:block"><IncidentOverview incident={incident} localityName={localityName} /></div>
       <div className="desk:hidden">

@@ -60,7 +60,7 @@ export function ChipMultiSelect({
                   >
                     <span className="grid size-4 shrink-0 place-items-center rounded-xs border border-input bg-card">
                       <BaseSelect.ItemIndicator>
-                        <Check className="size-3" aria-hidden />
+                        <Check className="size-4" aria-hidden />
                       </BaseSelect.ItemIndicator>
                     </span>
                     {o.icon && <span className="shrink-0 text-muted-foreground [&_svg]:size-4">{o.icon}</span>}

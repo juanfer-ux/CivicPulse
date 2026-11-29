@@ -19,15 +19,16 @@ export interface ZoomableMap {
 /** How far the map tilts when the tilt button is pressed (MapLibre's own limit is 60). */
 const TILT = 55
 
-const BTN = 'grid h-[29px] w-full place-items-center text-(--neutral-200) hover:bg-(--neutral-400) active:bg-(--neutral-600) focus-visible:shadow-[inset_0_0_0_1.5px_var(--foreground)] disabled:opacity-50 disabled:hover:bg-transparent outline-none'
+const BTN = 'grid h-[30px] w-full place-items-center text-(--neutral-200) hover:bg-(--neutral-400) active:bg-(--neutral-600) focus-visible:shadow-[inset_0_0_0_1.5px_var(--foreground)] disabled:opacity-50 disabled:hover:bg-transparent outline-none'
+/* Icons are 20 px, regular (owner, 2026-11-28, a try: 14 looked crackled on a 1x screen and 16 was not enough). The button is 30 px high and the group's inside 34 px wide, so the icon sits on whole pixels. */
 /** The plus and minus are typed characters in Figma, not icons. */
 const GLYPH = 'text-[18px] leading-[25px] font-semibold text-(--primary)'
 
 /**
  * The map's zoom control, like Google's (owner, 2026-11-07): a button that goes back to the default view, then plus, a vertical slider and minus.
  * The slider is a native range input, so the keyboard works (arrows, Home, End) and a screen reader hears "Zoom"; a tick marks the default zoom.
- * The slider is hidden on phones (pinch does it); the buttons stay. Look as in Figma Map Zoom: neutral-900 fill; strokes inside and included, 0.5 px neutral-900 on the view group and 1 px neutral-700 on the zoom group, 4 px radius (the 0.5 px one is padding in the same colour, because a 0.5 px border draws as 1 px on 1x screens),
- * both groups 36 px wide with 29 px high buttons, and a typed plus and minus (18 / 25 SemiBold, primary).
+ * The slider is hidden on phones (pinch does it); the buttons stay. Look as in Figma Map Zoom: neutral-900 fill; strokes inside and included, 0.5 px neutral-900 on the view group and 1 px neutral-700 on the zoom group, 4 px radius (the view group's is 1 px of padding in the same colour),
+ * both groups 36 px wide with 30 px high buttons, and a typed plus and minus (18 / 25 SemiBold, primary).
  */
 export function MapZoomControl({ map, min, max, home }: { map: ZoomableMap | null; min: number; max: number; home: { center: [number, number]; zoom: number; pitch?: number; bearing?: number } }) {
   const [zoom, setZoom] = useState(home.zoom)
@@ -46,15 +47,15 @@ export function MapZoomControl({ map, min, max, home }: { map: ZoomableMap | nul
   const tick = ((home.zoom - min) / (max - min)) * 100
   return (
     <div className="map-zoom absolute right-[14px] z-10 flex w-9 flex-col gap-2">
-      <div className="flex flex-col overflow-hidden rounded-sm bg-(--neutral-900) p-[0.5px]">
+      <div className="flex flex-col overflow-hidden rounded-sm bg-(--neutral-900) p-px">
         <button type="button" className={BTN} aria-label="Back to the default view" title="Back to the default view" onClick={() => map?.flyTo({ ...home, duration: still ? 0 : 800 })}>
-          <House className="size-3.5" aria-hidden />
+          <House className="size-5" aria-hidden />
         </button>
         <button type="button" className={BTN} aria-label="Point north and level the map" title="Point north and level the map (right-drag the map to rotate and tilt it)" onClick={() => map?.easeTo?.({ bearing: 0, pitch: 0, duration: still ? 0 : 400 })}>
-          <Compass className="size-3.5 transition-transform" style={{ transform: `rotate(${-view.bearing}deg)` }} aria-hidden />
+          <Compass className="size-5 transition-transform" style={{ transform: `rotate(${-view.bearing}deg)` }} aria-hidden />
         </button>
         <button type="button" className={BTN} aria-label={view.pitch > 1 ? 'Level the map' : 'Tilt the map'} title={view.pitch > 1 ? 'Level the map' : 'Tilt the map'} aria-pressed={view.pitch > 1} onClick={() => map?.easeTo?.({ pitch: view.pitch > 1 ? 0 : TILT, duration: still ? 0 : 400 })}>
-          <Stack className="size-3.5" aria-hidden />
+          <Stack className="size-5" aria-hidden />
         </button>
       </div>
       <div className="flex flex-col overflow-hidden rounded-sm border border-(--neutral-700) bg-(--neutral-900)">

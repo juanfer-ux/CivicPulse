@@ -1,3 +1,4 @@
+import { modulesNeedSidebar } from '@/lib/modules'
 import { activeRow, type Pick } from '@/lib/sidebarActive'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useFocusTrap, useRestoreFocus } from '@/lib/useRestoreFocus'
@@ -121,7 +122,7 @@ function Groups<T extends { id: string | number }>({ items, group, order, labels
         .map(([g, l]) => (
           <div key={g} className="flex flex-col gap-1">
             <Button variant="ghost" className="h-7 justify-start gap-1 px-1 text-caption-medium text-(--fg-secondary) hover:bg-(--neutral-700) aria-expanded:bg-(--neutral-600)" aria-expanded={open.has(g)} onClick={() => toggle(g)}>
-              {open.has(g) ? <CaretDown weight="regular" className="size-3" aria-hidden /> : <CaretRight weight="regular" className="size-3" aria-hidden />}
+              {open.has(g) ? <CaretDown weight="regular" className="size-4" aria-hidden /> : <CaretRight weight="regular" className="size-4" aria-hidden />}
               {labels[g]} · {l.length}
             </Button>
             {open.has(g) && (batch ? <GroupRows rows={newest ? l : [...l].reverse()} row={row} /> : (newest ? l : [...l].reverse()).map(row))}
@@ -185,7 +186,7 @@ function ViewMenu({ view, onChange, onClose, groups = true }: { view: View; onCh
   }, [onClose])
   const Item = ({ label, on, pick }: { label: string; on: boolean; pick: () => void }) => (
     <Button role="menuitemradio" aria-checked={on} variant="ghost" className="h-8 w-full justify-start gap-2 px-2 text-body-sm hover:bg-(--neutral-800)" onClick={pick}>
-      <span className="flex size-4 items-center justify-center">{on && <Check weight="regular" className="size-3.5" aria-hidden />}</span>
+      <span className="flex size-4 items-center justify-center">{on && <Check weight="regular" className="size-4" aria-hidden />}</span>
       {label}
     </Button>
   )
@@ -232,7 +233,7 @@ function Section<T>({ title, items, addLabel, onAdd, row, children, empty, views
         {onExpand ? (
           <button type="button" className="flex flex-1 cursor-pointer items-center gap-1 text-left text-caption-medium text-(--neutral-300) outline-none hover:text-(--fg-primary) focus-visible:text-(--fg-primary)" aria-expanded={!!expanded} aria-label={`${title}: ${expanded ? 'show less' : 'show all'}`} title={expanded ? 'Show less' : 'Show all'} onClick={() => onExpand(!expanded)}>
             {title}
-            {expanded ? <CaretDown weight="regular" className="size-3.5" aria-hidden /> : <CaretRight weight="regular" className="size-3.5" aria-hidden />} {/* closed: an arrow to the right, open: down, like the group titles (owner, 2026-11-23) */}
+            {expanded ? <CaretDown weight="regular" className="size-4" aria-hidden /> : <CaretRight weight="regular" className="size-4" aria-hidden />} {/* closed: an arrow to the right, open: down, like the group titles (owner, 2026-11-23) */}
           </button>
         ) : (
           <p className="flex-1 text-caption-medium text-(--neutral-300)">{title}</p>
@@ -560,20 +561,28 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
     window.dispatchEvent(new Event('sidebar-now'))
   }, [collapsed, width])
   // At any width (owner, 2026-11-23; before, 1,600 px or below with the agent panel open): opening the filters collapses an expanded sidebar, and closing them (or applying) brings it back as it was, only if the filters collapsed it.
+  // The AI modules do the same where the screen is short of room for them (owner, 2026-11-28); it comes back when neither asks.
   const stepped = useRef(false)
+  const asking = useRef(new Set<string>())
+  const wide = useRef(width)
+  wide.current = width
   useEffect(() => {
-    const on = (e: Event) => {
-      const open = (e as CustomEvent<boolean>).detail
+    const step = (who: string, open: boolean) => {
+      if (open) asking.current.add(who)
+      else asking.current.delete(who)
       if (open && !live.current.collapsed) {
         stepped.current = true
         setCollapsed(true)
-      } else if (!open && stepped.current) {
+      } else if (!asking.current.size && stepped.current) {
         stepped.current = false
         setCollapsed(false) // the width is kept, so it comes back to its own size
       }
     }
-    window.addEventListener('filters-open', on)
-    return () => window.removeEventListener('filters-open', on)
+    const filters = (e: Event) => step('filters', (e as CustomEvent<boolean>).detail)
+    const modules = (e: Event) => step('modules', (e as CustomEvent<boolean>).detail && modulesNeedSidebar(window.innerWidth, wide.current))
+    window.addEventListener('filters-open', filters)
+    window.addEventListener('modules-open', modules)
+    return () => (window.removeEventListener('filters-open', filters), window.removeEventListener('modules-open', modules))
   }, [])
   useEffect(() => {
     const expand = () => ((auto.current = false), setCollapsed(false)) // it opens at the width it had (owner, 2026-11-26; before, always at the minimum)

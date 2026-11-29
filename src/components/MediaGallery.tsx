@@ -65,7 +65,7 @@ export function MediaGallery({ incidentId, carousel: asStrip = false, cover = fa
     )
     const arrow = (dir: 1 | -1, onClick: () => void, disabled: boolean) => (
       <button type="button" aria-label={dir === 1 ? 'Next' : 'Previous'} disabled={disabled} onClick={onClick} className={`absolute top-1/2 ${dir === 1 ? 'right-1' : 'left-1'} grid size-7 -translate-y-1/2 place-items-center rounded-full bg-(--neutral-900) text-(--neutral-200) disabled:opacity-0`}>
-        {dir === 1 ? <CaretRight className="size-3.5" /> : <CaretLeft className="size-3.5" />}
+        {dir === 1 ? <CaretRight className="size-4" /> : <CaretLeft className="size-4" />}
       </button>
     )
     const i = Math.min(at, shown.length - 1)

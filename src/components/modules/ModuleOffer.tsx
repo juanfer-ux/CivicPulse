@@ -61,7 +61,7 @@ export function ModuleOffer({ offer }: { offer: Offer }) {
       ) : (
         <>
           <Button size="sm" variant="secondary" className="gap-1 self-start" onClick={() => dockAt(area, 'timeline')}>
-            <Plus className="size-3.5" aria-hidden />
+            <Plus className="size-4" aria-hidden />
             Add to side panel
           </Button>
           <p className="text-meta text-muted-foreground">Drag the title to a lit area on the map, or press the button: it goes to the suggested one, the strip along the bottom.</p>
