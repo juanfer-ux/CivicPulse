@@ -25,6 +25,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   const home = openKind ? homeModules(openKind, placed, follow, openProblemId) : [] // the right sidebar's Modules window
   const showModules = openKind !== null && sidebarOpen
   const columns = (recurrenceOpen ? 1 : 0) + (showModules ? 1 : 0) // the right sidebar: History, then the AI modules when their button opened them
+  useEffect(() => void window.dispatchEvent(new CustomEvent('modules-open', { detail: showModules })), [showModules]) // the agent panel and the sidebar make room (App, Sidebar)
   // the map recentres in the free area when a column appears or goes (the map itself does not resize)
   useEffect(() => void window.dispatchEvent(new Event('civic:float')), [left.length, bottom.length, openKind, columns])
   if (!on) return null
@@ -40,7 +41,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
         <div className="flex items-center gap-1" data-drag-header>
           {/* The title is the drag handle: a docked module can be moved to another area, or above or below its neighbours, without going back to the sidebar. */}
           <div role="button" tabIndex={0} aria-label={`${title}: drag to move it`} onPointerDown={startDrag(m.type)} className="flex min-w-0 flex-1 cursor-grab touch-none select-none items-center gap-1 active:cursor-grabbing">
-            <DotsSixVertical className="size-3.5 shrink-0 text-(--neutral-300)" aria-hidden />
+            <DotsSixVertical className="size-4 shrink-0 text-(--neutral-300)" aria-hidden />
             <h3 className="flex-1 truncate text-caption-medium text-(--fg-secondary)">
               {title}
               {problem ? ` · ${problem.reference}` : incident ? ` · ${incident.reference}` : ''}

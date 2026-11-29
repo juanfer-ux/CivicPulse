@@ -61,7 +61,13 @@ All apply at every viewport size (above 700 px of map).
 
 A new kind of answer that draws on the map must frame what it draws and release or take the hold (`focusRef` in `IncidentMap.tsx`).
 
-**Right sidebar (owner, 2026-11-28):** History only. The **AI modules** button at the map's top right, beside the close X (regular sparkle icon; pressed = `neutral-600`, no hover change), shows the AI modules as a second 331 px column at the right edge, History moving left; hidden by default, and the windows no longer stack or swap. An incident has no right sidebar until the button opens it.
+**Right sidebar (owner, 2026-11-28):** History only. The **AI modules** button at the map's top right, beside the close X (regular sparkle icon; pressed = `neutral-600`, no hover change), shows the AI modules as a second 331 px column at the right edge, History moving left; hidden by default, and the windows no longer stack or swap. An incident has no right sidebar until the button opens it. Opening the modules makes room: the map gets at least 1,200 px (`MODULES_MAP_W`) by narrowing the agent panel, and where that would leave it under 680 px the sidebar steps aside too; both come back when the modules close.
+
+**Icon size (owner, 2026-11-28):** interface icons are **16 px or more**. Phosphor draws on a 256 grid with a 16-unit line, so below 16 px the line is under a pixel and looks crackled on 1x screens. Map marker images are drawn separately and are not covered.
+
+**Open case, top buttons (owner, 2026-11-28):** the Overview card starts 54 px from the top, under the AI modules and close buttons, so they never cover it.
+
+**Header and icon sizes (owner, 2026-11-28; code and Figma):** the agent panel's header reads **All localities** (it said Bogotá, Colombia). Map control icons 20 px, Filters panel category icons 20 px in `neutral-300` (status triangles 18 px, 16 px between filter rows), every other interface icon 16 px or more.
 
 ## 🖼️ Component gallery
 The four Stat Card states, then chart options for the agent's answers (the current bars next to shadcn Chart, a BarList and a metric tile, on the same data): open `/#charts` (no sign-in; loaded only when opened).

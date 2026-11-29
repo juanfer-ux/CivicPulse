@@ -63,7 +63,7 @@ Three rules for every viewport size; details in [docs/design.md](docs/design.md)
 - **A report faces the operator:** opening a report of a recurrence (History or its dot) turns the map so the report is in front of the car or pile, and comes closer if it would still be covered.
 
 ## Right sidebar (owner, 2026-11-28)
-- It shows **History only**. The AI modules are a second column, **hidden until the "AI modules" button** at the map's top right (beside the close X) opens it; it appears at the right edge and moves History left. The two windows no longer stack or swap.
+- It shows **History only**. The AI modules are a second column, **hidden until the "AI modules" button** at the map's top right (beside the close X) opens it; it appears at the right edge and moves History left. The two windows no longer stack or swap. While the modules show, the agent panel narrows to leave the map 1,200 px, and the sidebar steps aside where the agent would drop under 680 px.
 
 ## Answers about the open case (owner, 2026-11-28)
 - **Never name the open recurrence or incident again** in an answer (no type, address or reference): begin "This recurrence …" or "This incident …". Applies to every such answer, built or mocked up (code and Figma); answers about other places still name them. Rule 7 in [docs/ai-agent.md](docs/ai-agent.md).

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MODULES_MAP_W, modulesNeedSidebar } from '@/lib/modules'
 import { AGENT_FLOOR, MAP_MIN_SHARE, agentDefaultFor, agentMaxFor } from '@/components/AgentResizer'
 
 describe('agent panel limits', () => {
@@ -16,6 +17,11 @@ describe('agent panel limits', () => {
     expect(agentMaxFor(1440, 0)).toBe(864) // 60 % of 1,440, under the table's 920
     expect(agentMaxFor(1440, 320)).toBe(544) // the sidebar's 320 comes out of the panel
     expect(agentMaxFor(1200, 320)).toBe(AGENT_FLOOR) // 400 left: the floor holds, the sidebar has to give way
+  })
+  it('narrows to leave the map room for the AI modules, only where it is short', () => {
+    expect(agentMaxFor(1880, 0, MODULES_MAP_W)).toBe(680) // the sidebar stepped aside
+    expect(agentMaxFor(3384, 400, MODULES_MAP_W)).toBe(1250) // plenty of room: nothing changes
+    expect([modulesNeedSidebar(1880, 282), modulesNeedSidebar(2560, 384)]).toEqual([true, false])
   })
   it('it opens at 920, 1,000 or 1,100 by viewport (the app then caps it at the maximum)', () => {
     expect(agentDefaultFor(1600)).toBe(920)

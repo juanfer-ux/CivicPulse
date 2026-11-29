@@ -23,8 +23,8 @@ function Check({ checked, disabled, onChange, children, hint }: { checked: boole
   )
 }
 const Fieldset = ({ title, children }: { title: string; children: ReactNode }) => (
-  <fieldset className="flex flex-col gap-3">
-    <legend className="mb-3 text-label text-(--fg-primary)">{title}</legend>
+  <fieldset className="flex flex-col gap-4"> {/* 16 px between rows (owner, 2026-11-28; 12 before) */}
+    <legend className="mb-4 text-label text-(--fg-primary)">{title}</legend>
     {children}
   </fieldset>
 )
@@ -87,7 +87,7 @@ export function FiltersPanel({
             const on = filters.categories.includes(c.code)
             return (
               <Check key={c.code} checked={on} disabled={planned || (!n && !on)} hint={planned ? 'Soon' : String(n)} onChange={(on) => set({ categories: toggle(filters.categories, c.code, on) })}>
-                <span className="grid shrink-0 text-(--fg-secondary) [&>svg]:size-4" aria-hidden>
+                <span className="grid shrink-0 text-(--neutral-300) [&>svg]:size-5" aria-hidden> {/* 20 px, a tone darker (owner, 2026-11-28) */}
                   <Icon />
                 </span>
                 {c.name}
@@ -99,7 +99,7 @@ export function FiltersPanel({
           <Fieldset title="Recurrence status">
             {PROBLEM_STATUSES.map((s) => (
               <Check key={s} checked={filters.problemStatuses.includes(s)} disabled={!problemCounts?.[s] && !filters.problemStatuses.includes(s)} hint={String(problemCounts?.[s] ?? 0)} onChange={(on) => set({ problemStatuses: toggle(filters.problemStatuses, s, on) })}>
-                <Warning weight="fill" className="size-4 shrink-0" style={{ color: `var(${PROBLEM_STATUS[s].token})` }} aria-hidden /> {/* the recurrence's warning triangle in its status color, as in the old status chip and on the map */}
+                <Warning weight="fill" className="size-4.5 shrink-0" style={{ color: `var(${PROBLEM_STATUS[s].token})` }} aria-hidden /> {/* the recurrence's warning triangle in its status color, as in the old status chip and on the map */}
                 {PROBLEM_STATUS[s].label}
               </Check>
             ))}
