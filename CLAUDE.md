@@ -62,6 +62,9 @@ Three rules for every viewport size; details in [docs/design.md](docs/design.md)
 - **What an answer draws is all in view:** whatever an answer puts on the map is framed inside that area, as close as it allows. Around an open recurrence the recurrence stays centered and the map turns and zooms to fit the places. A person who moves the map keeps their view.
 - **A report faces the operator:** opening a report of a recurrence (History or its dot) turns the map so the report is in front of the car or pile, and comes closer if it would still be covered.
 
+## Top line of an open case (owner, 2026-11-28)
+- The Overview card, the "AI modules" and close buttons, and anything else floating at the top start on **one line, 12 px down**. Never offset one to avoid an overlap: make room instead (`CASE_MAP_W`, `MODULES_MAP_W` in `lib/modules.ts`).
+
 ## Right sidebar (owner, 2026-11-28)
 - It shows **History only**. The AI modules are a second column, **hidden until the "AI modules" button** at the map's top right (beside the close X) opens it; it appears at the right edge and moves History left. The two windows no longer stack or swap. While the modules show, the agent panel narrows to leave the map 1,200 px, and the sidebar steps aside where the agent would drop under 680 px.
 

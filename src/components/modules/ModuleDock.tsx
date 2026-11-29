@@ -82,7 +82,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
     // The bottom strip keeps its full width (owner, 2026-11-09): with a case open the left column stops above it instead of pushing it aside.
     const lift = flush && (bottom.length || drag) ? BOTTOM_H + DOCK_GAP : 0
     return (
-      <div data-col="left" data-float={left.length ? 'left' : undefined} className="pointer-events-none absolute z-20 hidden flex-col gap-3 desk:flex" style={{ left: flush ? 'calc(var(--col-left) + 12px + 330px + 12px)' /* right of the Overview card, never over it */ : 'calc(var(--map-left) + var(--group-gap))', top: columnTop, bottom: `calc(var(--map-pad) + ${lift}px)`, width: COLUMN_W }}>
+      <div data-col="left" data-float={left.length ? 'left' : undefined} className="pointer-events-none absolute z-20 hidden flex-col gap-3 desk:flex" style={{ left: flush ? 'calc(var(--col-left) + 12px + 330px + 12px)' /* right of the Overview card, never over it */ : 'calc(var(--map-left) + var(--group-gap))', top: flush ? 'calc(12px + var(--banner-offset, 0px))' /* the Overview card's and the top buttons' line */ : columnTop, bottom: `calc(var(--map-pad) + ${lift}px)`, width: COLUMN_W }}>
         {left.map((m) => card(m, 'left'))}
         {overlay('left')}
       </div>

@@ -65,7 +65,7 @@ A new kind of answer that draws on the map must frame what it draws and release 
 
 **Icon size (owner, 2026-11-28):** interface icons are **16 px or more**. Phosphor draws on a 256 grid with a 16-unit line, so below 16 px the line is under a pixel and looks crackled on 1x screens. Map marker images are drawn separately and are not covered.
 
-**Open case, top buttons (owner, 2026-11-28):** the Overview card starts 54 px from the top, under the AI modules and close buttons, so they never cover it.
+**Open case, one top line (owner, 2026-11-28):** the Overview card, the AI modules and close buttons (and modules docked left) start 12 px from the top. So that nothing overlaps, an open recurrence leaves the map at least `CASE_MAP_W` (867 px) by narrowing the agent panel where the screen is short (at 1880 with the sidebar open, 731 instead of 846 px); wider screens do not change. A few hours earlier the card sat 54 px down, under the buttons.
 
 **Header and icon sizes (owner, 2026-11-28; code and Figma):** the agent panel's header reads **All localities** (it said Bogotá, Colombia). Map control icons 20 px, Filters panel category icons 20 px in `neutral-300` (status triangles 18 px, 16 px between filter rows), every other interface icon 16 px or more.
 

@@ -9,7 +9,7 @@ import type { Area, PlacesShown } from '@/lib/agent'
 import { agentDefaultFor, agentMaxFor, AgentResizer } from '@/components/AgentResizer'
 import { InvestigatePanel, type Turn } from '@/components/InvestigatePanel'
 import { ModulesProvider } from '@/components/modules/ModulesProvider'
-import { MODULES_MAP_W } from '@/lib/modules'
+import { CASE_MAP_W, MODULES_MAP_W } from '@/lib/modules'
 import { Sidebar, type SidebarIncident, type SidebarRecurrence, type SidebarSelection } from '@/components/Sidebar'
 
 /** The agent panel's width on desktop: its maximum until the handle is dragged, then that width for this visit only (owner, 2026-11-16: nothing is saved, so every load starts at the maximum). */
@@ -30,13 +30,14 @@ export default function App() {
     window.addEventListener('sidebar-now', on) // sent by Sidebar when it opens, closes or is resized
     return () => (window.removeEventListener('resize', on), window.removeEventListener('sidebar-now', on))
   }, [])
+  const [selection, setSelection] = useState<SidebarSelection | null>(null)
   const [modulesOpen, setModulesOpen] = useState(false) // the AI modules column shows: the map needs more room
   useEffect(() => {
     const on = (e: Event) => setModulesOpen((e as CustomEvent<boolean>).detail)
     window.addEventListener('modules-open', on) // sent by ModuleDock
     return () => window.removeEventListener('modules-open', on)
   }, [])
-  const maxW = agentMaxFor(vw, sidebarW, modulesOpen ? MODULES_MAP_W : 0) // 920 at 1,600 px or below, 1,250 above 2,100, 1,100 between, never so wide that the map is under 40 % of the viewport (owner, 2026-11-17) or too narrow for the AI modules (2026-11-28)
+  const maxW = agentMaxFor(vw, sidebarW, modulesOpen ? MODULES_MAP_W : selection?.kind === 'recurrence' ? CASE_MAP_W : 0) // 920 at 1,600 px or below, 1,250 above 2,100, 1,100 between, never so wide that the map is under 40 % of the viewport (owner, 2026-11-17) or too narrow for the AI modules or for an open recurrence's top line (2026-11-28)
   // The agent panel's width (`--agent-w` on <main>) moves with GSAP (owner, 2026-11-13): when the window or the sidebar change what it may be, it glides to the new width (0.3 s, power2.out, the sidebar's curve); while the handle is dragged it follows the pointer at once.
   const mainRef = useRef<HTMLElement>(null)
   const instant = useRef(true)
@@ -99,7 +100,6 @@ export default function App() {
   const zoomArea = (code: number | null) => setZoomTo((z) => ({ code, n: (z?.n ?? 0) + 1 }))
   const [tab, setTab] = useState<Tab>('explore')
   const [rows, setRows] = useState<{ recurrences: SidebarRecurrence[]; incidents: SidebarIncident[] }>({ recurrences: [], incidents: [] })
-  const [selection, setSelection] = useState<SidebarSelection | null>(null)
   const [focus, setFocus] = useState<{ kind: 'recurrence' | 'incident'; id: string; n: number } | null>(null)
   // What each conversation touched (owner, 2026-11-08): the incidents behind its answers, plus whatever was opened from the map or the menu. The sidebar lists only these.
   const [opened, setOpened] = useState<Record<number, string[]>>({}) // opened from the map or the menu, kept with the conversation that was open at the time

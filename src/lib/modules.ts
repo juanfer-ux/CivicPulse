@@ -28,6 +28,8 @@ export const HISTORY_W = 331 // px: the right column while a recurrence is open 
 export const DOCK_GAP = 12
 /** With the AI modules beside History, the map needs room for the Overview card (12 + 330), the two buttons at the top (about 170) and the two columns, 12 px apart (owner, 2026-11-28): the agent panel narrows to leave it. */
 export const MODULES_MAP_W = 1200
+/** An open recurrence keeps the Overview card, the two top buttons and History on one line (owner, 2026-11-28): the map needs at least this much, 12 px apart, so the agent panel narrows where it is short. */
+export const CASE_MAP_W = 12 + 330 + 12 + 170 + 12 + HISTORY_W
 export const AGENT_ROOMY = 680 // under this the agent panel is cramped, so the sidebar steps aside too
 export const modulesNeedSidebar = (viewportW: number, sidebarW: number) => viewportW - sidebarW - MODULES_MAP_W < AGENT_ROOMY
 export const BOTTOM_H = 200 // px: the bottom strip's height
