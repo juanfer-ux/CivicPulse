@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Locality } from '@/lib/incidents'
-import { causePlaces, type PlaceKind } from '@/lib/places'
+import { causeGroups, causePlaces, causeTiming, type PlaceKind } from '@/lib/places'
 
 // The agent talks to Postgres only through supabase.rpc (controlled tools) and one references lookup.
 const rpc = vi.fn()
@@ -12,6 +13,7 @@ vi.mock('@/lib/supabase', () => ({
 }))
 
 const { SUGGESTIONS, WORTH_INVESTIGATING, answer, plan, rankForAttention } = await import('@/lib/agent')
+const { DEMO_SCRIPT, nextDemoQuestion } = await import('@/lib/demoScript')
 
 const localities: Locality[] = [
   { code: 1, name: 'Usaquén' },
@@ -235,6 +237,41 @@ describe('the cause question', () => {
     const list = [at('school', 'education', 5), at('supermarket', 'shop', 40), at('restaurant', 'food', 20), at('parking', 'other', 30), at('clothes', 'shop', 10)]
     expect(causePlaces(list, 'parking').map((p) => p.label)).toEqual(['clothes', 'restaurant', 'parking', 'supermarket'])
     expect(causePlaces(list, 'illegal_dumping').map((p) => p.label)).toEqual(['restaurant', 'supermarket'])
+  })
+  it('groups them into at most three kinds, the commonest first, a pub apart from restaurants', () => {
+    const at = (id: string, label: string, kind: PlaceKind, dist: number) => ({ id, lat: 0, lng: 0, kind, name: id, label, dist })
+    const list = [at('a', 'restaurant', 'food', 40), at('b', 'restaurant', 'food', 30), at('c', 'pub', 'food', 20), at('d', 'parking', 'other', 10), at('e', 'bakery', 'shop', 50)]
+    expect(causeGroups(list, 'parking').map((g) => [g.title, g.places.map((p) => p.id)])).toEqual([['Restaurants and fast food', ['b', 'a']], ['Car parks', ['d']], ['Bars and pubs', ['c']]])
+  })
+  it('points at a kind only when most report times fall in its busy hours', () => {
+    const groups = causeGroups([{ id: 'p', lat: 0, lng: 0, kind: 'food', name: '', label: 'pub', dist: 1 }], 'parking')
+    expect(causeTiming([19, 23, 1, 9], groups, 'parking')).toBe('Timing: 3 of 4 reports fall in the usual busy hours of bars and pubs (6 PM to 3 AM), so start there.')
+    expect(causeTiming([8, 9, 10, 19], groups, 'parking')).toContain('do not point to any of them')
+    expect(causeTiming([19], groups, 'parking')).toContain('too few')
+    const two = causeGroups([{ id: 'p', lat: 0, lng: 0, kind: 'food', name: '', label: 'pub', dist: 1 }, { id: 's', lat: 0, lng: 0, kind: 'shop', name: '', label: 'bakery', dist: 2 }], 'parking')
+    expect(causeTiming([19, 19, 19], two, 'parking')).toContain('do not single one out')
+    expect(causeTiming([19, 20, 21], groups, 'illegal_dumping')).toContain('not compared')
+  })
+})
+
+it('never opens an answer about the open case by naming it again (docs/ai-agent.md, rule 7)', () => {
+  const source = readFileSync('src/lib/agent.ts', 'utf8')
+  expect(source).not.toMatch(/\$\{(r\.title|r\.location_description|what)\}/)
+  expect(source.match(/`This recurrence has/g)?.length).toBeGreaterThanOrEqual(5)
+})
+
+describe('the demo script', () => {
+  const address = 'Cra 7 #120-18, Rampa de Acceso'
+  it('has only questions the agent answers, each a different kind', () => {
+    const kinds = DEMO_SCRIPT.map((q) => plan(q, localities)?.kind)
+    expect(kinds).toEqual(['nearby', 'causes', 'timeline', 'time', 'attention'])
+  })
+  it('offers the next step on its recurrence only, counting a step typed in other words', () => {
+    expect(nextDemoQuestion(address, [])).toBe(DEMO_SCRIPT[0])
+    expect(nextDemoQuestion(address, ['Show me nearby places'])).toBe(DEMO_SCRIPT[1])
+    expect(nextDemoQuestion(address, DEMO_SCRIPT)).toBeNull()
+    expect(nextDemoQuestion('Cra 13 #62-40', [])).toBeNull()
+    expect(nextDemoQuestion(undefined, [])).toBeNull()
   })
 })
 

@@ -2,9 +2,9 @@ import { supabase } from '@/lib/supabase'
 import type { Locality } from '@/lib/incidents'
 import type { Draft } from '@/lib/recommendations'
 import { timeBlockLabel } from '@/lib/utils'
-import { fetchLinkedIncidentIds, fetchProblems, type ProblemRow } from '@/lib/problems'
+import { fetchLinkedIncidentIds, fetchProblemDetail, fetchProblems, type ProblemRow } from '@/lib/problems'
 import { fetchRecurrencePlaces } from '@/lib/placesDb'
-import { RADIUS_M, causePlaces, niceLabel, shownCount } from '@/lib/places'
+import { RADIUS_M, causeGroups, causePlaces, causeTiming, niceLabel, shownCount, type Place, type PlaceKind } from '@/lib/places'
 import type { Shape } from '@/lib/modules'
 import type { ProblemStatus } from '@/lib/statusColors'
 
@@ -23,6 +23,10 @@ export interface Bar {
   /** A recurrence row (chart 'recurrences'): the line under the title (reference and status) and the recurrence it opens when picked. */
   sub?: string
   problemId?: string
+  /** A place row (chart 'places'): what it is, so the list shows the same icon square as its marker on the map. */
+  place?: { label: string; kind: PlaceKind }
+  /** A kind of place (chart 'causes'): the name of its nearest place, the one on the map; `sub` is why it could help explain the recurrence. */
+  names?: string
 }
 export interface Evidence {
   tool: string
@@ -44,7 +48,7 @@ export interface Answer {
   limitations: string[]
   highlightIds: string[]
   /** Which chart draws `bars`: localities of one category (donut, the smaller ones grouped as "Others"), localities of all categories (bar list), the day in 4-hour blocks (area), two periods (two columns), repeated locations (dot matrix) or tomorrow's candidates (numbered rows with a thin bar). Without it, the plain bar list. */
-  chart?: 'donut' | 'barlist' | 'time' | 'period' | 'dots' | 'rows' | 'recurrences' | 'places'
+  chart?: 'donut' | 'barlist' | 'time' | 'period' | 'dots' | 'rows' | 'recurrences' | 'places' | 'causes'
   /** Localities to outline and shade on the map (code, and a value that sets the shade). An answer about localities shows these instead of circles. */
   areas?: Area[]
   /** Repeated locations: the incident ids of each spot. The map draws one radius around each spot's reports, not the locality outlines. */
@@ -52,10 +56,13 @@ export interface Answer {
   /** Set when the answer is a recommendation a human can send for review. */
   proposal?: Draft
   /** The answer is about the places around this recurrence (owner, 2026-11-23): its button draws them on the map (blocks, stems and markers) and clears them. */
-  places?: { problemId: string; reference: string }
+  places?: PlacesShown
   /** Ready-made panels the agent suggests for this answer (decision 0049): a deterministic suggestion the person accepts, never UI the agent invents. */
   offers?: Offer[]
 }
+
+/** The places an answer lists: the map draws exactly these. */
+export type PlacesShown = { problemId: string; reference: string; ids: string[] }
 
 /** A module the agent offers: which one, for which recurrence, in which shape (the zone shape it suits best) and why. */
 export interface Offer {
@@ -262,7 +269,7 @@ async function timelineAnswer(recurrenceId: string | null): Promise<Answer> {
   const wide = r.reports_n > 8
   const shape: Shape = wide ? '4:2' : '4:3'
   return {
-    text: `${r.title} (${r.reference}) has ${r.occurrences_n} occurrences, ${r.recurrences_n} returns and ${r.reports_n} reports${r.first_seen && r.last_seen ? `, from ${date(r.first_seen)} to ${date(r.last_seen)}` : ''}, with ${r.interventions_n} interventions. A timeline puts each occurrence, its reports and the interventions on one time axis.`,
+    text: `This recurrence has ${r.occurrences_n} occurrences, ${r.recurrences_n} returns and ${r.reports_n} reports${r.first_seen && r.last_seen ? `, from ${date(r.first_seen)} to ${date(r.last_seen)}` : ''}, with ${r.interventions_n} interventions. A timeline puts each occurrence, its reports and the interventions on one time axis.`,
     bars: [],
     evidence: [{ tool: 'recurrence history (occurrences, reports, interventions)', scope: r.reference, period: r.first_seen && r.last_seen ? `${date(r.first_seen)} to ${date(r.last_seen)}` : 'all available data', incidentCount: r.reports_n, references: [r.reference] }],
     limitations: ['The timeline only shows what is recorded; a gap between occurrences does not mean the problem is solved.', SYNTHETIC],
@@ -271,6 +278,7 @@ async function timelineAnswer(recurrenceId: string | null): Promise<Answer> {
   }
 }
 
+const placeBars = (list: Place[]): Bar[] => list.map((p) => ({ label: p.name ? `${p.name} · ${niceLabel(p.label)}` : niceLabel(p.label), value: p.dist, place: { label: p.label, kind: p.kind } }))
 const MORE = 'OpenStreetMap is mapped by volunteers: a place that is not on it may still be there, and nothing listed does not mean nothing is there.'
 /** What is around the open recurrence: the stored OpenStreetMap places within RADIUS_M, nearest first (the tool `tool_recurrence_places`). Context for the person, never a finding about cause. */
 async function nearbyAnswer(recurrenceId: string | null): Promise<Answer> {
@@ -280,10 +288,9 @@ async function nearbyAnswer(recurrenceId: string | null): Promise<Answer> {
   const r = (await fetchProblems()).find((x) => x.id === recurrenceId)
   if (!r) return { text: 'I cannot find that recurrence in your scope.', bars: [], evidence: [], limitations: [], highlightIds: [] }
   const list = await fetchRecurrencePlaces(recurrenceId)
-  const what = `${r.title} (${r.reference})`
   if (!list.length) {
     return {
-      text: `${what} has no mapped places within ${RADIUS_M} m in the stored OpenStreetMap data.`,
+      text: `This recurrence has no mapped places within ${RADIUS_M} m in the stored OpenStreetMap data.`,
       bars: [],
       evidence: [{ tool: 'tool_recurrence_places', scope: r.reference, period: 'stored snapshot', incidentCount: 0, references: [], unit: 'Places' }],
       limitations: [MORE, 'The places are real map data around a synthetic recurrence.'],
@@ -295,43 +302,52 @@ async function nearbyAnswer(recurrenceId: string | null): Promise<Answer> {
   const nearest = list[0]
   return {
     text:
-      `${what} has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m. Nearest: ${nearest.name || niceLabel(nearest.label)}, ${nearest.dist} m away` +
+      `This recurrence has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m. Nearest: ${nearest.name || niceLabel(nearest.label)}, ${nearest.dist} m away` +
       `${nearest.dist <= 20 ? '' : '; nothing is mapped within 20 m'}.${list.length > shown.length ? ` The ${shown.length} nearest are listed.` : ''}`,
-    bars: shown.map((p) => ({ label: p.name ? `${p.name} · ${niceLabel(p.label)}` : niceLabel(p.label), value: p.dist })),
+    bars: placeBars(shown),
     chart: 'places',
     evidence: [{ tool: 'tool_recurrence_places', scope: `${r.reference} · within ${RADIUS_M} m`, period: 'OpenStreetMap, stored snapshot', incidentCount: list.length, references: [r.reference], unit: 'Places' }],
-    limitations: [MORE, 'Only the places within the recurrence’s circle are drawn on the map; sports grounds, parks and benches are listed last. The places are real map data around a synthetic recurrence.'],
+    limitations: [MORE, 'The map draws the places listed here; sports grounds, parks and benches are listed last. The places are real map data around a synthetic recurrence.'],
     highlightIds: [],
-    places: { problemId: r.id, reference: r.reference },
+    places: { problemId: r.id, reference: r.reference, ids: shown.map((p) => p.id) },
   }
 }
 
-/** Why it keeps coming back: the places around the open recurrence that could explain it, worded as something to check, never as the cause. */
+/** Why it keeps coming back: up to three kinds of places around the open recurrence, each with a fixed reason, and whether the report times fit their usual busy hours (owner, 2026-11-28). Worded as something to check, never as the cause. */
 async function causesAnswer(recurrenceId: string | null): Promise<Answer> {
   if (!recurrenceId) {
     return { text: 'Pick a recurrence first: open one on the map or from the list, then ask again what nearby could explain it.', bars: [], evidence: [], limitations: ['I do not guess: without an open recurrence there is no spot to look around.'], highlightIds: [] }
   }
   const r = (await fetchProblems()).find((x) => x.id === recurrenceId)
   if (!r) return { text: 'I cannot find that recurrence in your scope.', bars: [], evidence: [], limitations: [], highlightIds: [] }
-  const list = causePlaces(await fetchRecurrencePlaces(recurrenceId), r.category)
-  const what = `${r.title} (${r.reference})`
+  const all = await fetchRecurrencePlaces(recurrenceId)
+  const list = causePlaces(all, r.category)
   const evidence = [{ tool: 'tool_recurrence_places', scope: `${r.reference} · within ${RADIUS_M} m`, period: 'OpenStreetMap, stored snapshot', incidentCount: list.length, references: [r.reference], unit: 'Places' }]
-  const limitations = [MORE, 'A place nearby is not proof of a cause. The places are real map data around a synthetic recurrence.']
+  const limitations = [MORE, 'A place nearby is not proof of a cause. Busy hours are a general assumption: the places’ opening hours are not stored. The places are real map data around a synthetic recurrence.']
   if (!list.length) {
-    return { text: `${what}: none of the mapped places within ${RADIUS_M} m is of a kind that would usually help explain it. That does not mean nothing nearby does.`, bars: [], evidence, limitations, highlightIds: [] }
+    return { text: `This recurrence has no mapped place within ${RADIUS_M} m of a kind that would usually help explain it. That does not mean nothing nearby does.`, bars: [], evidence, limitations, highlightIds: [] }
   }
-  const counts = new Map<string, number>()
-  for (const p of list) counts.set(niceLabel(p.label), (counts.get(niceLabel(p.label)) ?? 0) + 1)
-  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, n]) => `${name} (${n})`).join(', ')
-  const shown = list.slice(0, 8)
+  const groups = causeGroups(all, r.category)
+  const detail = await fetchProblemDetail(r.id)
+  const confirmed = new Set(detail.links.filter((l) => l.state === 'confirmed').map((l) => l.incident_id))
+  const hours = detail.incidents
+    .filter((i) => confirmed.has(i.id) && i.status !== 'rejected' && i.status !== 'duplicate')
+    .map((i) => Number(new Date(i.occurred_at).toLocaleString('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' })))
+  const shown = groups.map((g) => g.places[0]) // the map draws exactly what the rows show: the nearest place of each kind (owner, 2026-11-28)
   return {
-    text: `${what} has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m that could help explain why it keeps coming back, so they are worth checking; this does not show they are the cause. Most common: ${top}. Nearest: ${list[0].name || niceLabel(list[0].label)}, ${list[0].dist} m away.${list.length > shown.length ? ` The ${shown.length} nearest are listed.` : ''}`,
-    bars: shown.map((p) => ({ label: p.name ? `${p.name} · ${niceLabel(p.label)}` : niceLabel(p.label), value: p.dist })),
-    chart: 'places',
-    evidence,
+    text: `This recurrence has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m of kinds that could help explain why it keeps coming back; the most common are above. ${causeTiming(hours, groups, r.category)} These are worth checking; this does not show they are the cause.`,
+    bars: groups.map((g) => ({
+      label: `${g.title} (${g.places.length})`,
+      value: g.places[0].dist,
+      sub: g.reason,
+      names: g.places[0].name || undefined,
+      place: { label: g.places[0].label, kind: g.places[0].kind },
+    })),
+    chart: 'causes',
+    evidence: [...evidence, { tool: 'recurrence history (report times)', scope: r.reference, period: 'confirmed reports', incidentCount: hours.length, references: [r.reference] }],
     limitations,
     highlightIds: [],
-    places: { problemId: r.id, reference: r.reference },
+    places: { problemId: r.id, reference: r.reference, ids: shown.map((p) => p.id) },
   }
 }
 

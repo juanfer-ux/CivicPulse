@@ -34,7 +34,8 @@ import {
 import type { Area } from '@/lib/agent'
 import { PlacesCard } from '@/components/PlacesCard'
 import { fetchRecurrencePlaces } from '@/lib/placesDb'
-import type { Place } from '@/lib/places'
+import { RING_M, type Place } from '@/lib/places'
+import type { PlacesShown } from '@/lib/agent'
 import { fetchLinkedIncidentIds, fetchProblemDetail, fetchProblems, type ProblemDetailData, type ProblemRow } from '@/lib/problems'
 import { PROBLEM_STATUSES, type ProblemStatus } from '@/lib/statusColors'
 import type { SidebarIncident, SidebarRecurrence, SidebarSelection } from '@/components/Sidebar'
@@ -50,7 +51,7 @@ export type Tab = 'explore' | 'ask'
 
 interface Props {
   highlightIds: string[]
-  placesFor?: string | null // the agent's "show places on map": the recurrence whose places are drawn
+  placesFor?: PlacesShown | null // the agent's answer about places: the recurrence and the places the map draws
   /** Localities to outline for an answer about localities. */
   areas: Area[]
   spots: string[][]
@@ -218,7 +219,7 @@ export function Dashboard({ placesFor: askedPlaces = null, highlightIds, areas, 
   // Experiment (`?places=1`, owner, 2026-11-20): the stored OpenStreetMap places around the open recurrence, as marks on the map and a small card.
   const [places, setPlaces] = useState<{ id: string; list: Place[] | 'error' } | null>(null)
   const placesOn = new URLSearchParams(location.search).get('places') === '1'
-  const placesFor = selectedProblem && (placesOn || askedPlaces === selectedProblem.id) ? selectedProblem : null // the flag shows them on every recurrence; the agent's button, only on the one it answered about
+  const placesFor = selectedProblem && (placesOn || askedPlaces?.problemId === selectedProblem.id) ? selectedProblem : null // the flag shows them on every recurrence; the agent's button, only on the one it answered about
   useEffect(() => {
     if (!placesFor) return
     let live = true
@@ -228,7 +229,9 @@ export function Dashboard({ placesFor: askedPlaces = null, highlightIds, areas, 
     )
     return () => { live = false }
   }, [placesFor])
-  const placeList = placesFor && places?.id === placesFor.id && places.list !== 'error' ? places.list : undefined
+  const fetched = placesFor && places?.id === placesFor.id && places.list !== 'error' ? places.list : undefined
+  // An answer draws exactly the places it lists, also beyond the circle (owner, 2026-11-28); the flag keeps the nearest ten inside it (forty stems are a forest).
+  const drawn = useMemo(() => (!fetched ? undefined : askedPlaces?.problemId === placesFor?.id && askedPlaces ? fetched.filter((p) => askedPlaces.ids.includes(p.id)) : fetched.filter((p) => p.dist <= RING_M).slice(0, 10)), [fetched, askedPlaces, placesFor?.id])
   // The modules' right column (decision 0049, behind /?modules=1) pushes the map content: --dock-w feeds .map-col.
   const modules = useModules()
   const caseOpen = !!selectedProblem || !!selectedId // modules exist only while a case is open: with none open they push nothing (owner, 2026-11-20: the stat cards stayed squeezed to the right, leaving an empty strip)
@@ -371,7 +374,7 @@ export function Dashboard({ placesFor: askedPlaces = null, highlightIds, areas, 
         incidents={mapIncidents}
         problems={showProblems ? problemsFiltered : undefined}
         problemIncidentIds={problemIncidentIds}
-        places={placeList}
+        places={drawn}
         problemOfIncident={linked}
         selectedProblemId={selectedProblem?.id ?? null}
         openReportId={openReportId}

@@ -32,13 +32,54 @@ export const orderPlaces = (list: Place[]) => [...list].sort((a, b) => Number(LO
 const FALLBACK_N = 5
 export const shownCount = (ordered: Place[]) => ordered.filter((p) => p.dist <= NEAR_M && !LOW.has(p.label)).length || Math.min(FALLBACK_N, ordered.length)
 
-/** The places that could help explain why a recurrence keeps coming back (docs/ai-agent.md, the cause question), nearest first. Parking: what brings people who park (food, shops, bars, offices, car parks). Dumping: what produces waste (food, markets, building supplies, construction, waste points). */
-const CAUSE_LABELS: Record<string, string[]> = {
-  parking: ['parking', 'parking space', 'bar', 'pub', 'office', 'company'],
-  illegal_dumping: ['marketplace', 'supermarket', 'greengrocer', 'doityourself', 'hardware', 'construction', 'waste disposal', 'waste basket', 'recycling'],
+/** A kind of place that could help explain why a recurrence keeps coming back (docs/ai-agent.md, the cause question). The reason is a fixed sentence, always "may" or "worth checking": nothing is claimed about a particular business. `busy` (hours of the day, from and to) and `when` are general busy hours, used to compare with the report times; the places' own opening hours are not stored. */
+export type CauseGroup = { title: string; reason: string; labels?: string[]; kind?: PlaceKind; busy?: [number, number][]; when?: string }
+/** Order matters: a place belongs to the first group that takes it (a pub is food too). */
+const CAUSES: Record<string, CauseGroup[]> = {
+  parking: [
+    { title: 'Bars and pubs', labels: ['bar', 'pub'], reason: 'They may add demand for parking in the evening and at night.', busy: [[18, 3]], when: '6 PM to 3 AM' },
+    { title: 'Restaurants and fast food', kind: 'food', reason: 'Drivers may stop briefly at the kerb to eat or pick up orders.', busy: [[12, 15], [18, 22]], when: 'noon to 3 PM and 6 to 10 PM' },
+    { title: 'Car parks', labels: ['parking', 'parking space'], reason: 'Worth checking if they fill up or are hard to enter, leaving drivers to stop outside.' },
+    { title: 'Shops', kind: 'shop', reason: 'Quick shopping stops and deliveries may use the kerb.', busy: [[10, 20]], when: '10 AM to 8 PM' },
+    { title: 'Offices', labels: ['office', 'company'], reason: 'Staff and visitors may add demand during working hours.', busy: [[7, 18]], when: '7 AM to 6 PM' },
+  ],
+  illegal_dumping: [
+    { title: 'Markets and food shops', labels: ['marketplace', 'supermarket', 'greengrocer'], reason: 'They may produce packaging and food waste.' },
+    { title: 'Restaurants, bars and fast food', kind: 'food', reason: 'They may produce food waste and packaging.' },
+    { title: 'Building supplies and construction', labels: ['doityourself', 'hardware', 'construction'], reason: 'Worth checking where their debris and offcuts go.' },
+    { title: 'Waste points', labels: ['waste disposal', 'waste basket', 'recycling'], reason: 'Worth checking if they overflow and waste is left around them.' },
+  ],
 }
-export const causePlaces = (list: Place[], category: string) =>
-  list.filter((p) => p.kind === 'food' || (category === 'parking' && p.kind === 'shop') || CAUSE_LABELS[category]?.includes(p.label)).sort((a, b) => a.dist - b.dist)
+const causeOf = (p: Place, category: string) => CAUSES[category]?.find((g) => g.kind === p.kind || g.labels?.includes(p.label))
+/** The places that could help explain it, nearest first. */
+export const causePlaces = (list: Place[], category: string) => list.filter((p) => causeOf(p, category)).sort((a, b) => a.dist - b.dist)
+const CAUSE_GROUPS_MAX = 3
+/** The three kinds with the most places around (the nearer one first on a tie), each with its places nearest first. */
+export const causeGroups = (list: Place[], category: string) => {
+  const places = causePlaces(list, category)
+  return (CAUSES[category] ?? [])
+    .map((g) => ({ ...g, places: places.filter((p) => causeOf(p, category) === g) }))
+    .filter((g) => g.places.length)
+    .sort((a, b) => b.places.length - a.places.length || a.places[0].dist - b.places[0].dist)
+    .slice(0, CAUSE_GROUPS_MAX)
+}
+
+const within = (hour: number, [from, to]: [number, number]) => (from < to ? hour >= from && hour < to : hour >= from || hour < to) // 18 to 3 runs past midnight
+const MIN_REPORTS = 3
+/** One sentence on whether the report times (hours of the day) fall in the shown kinds' usual busy hours. Dumping is not compared: a report says when the waste was noticed, not when it was left. */
+// ponytail: counts hits only, so a wide window (shops) fits more by chance; weigh by window width if that misleads
+export function causeTiming(hours: number[], groups: CauseGroup[], category: string): string {
+  if (category !== 'parking') return 'Timing: reports show when the waste was noticed, not when it was left, so their times are not compared.'
+  const total = hours.length
+  if (total < MIN_REPORTS) return `Timing: ${total} ${total === 1 ? 'report is' : 'reports are'} too few to compare with busy hours.`
+  const fits = groups.filter((g) => g.busy).map((g) => ({ name: g.title.toLowerCase(), when: g.when, n: hours.filter((h) => g.busy!.some((w) => within(h, w))).length })).sort((a, b) => b.n - a.n)
+  if (!fits.length) return 'Timing: these kinds of places have no usual busy hours to compare with the reports.'
+  const [best, ...rest] = fits
+  if (best.n * 2 <= total) return `Timing: most of the ${total} reports fall outside the usual busy hours of these places (the closest is ${best.name}, ${best.n} of ${total}), so the times do not point to any of them.`
+  if (rest[0]?.n === best.n) return `Timing: ${best.n} of ${total} reports fall in the usual busy hours of ${best.name}, and as many in those of ${rest[0].name}, so the times do not single one out.`
+  const others = rest.map((f) => `${f.name} ${f.n} of ${total}`).join(', ')
+  return `Timing: ${best.n} of ${total} reports fall in the usual busy hours of ${best.name} (${best.when}), so start there.${others ? ` For comparison: ${others}.` : ''}`
+}
 
 /** Metres between two points (flat approximation, fine under a few hundred metres). */
 export const metres = (aLat: number, aLng: number, bLat: number, bLng: number) => Math.hypot((bLat - aLat) * 111320, (bLng - aLng) * 111320 * Math.cos((aLat * Math.PI) / 180))

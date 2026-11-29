@@ -3,8 +3,9 @@ import { gsap } from 'gsap'
 import { ViewportBadge } from '@/components/ViewportBadge'
 import { mockChats } from '@/lib/mockChats'
 import { editChat, investigationsOf, type Chat } from '@/lib/chats'
+import { DEMO_ADDRESS } from '@/lib/demoScript'
 import { Dashboard, type Tab } from '@/components/Dashboard'
-import type { Area } from '@/lib/agent'
+import type { Area, PlacesShown } from '@/lib/agent'
 import { agentDefaultFor, agentMaxFor, AgentResizer } from '@/components/AgentResizer'
 import { InvestigatePanel, type Turn } from '@/components/InvestigatePanel'
 import { ModulesProvider } from '@/components/modules/ModulesProvider'
@@ -48,7 +49,7 @@ export default function App() {
   }, [target])
   const drag = (px: number | null) => { instant.current = px !== null; setAgentW(px) }
   const [highlightIds, setHighlightIds] = useState<string[]>([])
-  const [placesFor, setPlacesFor] = useState<string | null>(null) // the recurrence whose OpenStreetMap places the person asked the agent to draw on the map (owner, 2026-11-23)
+  const [placesFor, setPlacesFor] = useState<PlacesShown | null>(null) // the recurrence whose OpenStreetMap places the person asked the agent to draw on the map (owner, 2026-11-23)
   const [areas, setAreas] = useState<Area[]>([])
   const [spots, setSpots] = useState<string[][]>([]) // the answer is about specific spots (the incident ids of each): one radius around each, no locality outlines
   const show = (ids: string[], a: Area[] = [], s: string[][] = []) => {
@@ -128,9 +129,10 @@ export default function App() {
   const [convOf, setConvOf] = useState<Record<string, number>>({})
   const [ongoing, setOngoing] = useState<string[]>([])
   // DEMO (owner, 2026-11-28): this recurrence sits in row 1 of the Recurrences list, because the cause question has the most to say about it; one the person types on goes above it.
-  const featured = rows.recurrences.find((r) => /cra 7 #120-18/i.test(r.address ?? r.title))?.id
+  const featured = rows.recurrences.find((r) => DEMO_ADDRESS.test(r.address ?? r.title))?.id
   const holderOf = (id: string) => (chats.some((c) => c.id === convOf[id]) ? convOf[id] : undefined)
   useEffect(() => {
+    setPlacesFor((p) => (p && p.problemId !== selection?.id ? null : p)) // leaving the recurrence takes its places off the map, so reopening it does not redraw them on its own // eslint-disable-line react-hooks/set-state-in-effect
     if (!selection) {
       if (active.onCase) freshChat() // closing a case leaves its conversation with it: the next question is a new investigation (owner, 2026-11-28)
       return
