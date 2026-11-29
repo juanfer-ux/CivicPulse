@@ -3,6 +3,7 @@
 For a new session (local or cloud) that has no memory of the earlier chats. Updated 2026-11-28. This is the only place for "where did we stop"; the decisions and the specs live in their own documents.
 
 ## 📍 Where we stopped
+- **Cra 7 shows Monitoring (owner, 2026-11-28):** run on the live database with the owner's OK, from the Supabase SQL editor: its status is `monitoring` and the planted "resolved" entry is relabelled `note` (nothing deleted). The SQL file now does exactly that, with the undo. This replaces "the owner still has to run it" below.
 - **Released (owner, 2026-11-28):** the places, cause-answer, Overview, spacing and video-script entries below were committed, merged and deployed together. The status SQL for Cra 7 still has to be run by the owner.
 - **Video script (owner, 2026-11-28):** on Cra 7 the next question is suggested above the composer, five steps ([ai-agent.md](ai-agent.md), Demo flow; remove after recording: `lib/demoScript.ts`). `supabase/seed/demo_cra7_ongoing.sql` changes its status to Monitoring; **the owner has to run it.**
 - **Answers no longer name the open case (owner, 2026-11-28):** they begin "This recurrence …" (platform rule: [ai-agent.md](ai-agent.md) rule 7 and CLAUDE.md). The map now draws only what the answer shows (one place per kind for the cause question); colors per kind were not built.
