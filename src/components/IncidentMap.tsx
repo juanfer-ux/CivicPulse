@@ -1,6 +1,7 @@
 import { type Place, type PlaceKind } from '@/lib/places'
 import { placeIcon } from '@/lib/placeIcons'
 import { DASH_FRAMES, DASH_FRAME_MS, connectorLines } from '@/lib/connectors'
+import { frameAround } from '@/lib/camera'
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import { gsap } from 'gsap'
@@ -34,7 +35,10 @@ const freePadding = (map: maplibregl.Map) => {
   for (const el of document.querySelectorAll('[data-float]')) {
     const r = el.getBoundingClientRect()
     if (r.width === 0 || r.height === 0 || r.bottom < box.top || r.top > box.bottom) continue
-    if (r.left > box.left + box.width * 0.6 && r.height > box.height * 0.3) p.right = Math.max(p.right, box.right - r.left + pad) // a tall box on the right: the modules' column (decision 0049)
+    // A side panel says its side (`data-float="left"` or `"right"`), so the center is right at any viewport size, however short the panel is (owner's rule, 2026-11-28). A full-width one (a sheet) is judged by its place, like the rest.
+    const side = el.getAttribute('data-float')
+    if ((side === 'left' || side === 'right') && r.width < box.width * 0.6) p[side] = Math.max(p[side], side === 'left' ? r.right - box.left + pad : box.right - r.left + pad)
+    else if (r.left > box.left + box.width * 0.6 && r.height > box.height * 0.3) p.right = Math.max(p.right, box.right - r.left + pad) // a tall box on the right: the modules' column (decision 0049)
     else if (r.right < box.left + box.width * 0.6 && r.height > box.height * 0.4) p.left = Math.max(p.left, r.right - box.left + pad) // a tall box on the left: the panels
     else if (r.height > box.height * 0.4) p.left = Math.max(p.left, r.right - box.left + pad) // a tall box that reaches past the 60 % line but is not against the right edge: the incident panel, which sits beside the agent panel: the free area starts after it, so the incident is centered in what is left to the right (owner, 2026-11-17). It used to count as a top band: a 690 px top padding, which with the 60° pitch made the map load about 1,500 tiles instead of about 50
     else if (r.top - box.top < box.height / 2) p.top = Math.max(p.top, r.bottom - box.top + pad) // stat cards, filters, banner
@@ -48,6 +52,13 @@ const freePadding = (map: maplibregl.Map) => {
 /** Re-reads the panel width: it can change (dragged) without the map's own size changing. */
 const setFree = (map: maplibregl.Map) => map.setPadding(map.getContainer().clientWidth > 700 ? freePadding(map) : { top: 100, bottom: 60, left: 0, right: 0 })
 const fitPadding = () => ({ top: 40, bottom: 40, left: 40, right: 40 })
+/** The view that shows the open recurrence at the center of the free area with every place of an answer around it, as close as they allow, turning the map if that brings it closer (owner's rule, 2026-11-28). */
+const placesView = (map: maplibregl.Map, spot: { lng: number; lat: number }, places: Place[], padding: ReturnType<typeof freePadding>) => {
+  const { clientWidth, clientHeight } = map.getContainer()
+  const offsets = places.map((p) => ({ east: (p.lng - spot.lng) * 111320 * Math.cos((spot.lat * Math.PI) / 180), north: (p.lat - spot.lat) * 111320 }))
+  return frameAround(offsets, { bearing: map.getBearing(), pitch: map.getPitch(), lat: spot.lat }, { width: clientWidth - padding.left - padding.right, height: clientHeight - padding.top - padding.bottom, canvasHeight: clientHeight })
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const BADGE_ZOOM = 13 // from here the plain squares become squares with the category icon (owner, 2026-10-30; was 14)
 /** Zoom the camera flies to when an incident is opened. */
@@ -228,6 +239,10 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   const carLayerRef = useRef<ReturnType<typeof import('@/lib/carLayer').createCarLayer> | null>(null)
   const placeDotsRef = useRef<{ id: string; lng: number; lat: number; color: string; open: boolean; pin: { category: string; group: string }; box: string }[]>([]) // the OSM places around the open recurrence, as stems with blocks and markers
   const dotsRef = useRef<{ id: string; lng: number; lat: number; color: string; open: boolean; pid?: string; pin?: { category: string; group: string } }[]>([]) // the report dots (they get stems in the 3D layer)
+  // What the camera is holding at the center of the free area: the open case, and the places drawn around it. Null once the person moves the map, or an answer frames something else.
+  const focusRef = useRef<{ lng: number; lat: number; places?: Place[] } | null>(null)
+  const flyingRef = useRef(false)
+  const framedRef = useRef<{ id: string; zoom: number; bearing: number } | null>(null) // the view before the places were framed; hiding them goes back to it
   const carSelRef = useRef<string | null>(null) // the open recurrence: the other cars draw toned down
   const onSelectRef = useRef(onSelect)
   const selectedIdRef = useRef<string | null>(selectedId)
@@ -740,6 +755,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     const bounds = new maplibregl.LngLatBounds([pts[0].lng, pts[0].lat], [pts[0].lng, pts[0].lat])
     for (const i of pts) bounds.extend([i.lng, i.lat])
     for (const c of spotGroups(pts, spots)) for (const corner of circleBounds(c)) bounds.extend(corner) // the circles too, not only their incidents
+    focusRef.current = null // this answer frames its own incidents
     setFree(map)
     map.fitBounds(bounds, { padding: fitPadding(), maxZoom: 15, duration: 700 })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the answer changes, not when filters change the list
@@ -782,6 +798,49 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     }
   }, [ready, places, problems, selectedProblemId])
 
+  // Framing rule (owner, 2026-11-28): drawing places turns and zooms the map so all of them fit around the recurrence, inside the free area; hiding them goes back to the view before.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const spot = problems.find((p) => p.id === selectedProblemId)
+    const was = framedRef.current
+    if (!spot || !places.length) {
+      framedRef.current = null
+      if (spot && was?.id === spot.id) {
+        focusRef.current = { lng: spot.lng, lat: spot.lat }
+        map.easeTo({ center: [spot.lng, spot.lat], zoom: was.zoom, bearing: was.bearing, padding: freePadding(map), duration: reducedMotion() ? 0 : 700 })
+      }
+      return
+    }
+    framedRef.current ??= { id: spot.id, zoom: map.getZoom(), bearing: map.getBearing() }
+    const padding = freePadding(map)
+    focusRef.current = { lng: spot.lng, lat: spot.lat, places }
+    map.easeTo({ center: [spot.lng, spot.lat], ...placesView(map, spot, places, padding), padding, duration: reducedMotion() ? 0 : 900 })
+  }, [ready, places, selectedProblemId]) // eslint-disable-line react-hooks/exhaustive-deps -- a filter change must not move the camera
+
+  // Centering rule (owner, 2026-11-28): the open case stays at the center of the free area between the side panels, at every viewport size. The panels appear and change size after the flight (and with the window or the sidebar), so the free area is looked at again while a case is held.
+  // ponytail: a 300 ms look at a handful of boxes instead of observers on every panel
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    const release = (e: { originalEvent?: unknown }) => {
+      if (e.originalEvent) focusRef.current = null // the person moved the map: it stays where they put it
+    }
+    map.on('movestart', release)
+    const timer = window.setInterval(() => {
+      const held = focusRef.current
+      if (!held || flyingRef.current || map.isMoving() || map.getContainer().clientWidth <= 700) return
+      const padding = freePadding(map)
+      const now = map.getPadding()
+      if ((['top', 'bottom', 'left', 'right'] as const).every((s) => Math.abs((now[s] ?? 0) - padding[s]) < 2)) return
+      map.easeTo({ center: [held.lng, held.lat], ...(held.places ? placesView(map, held, held.places, padding) : {}), padding, duration: reducedMotion() ? 0 : 400 })
+    }, 300)
+    return () => {
+      window.clearInterval(timer)
+      map.off('movestart', release)
+    }
+  }, [ready])
+
   // The localities of an answer: load the boundaries once, draw the listed ones (shade by count) and move the map to show them all.
   const localities = useRef<{ features: { properties: { code: number; name: string }; geometry: { type: string; coordinates: unknown } }[] } | null>(null)
   useEffect(() => {
@@ -814,6 +873,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       }
       for (const f of features) extend(f.geometry.coordinates)
       if (!bounds.isEmpty()) {
+        focusRef.current = null // this answer frames its localities
         setFree(map)
     map.fitBounds(bounds, { padding: fitPadding(), maxZoom: 13, duration: 700 })
       }
@@ -843,6 +903,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       }
       return
     }
+    focusRef.current = null // a locality was asked for
     beforeArea.current ??= { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), padding: map.getPadding() }
     let stale = false
     ;(async () => {
@@ -931,15 +992,15 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   }, [ready, selectedProblemId, selectedId, openReportId, problems, hoverId, problemOfIncident])
 
   // Test (owner, 2026-10-30): opening an incident flies the camera to it with GSAP, easing the centre and the zoom together; any touch of the map stops it. Closing it flies back to where the map was before (a conscious decision to leave it).
-  const home = useRef<{ lng: number; lat: number; zoom: number } | null>(null)
-  const beforeReport = useRef<{ view: { lng: number; lat: number; zoom: number }; problem: string | null } | null>(null) // where the camera was before a report was opened; closing the report goes back there (owner, 2026-11-26)
+  const home = useRef<{ lng: number; lat: number; zoom: number; bearing: number } | null>(null)
+  const beforeReport = useRef<{ view: { lng: number; lat: number; zoom: number; bearing: number }; problem: string | null } | null>(null) // where the camera was before a report was opened; closing the report goes back there (owner, 2026-11-26)
   useEffect(() => {
     const map = mapRef.current
     const incidentId = selectedId ?? openReportId
     const target = incidentId ? incidents.find((i) => i.id === incidentId) : selectedProblemId ? problems.find((p) => p.id === selectedProblemId) : null
     if (!ready || !map) return
     setFree(map)
-    const from = { lng: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom() }
+    const from = { lng: map.getCenter().lng, lat: map.getCenter().lat, zoom: map.getZoom(), bearing: map.getBearing() }
     let to: typeof from | null = null
     const inReport = !selectedId && !!openReportId
     const back = beforeReport.current
@@ -948,31 +1009,39 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       home.current ??= { ...from }
       if (inReport) beforeReport.current ??= { view: { ...from }, problem: selectedProblemId } // moving from report to report keeps the first view
       if (back && !inReport && !selectedId && back.problem === selectedProblemId) to = back.view
-      else to = { lng: target.lng, lat: target.lat, zoom: inReport ? REPORT_ZOOM : Math.max(from.zoom, selectedId ? INCIDENT_ZOOM : PROBLEM_ZOOM) }
+      else to = { lng: target.lng, lat: target.lat, zoom: inReport ? REPORT_ZOOM : Math.max(from.zoom, selectedId ? INCIDENT_ZOOM : PROBLEM_ZOOM), bearing: from.bearing }
     } else if (home.current) {
       to = home.current
       home.current = null
     }
+    focusRef.current = target ? { lng: to?.lng ?? target.lng, lat: to?.lat ?? target.lat } : null
     if (!to) return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const dz = to.zoom - from.zoom // the whole trip is animated, however far (owner, 2026-10-31: the instant jump to 3 levels short felt like starting from somewhere else)
     const start = { ...from }
+    const swing = ((to.bearing - from.bearing + 540) % 360) - 180 // the short way round
+    flyingRef.current = true
     // The center moves with the zoom's own growth (2^zoom), so the target keeps drifting steadily toward the middle of the screen instead of swinging outward first.
     const share = (p: number) => (Math.abs(dz) < 1e-6 ? p : (2 ** (dz * p) - 1) / (2 ** dz - 1))
     const progress = { p: 0 }
     const tween = gsap.to(progress, {
       p: 1,
-      onComplete: () => onFlightEndRef.current?.(),
+      onComplete: () => {
+        flyingRef.current = false
+        onFlightEndRef.current?.()
+      },
       duration: still ? 0 : Math.min(1.2, 0.5 + 0.4 * (Math.abs(dz) / MAX_FLY_ZOOM)), // 0.5 s for a short hop up to 1.2 s for the longest
       ease: 'sine.inOut', // peak speed 5 zoom levels/s and a soft start; power2.out peaked at 10 and started at full speed
       onUpdate: () => {
         const u = share(progress.p)
-        map.jumpTo({ center: [start.lng + (to.lng - start.lng) * u, start.lat + (to.lat - start.lat) * u], zoom: start.zoom + dz * progress.p })
+        map.jumpTo({ center: [start.lng + (to.lng - start.lng) * u, start.lat + (to.lat - start.lat) * u], zoom: start.zoom + dz * progress.p, bearing: start.bearing + swing * progress.p })
       },
     })
     const stop = () => {
       if (tween.isActive()) {
         tween.kill()
+        flyingRef.current = false
+        focusRef.current = null // stopped by the person
         onFlightEndRef.current?.()
       }
     }
@@ -982,6 +1051,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     for (const e of events) box.addEventListener(e, stop, { passive: true })
     return () => {
       tween.kill()
+      flyingRef.current = false
       for (const e of events) box.removeEventListener(e, stop)
     }
   }, [ready, selectedId, selectedProblemId, openReportId]) // eslint-disable-line react-hooks/exhaustive-deps -- only a new selection moves the camera, not a filter change

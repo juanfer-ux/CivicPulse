@@ -79,7 +79,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
     // The bottom strip keeps its full width (owner, 2026-11-09): with a case open the left column stops above it instead of pushing it aside.
     const lift = flush && (bottom.length || drag) ? BOTTOM_H + DOCK_GAP : 0
     return (
-      <div data-col="left" data-float={left.length ? '' : undefined} className="pointer-events-none absolute z-20 hidden flex-col gap-3 desk:flex" style={{ left: flush ? 'calc(var(--col-left) + 12px + 330px + 12px)' /* right of the Overview card, never over it */ : 'calc(var(--map-left) + var(--group-gap))', top: columnTop, bottom: `calc(var(--map-pad) + ${lift}px)`, width: COLUMN_W }}>
+      <div data-col="left" data-float={left.length ? 'left' : undefined} className="pointer-events-none absolute z-20 hidden flex-col gap-3 desk:flex" style={{ left: flush ? 'calc(var(--col-left) + 12px + 330px + 12px)' /* right of the Overview card, never over it */ : 'calc(var(--map-left) + var(--group-gap))', top: columnTop, bottom: `calc(var(--map-pad) + ${lift}px)`, width: COLUMN_W }}>
         {left.map((m) => card(m, 'left'))}
         {overlay('left')}
       </div>
@@ -87,7 +87,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   }
   /** The right sidebar of an open case (owner, 2026-11-29): two windows, History (a recurrence only) and Modules, one under the other; their title rows drag to swap them. */
   const sidebar = openKind && (
-    <div data-col="right" data-float="" className="pointer-events-auto absolute z-20 hidden flex-col border-l border-l-(--neutral-500) bg-(--neutral-900) desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'var(--map-pad)', width: HISTORY_W }}>
+    <div data-col="right" data-float="right" className="pointer-events-auto absolute z-20 hidden flex-col border-l border-l-(--neutral-500) bg-(--neutral-900) desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'var(--map-pad)', width: HISTORY_W }}>
       {recurrenceOpen && <div data-panel="history" ref={setRightSlot} className="min-h-0 flex-1 basis-0 [&>*]:h-full" style={{ order: modulesTop ? 2 : 1 }} />}
       <section data-panel="modules" aria-label={PANEL_TITLE.modules} className={`flex min-h-0 flex-col ${recurrenceOpen ? `max-h-1/2 shrink-0 ${modulesTop ? 'border-b' : 'border-t'} border-(--neutral-600)` /* the 1 px `neutral-600` line between the two windows, whichever is on top (owner, 2026-11-28; 2 px before) */ : 'flex-1'}`} style={{ order: modulesTop ? 1 : 2 }}>
         <ToolsWindowHeader title={PANEL_TITLE.modules} icon="modules" panel={recurrenceOpen ? 'modules' : undefined} />
