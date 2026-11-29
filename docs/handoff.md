@@ -3,6 +3,7 @@
 For a new session (local or cloud) that has no memory of the earlier chats. Updated 2026-11-28. This is the only place for "where did we stop"; the decisions and the specs live in their own documents.
 
 ## 📍 Where we stopped
+- **Reports face the operator; AI modules behind a button (owner, 2026-11-28):** opening a report turns the map so it is in front of the car; the right sidebar is History only and the "AI modules" button opens the modules beside it ([design.md](design.md), Map camera). Figma not updated. With the agent panel open at 1880 wide, the two columns and the Overview card do not fit side by side.
 - **Place names above their markers (owner, 2026-11-28):** the name is drawn over the square on top of the stem (it sat under the point, hidden by the block), at least at its designed size however far; long names wrap. Also fixed: places drawn while the camera was still flying to the case are framed when it lands.
 - **Map camera rules (owner, 2026-11-28):** the open case is centered between the side panels at any size; places from an answer are framed around it, closer, turning the map if that helps ([design.md](design.md), Map camera).
 - **Connector lines, options gallery (owner, 2026-11-28):** `/#connectors` compares line style, motion, color and distance labels between an answer's places and the recurrence. The owner picked **C, motion 2, soft neutral, glow, distances**; built on the map with a subtle glow (`lib/connectors.ts`, `IncidentMap.tsx`). Released 2026-11-28.

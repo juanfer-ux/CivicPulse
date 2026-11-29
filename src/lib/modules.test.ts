@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { dockedIn, homeModules, modulesOnTop, COLUMN_PUSH, MAX_PER_AREA, canDock, fitsArea, inArea, insertPos, isVisible, parseLayout, place, pushOf, shapeFor, suggestedArea, type Placed, HISTORY_W } from '@/lib/modules'
+import { dockedIn, homeModules, COLUMN_PUSH, MAX_PER_AREA, canDock, fitsArea, inArea, insertPos, isVisible, parseLayout, place, pushOf, shapeFor, suggestedArea, type Placed, HISTORY_W } from '@/lib/modules'
 
 describe('modules', () => {
   it('lights only the areas a module supports and suggests its first choice', () => {
@@ -74,17 +74,14 @@ describe('modules', () => {
 
 describe('History column width', () => {
   it('matches the room the map controls and the X leave for it', () => {
-    expect(readFileSync('src/index.css', 'utf8')).toContain(`--case-right: calc(${HISTORY_W}px + 12px)`) // the one place the width is repeated
+    const css = readFileSync('src/index.css', 'utf8') // the one place the width is repeated: one column, and two with the AI modules open
+    expect(css).toContain(`--case-right: calc(${HISTORY_W}px + 12px)`)
+    expect(css).toContain(`--case-right: calc(${HISTORY_W * 2}px + 12px)`)
     expect(readFileSync('src/components/ProblemDetail.tsx', 'utf8')).toContain('var(--case-right)')
   })
 })
 
 describe('the right sidebar', () => {
-  it('puts the moved window where it was sent', () => {
-    expect(modulesOnTop('modules', 'top')).toBe(true)
-    expect(modulesOnTop('history', 'top')).toBe(false)
-    expect(modulesOnTop('history', 'bottom')).toBe(true)
-  })
   it('keeps every module at home until one is dragged to the left or the bottom', () => {
     expect(homeModules('recurrence', [], true, 'p1')).toEqual(['timeline', 'numbers'])
     expect(homeModules('recurrence', [{ type: 'timeline', area: 'bottom', target: 'p1', pos: 1 }], true, 'p1')).toEqual(['numbers'])

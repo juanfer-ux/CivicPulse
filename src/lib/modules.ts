@@ -14,11 +14,9 @@ export const MODULES: Record<ModuleType, { title: string; areas: Area[]; about: 
   numbers: { title: 'Numbers', areas: ['right', 'left', 'bottom'], about: 'any' },
 }
 
-/** The right sidebar's two windows (owner, 2026-11-29): History and Modules, in either order. */
+/** The right sidebar's two columns: History, and AI modules beside it when its button opens it (owner, 2026-11-28). */
 export type PanelId = 'history' | 'modules'
 export const PANEL_TITLE: Record<PanelId, string> = { history: 'History', modules: 'AI modules' }
-/** Which window is on top after `moved` is dropped on, or arrowed toward, the top or the bottom place. */
-export const modulesOnTop = (moved: PanelId, to: 'top' | 'bottom') => (moved === 'modules') === (to === 'top')
 /** The modules that live in the sidebar: the case's modules, minus those dragged out to the left or the bottom of the map. */
 export const homeModules = (kind: 'recurrence' | 'incident', placed: Placed[], follow: boolean, openId: string | null) => modulesFor(kind).filter((t) => !placed.some((p) => p.type === t && p.area !== 'right' && isVisible(p, follow, openId)))
 

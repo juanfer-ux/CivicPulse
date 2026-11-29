@@ -1,7 +1,8 @@
+import { useModules } from '@/components/modules/ModulesProvider'
 import type { ReactNode } from 'react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
-import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Wrench, X, UserCheck, type Icon, type IconWeight } from '@phosphor-icons/react'
+import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Wrench, X, UserCheck, type Icon, type IconWeight, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
@@ -91,10 +92,17 @@ export function ProblemDetail({
   )
 }
 
-/** The close X at the map's top right corner, just left of the right sidebar (owner, 2026-11-26), the same place for a recurrence and an incident. The Modules button that sat beside it is gone: modules are always in the sidebar (owner, 2026-11-29). */
+/** The AI modules button and the close X at the map's top right corner, just left of the right sidebar (owner, 2026-11-26), the same place for a recurrence and an incident. The button shows and hides the AI modules sidebar (owner, 2026-11-28). */
 export function CaseActions({ onClose }: { onClose: () => void }) {
+  const { on, sidebarOpen, toggleSidebar } = useModules()
   return (
     <div className="hidden items-center gap-2 desk:absolute desk:top-3 desk:right-[calc(var(--col-right)+var(--case-right))] desk:z-20 desk:flex">
+      {on && (
+        <Button variant="ghost" aria-pressed={sidebarOpen} onClick={toggleSidebar} className={`gap-1.5 rounded-md border border-(--neutral-600) px-3 text-body-sm shadow-lg ${sidebarOpen ? 'bg-(--neutral-600) hover:bg-(--neutral-600)' : 'bg-(--neutral-900) hover:bg-(--neutral-700)'}`}>
+          <Sparkle weight="regular" className="size-4" aria-hidden />
+          AI modules
+        </Button>
+      )}
       <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose} className="rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg hover:bg-(--neutral-700)">
         <X />
       </Button>

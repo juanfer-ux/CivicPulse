@@ -16,15 +16,17 @@ const LABEL: Record<Area, string> = { left: 'Left column', right: 'Sidebar', bot
  * The three docking areas on the map (decision 0049, behind /?modules=1; the owner's drawing of 2026-11-09): a column on the left, a column on the right and a strip along the bottom. While a module is dragged the areas show: the ones it fits light up, the others fade, its first choice says "Suggested". A docked module is a floating card in its area. The bottom strip divides its width equally; a column keeps each module at its natural height and, when they do not fit, they shrink (the right column also holds the recurrence's history card, which gives way first). With a recurrence open the columns sit under its header and do not push the map content; without one they do (`--dock-w` and `--dock-l`, set by Dashboard, folded into `.map-col`). Desktop only for now.
  */
 export function ModuleDock({ problems, openProblemId, openDetail, openKind, openIncident }: { problems: ProblemRow[]; openProblemId: string | null; openDetail: ProblemDetailData | null; openKind: 'recurrence' | 'incident' | null; openIncident: Incident | null }) {
-  const { on, placed, follow, drag, message, modulesTop, setOpen, remove, setRightSlot, startDrag } = useModules()
+  const { on, placed, follow, drag, message, sidebarOpen, setOpen, remove, setRightSlot, startDrag } = useModules()
   const recurrenceOpen = openKind === 'recurrence'
   const flush = openKind !== null // an incident's modules sit exactly where a recurrence's do (owner, 2026-11-27)
   useEffect(() => setOpen({ id: openProblemId, kind: openKind }), [openProblemId, openKind, setOpen])
   const mods = (a: Area) => dockedIn(openKind, placed, a, follow, openProblemId) // modules show only while a recurrence or an incident is open, and take no room otherwise (owner, 2026-11-20); the layout is kept and saved
   const [left, bottom] = [mods('left'), mods('bottom')]
   const home = openKind ? homeModules(openKind, placed, follow, openProblemId) : [] // the right sidebar's Modules window
+  const showModules = openKind !== null && sidebarOpen
+  const columns = (recurrenceOpen ? 1 : 0) + (showModules ? 1 : 0) // the right sidebar: History, then the AI modules when their button opened them
   // the map recentres in the free area when a column appears or goes (the map itself does not resize)
-  useEffect(() => void window.dispatchEvent(new Event('civic:float')), [left.length, bottom.length, openKind])
+  useEffect(() => void window.dispatchEvent(new Event('civic:float')), [left.length, bottom.length, openKind, columns])
   if (!on) return null
 
   const card = (m: Placed, area: Area, athome = false) => {
@@ -85,19 +87,21 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
       </div>
     )
   }
-  /** The right sidebar of an open case (owner, 2026-11-29): two windows, History (a recurrence only) and Modules, one under the other; their title rows drag to swap them. */
-  const sidebar = openKind && (
-    <div data-col="right" data-float="right" className="pointer-events-auto absolute z-20 hidden flex-col border-l border-l-(--neutral-500) bg-(--neutral-900) desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'var(--map-pad)', width: HISTORY_W }}>
-      {recurrenceOpen && <div data-panel="history" ref={setRightSlot} className="min-h-0 flex-1 basis-0 [&>*]:h-full" style={{ order: modulesTop ? 2 : 1 }} />}
-      <section data-panel="modules" aria-label={PANEL_TITLE.modules} className={`flex min-h-0 flex-col ${recurrenceOpen ? `max-h-1/2 shrink-0 ${modulesTop ? 'border-b' : 'border-t'} border-(--neutral-600)` /* the 1 px `neutral-600` line between the two windows, whichever is on top (owner, 2026-11-28; 2 px before) */ : 'flex-1'}`} style={{ order: modulesTop ? 1 : 2 }}>
-        <ToolsWindowHeader title={PANEL_TITLE.modules} icon="modules" panel={recurrenceOpen ? 'modules' : undefined} />
-        <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
-          <div className="flex flex-col gap-3 p-4">
-            {home.map((type) => card({ type, area: 'right', target: openProblemId, pos: 0 }, 'right', true))}
-            {!home.length && <p className="text-meta text-muted-foreground">Every module is on the map. Close one to bring it back.</p>}
-          </div>
-        </ScrollArea>
-      </section>
+  /** The right sidebar of an open case (owner, 2026-11-28): History alone (a recurrence only); the AI modules are hidden until their button opens them at the right edge, which moves History left. */
+  const sidebar = columns > 0 && (
+    <div data-col="right" data-float="right" className="pointer-events-auto absolute z-20 hidden border-l border-l-(--neutral-500) bg-(--neutral-900) desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'var(--map-pad)', width: columns * HISTORY_W }}>
+      {recurrenceOpen && <div ref={setRightSlot} className="min-h-0 min-w-0 flex-1 [&>*]:h-full" />}
+      {showModules && (
+        <section aria-label={PANEL_TITLE.modules} className={`flex min-h-0 min-w-0 flex-1 flex-col ${recurrenceOpen ? 'border-l border-(--neutral-600)' : ''}`}>
+          <ToolsWindowHeader title={PANEL_TITLE.modules} icon="modules" />
+          <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
+            <div className="flex flex-col gap-3 p-4">
+              {home.map((type) => card({ type, area: 'right', target: openProblemId, pos: 0 }, 'right', true))}
+              {!home.length && <p className="text-meta text-muted-foreground">Every module is on the map. Close one to bring it back.</p>}
+            </div>
+          </ScrollArea>
+        </section>
+      )}
       {overlay('right')}
     </div>
   )
@@ -112,7 +116,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
           data-col="bottom"
           data-float={bottom.length ? '' : undefined}
           className="pointer-events-none absolute z-20 hidden gap-3 desk:flex"
-          style={{ left: 'var(--col-left)', right: flush ? `calc(var(--col-right) + ${HISTORY_W + DOCK_GAP}px)` : 'calc(var(--col-right) + 44px)', bottom: 'var(--map-pad)', height: BOTTOM_H }}
+          style={{ left: 'var(--col-left)', right: columns ? `calc(var(--col-right) + ${columns * HISTORY_W + DOCK_GAP}px)` : 'calc(var(--col-right) + 58px)' /* clear of the zoom control */, bottom: 'var(--map-pad)', height: BOTTOM_H }}
         >
           {bottom.map((m) => card(m, 'bottom'))}
           {overlay('bottom')}

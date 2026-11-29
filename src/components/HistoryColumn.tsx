@@ -119,7 +119,7 @@ export function HistoryColumn({ category, status, detail, openReportId, onSelect
 
   return (
     <>
-      <ToolsWindowHeader title={PANEL_TITLE.history} icon="history" panel="history" />
+      <ToolsWindowHeader title={PANEL_TITLE.history} icon="history" />
       <div className="shrink-0 px-4 py-5"> {/* Figma Search and Filter (2026-11-28, latest): the search alone, the full width, 20 px above and below, no line, no sort button */}
         <Input type="search" aria-label="Search the history" placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 w-full border-[0.5px] border-(--neutral-400) bg-(--neutral-800) text-body-sm" />
       </div>

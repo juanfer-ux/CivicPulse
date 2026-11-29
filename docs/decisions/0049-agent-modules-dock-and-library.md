@@ -26,3 +26,6 @@ Everything is additive and reversible. The browser-only library does not sync ac
 ## Update 2026-11-29 (owner): modules live in the right sidebar
 The **Modules button and its menu are gone**. An open case has a right sidebar with two windows, **History** (a recurrence only) and **Modules**, like Photoshop's panels: drag a title row onto the other window (or use the arrow keys on its grip) to swap them; the order is saved in the browser. Every module of the case is always in the Modules window. A module can still be **dragged out** to the left or the bottom of the map; closing it, or dropping it on the sidebar, brings it back. The agent's offer still docks a module. The "follow or stay" choice went with the menu: docked modules follow the open case. The older notes above about the menu and the right docking column are superseded.
 
+
+## Update 2026-11-28 (owner): History alone, modules behind a button
+The right sidebar shows **History only**. An **AI modules** button at the map's top right (no menu) shows the modules as a second column at the right edge, moving History left; hidden by default. The stacked windows and dragging them to swap are gone. Dragging single modules to the map is unchanged.

@@ -47,3 +47,13 @@ export function frameAround(offsets: Offset[], view: { bearing: number; pitch: n
   if (best - stay.zoom < ROTATE_GAIN) return stay
   return turned.filter((c) => c.zoom >= best - 0.05).sort((a, b) => turn(view.bearing, a.bearing) - turn(view.bearing, b.bearing))[0]
 }
+
+export const CLEAR_PX = 50 // how far under the car a report has to land to be seen whole
+/** The view of one report of a recurrence, centered on the report: turned so it is on the viewer's side of the car, and closer when it is so near that the car would still cover it. `car` is where the recurrence is, seen from the report. Null when they share the spot: no turn can part them. */
+export function frontOf(car: Offset, view: { zoom: number; pitch: number; lat: number }, canvasHeight: number, maxZoom: number) {
+  if (Math.hypot(car.east, car.north) < 0.3) return null
+  const bearing = (Math.atan2(car.east, car.north) * 180) / Math.PI // looking from the report toward the car: the report is at the near side
+  let zoom = view.zoom
+  while (zoom < maxZoom && (project(car, { ...view, bearing, zoom }, canvasHeight)?.up ?? CLEAR_PX) < CLEAR_PX) zoom = Math.min(maxZoom, zoom + 0.1)
+  return { bearing, zoom }
+}
