@@ -1,9 +1,9 @@
--- Permission smoke test for docs/roles-and-permissions.md (cases T1 to T16; T14 to T16 cover the problems layer).
+-- Permission smoke test for docs/roles-and-permissions.md (cases T1 to T18; T14 to T16 cover the problems layer).
 -- Run in the Supabase SQL editor after the migrations and both seeds. A Super Admin must exist.
 -- It simulates signed-in users inside ONE DO block that ALWAYS ends by raising an exception, so every row it
 -- creates (fake users, recommendations, decisions, audit events) is rolled back. Read the RESULT line.
 --
--- Expected result:  RESULT PASS 50/50 ...
+-- Expected result:  RESULT PASS 52/52 ...
 -- Any failing check is listed by name, e.g.  RESULT FAIL 46/50 failed: T3 sp0_sees_nothing, T7 ...
 --
 -- Fake users (all in Kennedy, locality 8):
@@ -32,17 +32,17 @@ begin
   insert into public.user_locality_access values (v_la, 8), (v_sp1, 8), (v_env, 8), (v_sp0, 8);
   insert into public.user_incident_type_access values (v_sp1, 'parking'), (v_env, 'illegal_dumping');
 
-  select count(*) into e_all  from public.incidents where locality_code = 8;
-  select count(*) into e_park from public.incidents where locality_code = 8 and category = 'parking';
-  select count(*) into e_dump from public.incidents where locality_code = 8 and category = 'illegal_dumping';
-  select count(*) into e_other from public.incidents where locality_code <> 8;
+  select count(*) into e_all  from public.incidents where locality_code = 8 and not public.is_hidden_incident(id); -- expected counts leave hidden reports out
+  select count(*) into e_park from public.incidents where locality_code = 8 and category = 'parking' and not public.is_hidden_incident(id);
+  select count(*) into e_dump from public.incidents where locality_code = 8 and category = 'illegal_dumping' and not public.is_hidden_incident(id);
+  select count(*) into e_other from public.incidents where locality_code <> 8 and not public.is_hidden_incident(id);
   if e_park = 0 or e_dump = 0 then
     raise exception 'Seed missing: Kennedy needs parking (%) and illegal dumping (%) incidents', e_park, e_dump;
   end if;
 
   -- ── Problems layer fixtures (decision 0030): one problem per scope, linked to real Kennedy incidents ──
-  select id into v_ip from public.incidents where locality_code = 8 and category = 'parking' limit 1;
-  select id into v_idump from public.incidents where locality_code = 8 and category = 'illegal_dumping' limit 1;
+  select id into v_ip from public.incidents where locality_code = 8 and category = 'parking' and not public.is_hidden_incident(id) limit 1;
+  select id into v_idump from public.incidents where locality_code = 8 and category = 'illegal_dumping' and not public.is_hidden_incident(id) limit 1;
   insert into public.problems (reference, title, category, locality_code, lat, lng, location_description)
     values ('RLS-1', 'rls parking Kennedy', 'parking', 8, 4.63, -74.15, 'rls') returning id into v_pp;
   insert into public.problems (reference, title, category, locality_code, lat, lng, location_description)
@@ -255,13 +255,24 @@ begin
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub', v_env, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  select count(*) into n from public.recurrence_places; -- sp_env sees only dumping: the one place belongs to the parking problem
+  select count(*) into n from public.recurrence_places where problem_id = v_pp; -- sp_env sees only dumping: this place belongs to the parking problem (real dumping places are in its scope)
   if n <> 0 then fails := fails || 'T17c other_category_sees_no_places'::text; end if;
+  reset role;
+
+  -- ── Hidden reports (migration 20261129010000): not shown to anyone, the list is closed to the browser ──
+  perform set_config('request.jwt.claims', '', true);
+  insert into public.hidden_incidents (incident_id, reason) values (v_ip, 'rls');
+  perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from public.incidents where id = v_ip;
+  if n <> 0 then fails := fails || 'T18a hidden_report_is_not_shown'::text; end if;
+  begin delete from public.hidden_incidents where incident_id = v_ip; ok := true; exception when others then ok := false; end;
+  if ok then fails := fails || 'T18b browser_cannot_unhide'::text; end if;
   reset role;
 
   raise exception 'RESULT % % | kennedy all=% parking=% dumping=% | failed: %',
     case when cardinality(fails) = 0 then 'PASS' else 'FAIL' end,
-    (50 - cardinality(fails)) || '/50',
+    (52 - cardinality(fails)) || '/52',
     e_all, e_park, e_dump,
     coalesce(nullif(array_to_string(fails, ', '), ''), 'none');
 end $$;

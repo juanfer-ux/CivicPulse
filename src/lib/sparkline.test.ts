@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { buckets, sparkPoints } from '@/lib/sparkline'
+import { rolling30, sparkPoints } from '@/lib/sparkline'
 
 const DAY = 86_400_000
 describe('sparkline', () => {
-  it('counts reports per 12-day bucket back from the newest, oldest first, ignoring older ones', () => {
+  it('starts at the 30 days before and ends at the last 30, the two counts the arrow compares', () => {
     const end = 100 * DAY
-    expect(buckets([end, end - 1 * DAY, end - 13 * DAY, end - 59 * DAY, end - 61 * DAY], end)).toEqual([1, 0, 0, 1, 2])
+    expect(rolling30([0, 1, 13, 29, 30, 59, 60].map((age) => end - age * DAY), end)).toEqual([2, 2, 2, 3, 4])
   })
   it('puts the peak at the top and finds it', () => {
     const { pts, peak } = sparkPoints([1, 4, 2, 4, 0], 100, 40)
@@ -14,6 +14,8 @@ describe('sparkline', () => {
     expect(pts[4][1]).toBe(39)
     expect(sparkPoints([3, 5, 9], 10, 32).pts[0][1]).toBe(31) // the lowest value touches the bottom even when it is not zero
     expect(sparkPoints([0, 0], 10, 10).pts[0][1]).toBe(9) // flat: at the bottom, no NaN
+    const [a, b] = sparkPoints([26, 25], 10, 40).pts
+    expect(b[1] - a[1]).toBeLessThan(4) // a small change looks small
   })
 })
 

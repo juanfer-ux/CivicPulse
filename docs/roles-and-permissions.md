@@ -58,6 +58,7 @@ A **specialization** is a *group of incident categories*. The Super Admin picks 
 - 🏷️ **Categories:** 🟣 all. 🔵 all categories inside their localities. 🟢 only the categories assigned to them.
 - 🚫 A specialist with **no categories** sees **nothing** (least privilege).
 - 🗺️ The map may show Bogotá as background, but never restricted records.
+- 🙈 **Hidden reports (owner, 2026-11-29):** a report listed in `hidden_incidents` is shown to nobody, Super Admin included (map, lists, counts, agent, recurrences). It is not deleted; only owner-run SQL can list or unlist it.
 
 ---
 
@@ -139,6 +140,7 @@ flowchart LR
 | T14 | 🔵🟢🟣 read problems, occurrences, links, interventions (🟨 problems layer) | scoped like incidents (T1, T2, T3) | ✅ in the test, needs the migration |
 | T15 | Anyone writes a problem or link from the browser, or calls the matcher | blocked | ✅ in the test, needs the migration |
 | T16 | Anyone changes an incident column other than `assigned_to` | blocked | ✅ |
+| T18 | A hidden report, read by a 🟣; the browser removing it from the hidden list | not shown; blocked | ✅ (2026-11-29) |
 
 ---
 

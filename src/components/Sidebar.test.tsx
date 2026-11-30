@@ -1,7 +1,9 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { gsap } from 'gsap'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Sidebar, shownRecurrences, widthFor } from '@/components/Sidebar'
+import { setRailSlot } from '@/lib/railSlot'
 
 // Radix ScrollArea (the lists) needs ResizeObserver, which jsdom lacks.
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} }
@@ -293,11 +295,84 @@ describe('Sidebar — collapsing and expanding', () => {
   })
 })
 
+describe('Sidebar — window resized while it slides open', () => {
+  it('ends at the width the window asks for now, not the one it started toward', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+    render(<Sidebar {...baseProps} initialCollapsed />)
+    const aside = document.querySelector('aside') as HTMLElement
+    const resize = (w: number) => act(() => (vi.stubGlobal('innerWidth', w), void window.dispatchEvent(new Event('resize'))))
+    resize(1800)
+    act(() => void window.dispatchEvent(new Event('sidebar-expand')))
+    resize(2400) // still sliding
+    act(() => void gsap.getTweensOf(aside).forEach((t) => t.progress(1)))
+    expect(aside.style.width).toBe('320px')
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('Sidebar — opening a row', () => {
+  it('collapses after a recurrence, an incident or an investigation is clicked', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    const user = userEvent.setup()
+    for (const name of ['Parque La Serena, costado norte', 'Access ramp obstruction', 'Existing investigation']) {
+      const view = render(<Sidebar {...baseProps} />)
+      const aside = view.container.querySelector('aside') as HTMLElement
+      expect(aside).not.toHaveAttribute('inert')
+      await user.click(screen.getByText(name))
+      expect(aside).toHaveAttribute('inert')
+      view.unmount()
+    }
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('Sidebar — closing a case opened from a row', () => {
+  const open = { kind: 'recurrence' as const, id: 'p1' }
+  it('opens the sidebar again', async () => {
+    const user = userEvent.setup()
+    const view = render(<Sidebar {...baseProps} />)
+    const aside = view.container.querySelector('aside') as HTMLElement
+    await user.click(screen.getByText('Parque La Serena, costado norte'))
+    view.rerender(<Sidebar {...baseProps} selected={open} />)
+    expect(aside).toHaveAttribute('inert')
+    view.rerender(<Sidebar {...baseProps} selected={null} />)
+    expect(aside).not.toHaveAttribute('inert')
+  })
+  it('leaves it collapsed when no row collapsed it', () => {
+    const view = render(<Sidebar {...baseProps} initialCollapsed selected={open} />)
+    view.rerender(<Sidebar {...baseProps} initialCollapsed selected={null} />)
+    expect(view.container.querySelector('aside')).toHaveAttribute('inert')
+  })
+})
+
+describe('Sidebar — pointing at the collapsed logo', () => {
+  it('shows the sidebar over the panel and puts it away on leaving; its header button keeps it open', async () => {
+    const user = userEvent.setup()
+    const slot = document.body.appendChild(document.createElement('div'))
+    act(() => setRailSlot(slot))
+    const view = render(<Sidebar {...baseProps} initialCollapsed />)
+    const aside = view.container.querySelector('aside') as HTMLElement
+    const logo = screen.getByRole('button', { name: 'Expand menu' })
+    await user.hover(logo)
+    expect(aside).not.toHaveAttribute('inert')
+    expect(aside.className).toContain('fixed')
+    await user.unhover(logo)
+    await waitFor(() => expect(aside).toHaveAttribute('inert'))
+    await user.hover(logo)
+    await user.click(screen.getByRole('button', { name: 'Keep menu open' }))
+    expect(aside.className).toContain('relative')
+    expect(screen.getByRole('button', { name: 'Collapse menu' })).toBeInTheDocument()
+    view.unmount()
+    act(() => setRailSlot(null))
+    slot.remove()
+  })
+})
+
 describe('widthFor', () => {
   it('follows the window between the minimum and the maximum', () => {
     expect(widthFor(1800)).toBe(270)
     expect(widthFor(1500)).toBe(260) // never under the minimum
-    expect(widthFor(2200)).toBe(330)
-    expect(widthFor(3840)).toBe(400) // never over the maximum
+    expect(widthFor(2000)).toBe(300)
+    expect(widthFor(3840)).toBe(320) // never over the maximum
   })
 })

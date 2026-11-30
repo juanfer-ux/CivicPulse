@@ -19,7 +19,7 @@ npm run build    # tsc -b (type-check) then vite build
 
 Run a single test file: `npx vitest run src/lib/agent.test.ts`. Tests live beside the code they cover (`src/lib/*.test.ts`).
 
-After any permission change, also run `supabase/tests/rls_smoke.sql` in the Supabase SQL editor (expect `RESULT PASS 50/50`) — see [docs/testing.md](docs/testing.md).
+After any permission change, also run `supabase/tests/rls_smoke.sql` in the Supabase SQL editor (expect `RESULT PASS 52/52`) — see [docs/testing.md](docs/testing.md).
 
 ## Architecture (big picture)
 
@@ -49,8 +49,14 @@ Rules:
 ## Map column (every floating panel on the map)
 - **Everything that floats on the map sits inside one column, at most 2,000 px wide and centered** (owner, 2026-11-09): stat cards, filters, chips, answer banner, Incident and Recurrence panels, history cards, the Recurrence header and left column. One rule in `src/index.css` (`.map-col`, on Dashboard's root) sets `--col-left` and `--col-right`; position a floating panel with `desk:left-(--col-left)` / `desk:right-(--col-right)` and never give it its own max width or centering. The map tools (home, compass, tilt, zoom) and the attribution button follow the column's right edge too (owner, 2026-11-15; before, they stayed 14 px from the map's edge): they line up with the stat cards and the Filters button, also while the Filters panel is open. Details: [docs/design.md](docs/design.md) (Layout).
 
-## Viewports of 1,600 px or below (owner, 2026-11-17)
-- The agent panel's maximum is 920 px at 1,600 px or below, 1,100 up to 2,100 and 1,250 above 2,100 (`agentMaxFor`), the elements inside the panel are 720, 760 and 800 px wide at the same three sizes (`--agent-content-w`), and it opens at 920, 1,000 and 1,100 px on every load (`agentDefaultFor`); and the sidebar rule for the filters is no longer tied to this width (see below). Details: [docs/handoff.md](docs/handoff.md).
+## Desktop breakpoints (owner, 2026-11-30)
+- Three tiers, defined in `src/lib/breakpoints.ts` (and `desk:` for 1,440): **Standard** 1,440–1,799, **Large** 1,800–2,559, **Extra large** from 2,560. The agent panel opens at 920 / 1,000 / 1,100 (`agentDefaultFor`) with a maximum of 920 / 1,100 / 1,250 (`agentMaxFor`; the map still keeps 45 %; 40 % until 2026-11-30). The Stat Cards follow the **map column's width**, not the window: 2 × 2 under 796 px, four in a row to 1,599, six from 1,600; cards 12 px apart and at least 190 px in a row of four, owner 2026-11-30 (`statColumns`). The content and the message box are at most 840 px at every size (`--agent-content-w`). Replaces the 1,600 / 2,100 / 2,600 steps. Do not add another viewport breakpoint without asking. Details: [docs/design.md](docs/design.md) (Screen sizes).
+
+## Opening a row collapses the sidebar (owner, 2026-11-30)
+- **Clicking a recurrence, an incident or an investigation in the sidebar collapses it, at every desktop size.** It stays collapsed while that case is open: a window resize or closing the filters does not bring it back (`Sidebar.tsx`, `collapseForRow`). Closing that recurrence or incident opens it again if it was open before the click (owner, 2026-11-30; before, it stayed collapsed); collapsing or expanding by hand cancels that. The New investigation and Cases rows do not collapse it. A new list of openable rows in the sidebar follows the same rule.
+
+## Pointing at the collapsed logo (owner, 2026-11-30, a try)
+- With the sidebar collapsed, pointing (mouse only) at the logo in the agent panel's header slides the whole sidebar in **over** the panel; nothing else moves. Leaving it, Escape or opening a row puts it away; its header button ("Keep menu open") keeps it open. Clicking the logo still expands it (`Sidebar.tsx`, `peek`).
 
 ## Resizing the window (owner, 2026-11-23)
 - **Filters collapse the sidebar at any width (owner, 2026-11-23):** opening the filters collapses an expanded sidebar; closing or applying them brings it back, only if the filters were what collapsed it (`Sidebar.tsx`, `stepped`). Before: only at 1,600 px or below with the agent panel open.
@@ -72,7 +78,7 @@ Three rules for every viewport size; details in [docs/design.md](docs/design.md)
 - **Never name the open recurrence or incident again** in an answer (no type, address or reference): begin "This recurrence …" or "This incident …". Applies to every such answer, built or mocked up (code and Figma); answers about other places still name them. Rule 7 in [docs/ai-agent.md](docs/ai-agent.md).
 
 ## Charts in the conversation
-- **Every chart or graph the agent shows in the conversation is at most `--chart-max-w` wide (480 px, owner 2026-11-15; the text column is 720 px)**, left-aligned under the answer text. One wrapper in `InvestigatePanel.tsx` (`AnswerView`) applies it to every chart type, so a new chart gets it for free; change the number only in `src/index.css`. Details: [docs/design.md](docs/design.md).
+- **Every chart or graph the agent shows in the conversation is at most `--chart-max-w` wide (480 px, owner 2026-11-15; the content column is at most 840 px)**, left-aligned under the answer text. One wrapper in `InvestigatePanel.tsx` (`AnswerView`) applies it to every chart type, so a new chart gets it for free; change the number only in `src/index.css`. Details: [docs/design.md](docs/design.md).
 
 ## Scrollbars (every scrolling area in the platform)
 - One style, **G** (owner, 2026-11-05): a 12 px grab area (owner, 2026-11-12: it was 10 px; the thumb sits 4 px from the edge, not 3) with a round **4 px thumb that grows to 6 px on hover**, `neutral-400` (`neutral-300` on hover), no track, **shown only while that area scrolls** (owner, 2026-11-15; it was always visible): it appears when the wheel or a drag starts in that panel and fades out 0.6 s after the last movement (Radix `type="scroll"`; native scrollbars via `data-scrolling` set in `main.tsx`). Never a different color, width or radius, in any panel, card, list or menu.

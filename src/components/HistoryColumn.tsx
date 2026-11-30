@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { gsap } from 'gsap'
-import { ArrowsClockwise, CarSimple, Check, CircleHalf, Clock, Prohibit, Question, Trash, UserCheck, type Icon } from '@phosphor-icons/react'
+import { useState, type RefObject } from 'react'
+import { ArrowsClockwise, CarSimple, Check, CircleHalf, Clock, PaperPlaneTilt, Prohibit, Question, Trash, UserCheck, type Icon } from '@phosphor-icons/react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { MediaGallery } from '@/components/MediaGallery'
+import { Collapse } from '@/components/ui/collapse'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -23,36 +23,14 @@ const NOTICE: Record<string, { title: string; Icon: Icon; icon: string; text: st
   not_recorded: { title: 'Outcome Not Recorded', Icon: Clock, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)' },
   resolved: { title: 'Marked Resolved', Icon: UserCheck, icon: 'text-(--blue-300)', text: 'text-(--blue-300)' }, // blue-500 is 3:1 on black, too faint
   reopened: { title: 'Reopened', Icon: ArrowsClockwise, icon: 'text-(--orange-300)', text: 'text-(--orange-500)' },
+  case_sent: { title: 'Case Sent', Icon: PaperPlaneTilt, icon: 'text-(--blue-300)', text: 'text-(--blue-300)' }, // sent to the authority (simulated); nothing was done on the street yet
 }
 const RING = ' rounded-sm outline outline-1 outline-offset-4 outline-(--neutral-200)'
-
-/** A report's details open and close by height with GSAP, so everything under them is pushed down or pulled up (owner, 2026-11-27): 0.32 s, power2.out, the sidebar's curve; instant with reduced motion. They stay mounted until the closing ends, and `onOpened` runs once they have their full height. */
-function Collapse({ open, onOpened, children }: { open: boolean; onOpened: (el: HTMLElement) => void; children: () => ReactNode }) {
-  const [mounted, setMounted] = useState(open)
-  if (open && !mounted) setMounted(true)
-  const box = useRef<HTMLDivElement>(null)
-  const done = useRef(onOpened)
-  useLayoutEffect(() => void (done.current = onOpened))
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 0.32
-    const tween = open
-      ? gsap.fromTo(el, { height: el.style.height ? el.offsetHeight : 0, opacity: el.style.opacity || 0 }, { height: () => el.scrollHeight, opacity: 1, duration, ease: 'power2.out', clearProps: 'height,opacity', onComplete: () => done.current(el) }) // a half-closed one reopens from where it is
-      : gsap.to(el, { height: 0, opacity: 0, duration, ease: 'power2.out', onComplete: () => setMounted(false) })
-    return () => void tween.kill()
-  }, [open, mounted])
-  return mounted ? (
-    <div ref={box} className="overflow-hidden" inert={!open}>
-      {children()}
-    </div>
-  ) : null
-}
 
 /**
  * The right column of an open recurrence (owner's Figma History, node 1418:7408, 2026-11-25): the title, a search field (no sorting, owner 2026-11-28), then one group per occurrence, newest first, all open (no collapsing, owner 2026-11-25). Each group has a header (date and plate), its reports (a dot in the recurrence's status color, as on the map, the reference over the source, the date over the time) and, attached under them, the interventions that followed it. Replaces the flat list of all occurrences.
  */
-export function HistoryColumn({ category, status, detail, openReportId, onSelectIncident, focus, viewport }: { category: string; status: ProblemStatus; detail: ProblemDetailData | null; openReportId: string | null; onSelectIncident: (id: string) => void; focus: string | null; viewport: RefObject<HTMLDivElement | null> }) {
+export function HistoryColumn({ category, status, detail, openReportId, onSelectIncident, focus, viewport, onHide }: { onHide?: () => void; category: string; status: ProblemStatus; detail: ProblemDetailData | null; openReportId: string | null; onSelectIncident: (id: string) => void; focus: string | null; viewport: RefObject<HTMLDivElement | null> }) {
   const [query, setQuery] = useState('')
   const groups = detail ? groupHistory(detail.occurrences, detail.interventions, detail.events) : []
   const links = detail?.links ?? []
@@ -119,7 +97,7 @@ export function HistoryColumn({ category, status, detail, openReportId, onSelect
 
   return (
     <>
-      <ToolsWindowHeader title={PANEL_TITLE.history} icon="history" />
+      <ToolsWindowHeader title={PANEL_TITLE.history} icon="history" onHide={onHide} />
       <div className="shrink-0 px-4 py-5"> {/* Figma Search and Filter (2026-11-28, latest): the search alone, the full width, 20 px above and below, no line, no sort button */}
         <Input type="search" aria-label="Search the history" placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 w-full border-[0.5px] border-(--neutral-400) bg-(--neutral-800) text-body-sm" />
       </div>
@@ -148,7 +126,7 @@ export function HistoryColumn({ category, status, detail, openReportId, onSelect
                     <div className="mx-3 flex flex-col gap-2.5">
                       {[
                         ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', note: `${v.description} By ${v.agency}`, at: v.performed_at })),
-                        ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, note: e.kind === 'resolved' ? 'An operator marked this recurrence as resolved.' : 'A new occurrence reopened this recurrence.', at: e.created_at })),
+                        ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, note: e.kind === 'case_sent' ? `Case sent to ${e.to} (simulated).` : e.kind === 'resolved' ? 'An operator marked this recurrence as resolved.' : 'A new occurrence reopened this recurrence.', at: e.created_at })),
                       ]
                         .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
                         .map((n) => {

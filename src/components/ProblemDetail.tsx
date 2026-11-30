@@ -2,12 +2,11 @@ import { useModules } from '@/components/modules/ModulesProvider'
 import type { ReactNode } from 'react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
-import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Wrench, X, UserCheck, type Icon, type IconWeight, Sparkle } from '@phosphor-icons/react'
+import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Wrench, X, UserCheck, type Icon, type IconWeight, Sparkle, Info, Scroll, EyeSlash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
 import { MediaGallery } from '@/components/MediaGallery'
-import { twoLines } from '@/lib/address'
 import { Badge } from '@/components/ui/badge'
 import { IncidentStatusPill } from '@/components/IncidentStatusPill'
 import { groupOf, label, type Incident } from '@/lib/incidents'
@@ -31,7 +30,14 @@ export function ProblemDetail({
   event,
   newest,
   onClose,
+  tucked = false,
+  onToggle,
+  onShowHistory,
 }: {
+  // While a solution is drawn on the map (owner, 2026-11-29): the card starts hidden so the drawing has room, `onToggle` shows or hides it, and `onShowHistory` is there while History is hidden.
+  tucked?: boolean
+  onToggle?: () => void
+  onShowHistory?: () => void
   newest?: Incident // the newest report, whose description and photos head the Overview card
   problem: ProblemRow
   event?: ProblemEvent // the latest status event, shown with the numbers
@@ -43,21 +49,27 @@ export function ProblemDetail({
   useRestoreFocus(panel)
   return (
     <>
-    {WIDE && <CaseActions onClose={onClose} />}
+    {WIDE && <CaseActions onClose={onClose} onShowHistory={onShowHistory} />}
+    {WIDE && tucked && onToggle && (
+      <Button variant="ghost" onClick={onToggle} className={`${MAP_BUTTON} hidden desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:flex`}> {/* where the card opens */}
+        <Info weight="regular" className="size-4" aria-hidden />
+        Overview
+      </Button>
+    )}
     <Card
       ref={panel}
       tabIndex={-1}
       role="region"
       data-float="left"
       aria-label="Recurrence details"
-      className={`max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none ${WIDE ? 'desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px)] desk:w-[330px] desk:flex-col desk:items-stretch desk:gap-2 desk:overflow-visible desk:rounded-none desk:border-0 desk:bg-transparent! desk:shadow-none' : 'desk:absolute desk:top-[calc(var(--map-pad)+var(--banner-offset,0px))] desk:left-(--col-left) desk:z-20 desk:max-h-[calc(100%-var(--map-pad)-var(--map-pad)-var(--banner-offset,0px))] desk:w-[400px] desk:rounded-sm desk:border desk:border-(--neutral-600) desk:bg-[color-mix(in_srgb,var(--neutral-700)_95%,transparent)]'}`}
+      className={`${tucked ? 'desk:hidden!' : ''} max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none ${WIDE ? 'desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[330px] desk:[anchor-name:--overview] desk:flex-col desk:items-stretch desk:gap-2 desk:overflow-visible desk:rounded-none desk:border-0 desk:bg-transparent! desk:shadow-none' : 'desk:absolute desk:top-[calc(var(--map-pad)+var(--banner-offset,0px))] desk:left-(--col-left) desk:z-20 desk:max-h-[calc(100%-var(--map-pad)-var(--map-pad)-var(--banner-offset,0px))] desk:w-[400px] desk:rounded-sm desk:border desk:border-(--neutral-600) desk:bg-[color-mix(in_srgb,var(--neutral-700)_95%,transparent)]'}`}
     >
-      {WIDE && <div className="hidden desk:block desk:min-h-0 desk:overflow-y-auto desk:rounded-lg desk:shadow-lg"><Overview problem={problem} event={event} newest={newest} /></div>} {/* the numbers (last reported, occurrences, returns, reports, interventions) float at the top left on every recurrence (owner, 2026-11-24) */}
+      {WIDE && <div className="hidden desk:block desk:min-h-0 desk:overflow-y-auto desk:rounded-lg desk:shadow-lg"><Overview problem={problem} event={event} newest={newest} onHide={onToggle} /></div>} {/* the numbers (last reported, occurrences, returns, reports, interventions) float at the top left on every recurrence (owner, 2026-11-24) */}
       <div className={`flex flex-col gap-4 px-4 py-6 ${WIDE ? 'desk:hidden' : ''}`}>
         <header className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="text-subtitle">{categoryName ?? label(problem.category)}</h2>
-            <p className="whitespace-pre-line text-subtitle">{twoLines(problem.location_description)}</p>
+            <p className="text-subtitle">{problem.location_description}</p>
             <p className="text-meta text-muted-foreground">
               {problem.reference} · {localityName}
             </p>
@@ -92,11 +104,20 @@ export function ProblemDetail({
   )
 }
 
+/** A labelled button floating on the map, on the top line of an open case. */
+const MAP_BUTTON = 'h-(--control-icon) gap-1.5 rounded-md border border-(--neutral-600) bg-(--neutral-900) px-3 text-body-sm shadow-lg hover:bg-(--neutral-700)'
+
 /** The AI modules button and the close X at the map's top right corner, just left of the right sidebar (owner, 2026-11-26), the same place for a recurrence and an incident. The button shows and hides the AI modules sidebar (owner, 2026-11-28). */
-export function CaseActions({ onClose }: { onClose: () => void }) {
+export function CaseActions({ onClose, onShowHistory }: { onClose: () => void; onShowHistory?: () => void }) {
   const { on, sidebarOpen, toggleSidebar } = useModules()
   return (
     <div className="hidden items-center gap-2 desk:absolute desk:top-3 desk:right-[calc(var(--col-right)+var(--case-right))] desk:z-20 desk:flex">
+      {onShowHistory && (
+        <Button variant="ghost" onClick={onShowHistory} className={MAP_BUTTON}>
+          <Scroll weight="regular" className="size-4" aria-hidden />
+          History
+        </Button>
+      )}
       {on && (
         <Button variant="ghost" aria-pressed={sidebarOpen} onClick={toggleSidebar} className={`h-(--control-icon) gap-1.5 rounded-md border border-(--neutral-600) px-3 text-body-sm shadow-lg ${sidebarOpen ? 'bg-(--neutral-600) hover:bg-(--neutral-600)' : 'bg-(--neutral-900) hover:bg-(--neutral-700)'}`}>
           <Sparkle weight="regular" className="size-4" aria-hidden />
@@ -214,14 +235,21 @@ export function IncidentOverview({ incident, localityName }: { incident: Inciden
 }
 
 /** The numbers of an open recurrence (Figma **Recurrence Overview**, owner 2026-11-28): a `neutral-900` box (8 px radius), 16 px inside and between its parts, no title row. The address with the status pill 12 px under it; the newest report's description (a recurrence has none of its own); the rows (last reported, the latest status event, a line between them); that report's photos; the four tiles. */
-export function Overview({ problem, event, newest }: { problem: ProblemRow; event?: ProblemEvent; newest?: Incident }) {
+export function Overview({ problem, event, newest, onHide }: { problem: ProblemRow; event?: ProblemEvent; newest?: Incident; onHide?: () => void }) {
   const [occ, ret, rep, int, last] = stats(problem)
   const rows = [{ Icon: last.Icon, label: last.label, value: last.value }, ...(event ? [{ Icon: event.kind === 'resolved' ? UserCheck : last.Icon, label: event.kind === 'resolved' ? 'Resolved by an operator' : 'Reopened by a new occurrence', value: day(event.created_at) }] : [])] // a person icon when an operator resolved it (owner, 2026-11-26)
   return (
     <div className="hidden flex-col gap-4 rounded-lg bg-(--neutral-900) p-4 desk:flex">
       <div className="flex flex-col items-start gap-3 py-2">
         <h4 className="font-display-semi text-display-xs-strong text-(--fg-emphasis)">{problem.location_description}</h4>
-        <ProblemStatusPill status={problem.status} />
+        <div className="flex w-full items-center justify-between gap-2">
+          <ProblemStatusPill status={problem.status} />
+          {onHide && (
+            <Button size="icon" variant="ghost" aria-label="Hide overview" title="Hide overview" onClick={onHide} className="size-8">
+              <EyeSlash weight="regular" className="size-5" aria-hidden />
+            </Button>
+          )}
+        </div>
       </div>
       {newest && <p className="py-3 text-body-sm text-(--fg-primary)">{newest.description}</p>}
       <OverviewRows rows={rows} />

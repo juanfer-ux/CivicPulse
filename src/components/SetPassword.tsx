@@ -6,6 +6,7 @@ import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { capitalizeName } from '@/lib/utils'
 
 const MIN = 8
 
@@ -44,7 +45,7 @@ export function SetPassword({ onDone }: { onDone: () => void }) {
           </CardHeader>
           <div className="flex flex-col gap-4">
             <Field label="Name">
-              <Input value={String(session?.user.user_metadata?.full_name ?? '')} disabled readOnly />
+              <Input value={capitalizeName(String(session?.user.user_metadata?.full_name ?? ''))} disabled readOnly />
             </Field>
             <Field label="Email">
               <Input value={session?.user.email ?? ''} disabled readOnly />

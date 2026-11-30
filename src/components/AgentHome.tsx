@@ -2,11 +2,12 @@ import { useEffect, type ReactNode } from 'react'
 import { Car, Trash, Warning, MapPin, Clock, ArrowsClockwise, Compass, Wheelchair, type Icon } from '@phosphor-icons/react'
 import { donutTone } from '@/lib/donutTones'
 import { SUGGESTIONS, WORTH_INVESTIGATING } from '@/lib/agent'
-import { useAuth } from '@/lib/auth'
 
 /** The agent panel's landing (owner's Figma, 2026-11-12: Agent Panel, Welcome_Module, CatchUp_Module, Worth-Investigating_Module, Quick Questions): a greeting and three sections, each a Welcome_Module with a title row and a caret that folds it. Data overview and the category pictures are still placeholders (Figma's numbers); the questions are real and ask the agent. */
 /** The Quick suggestions section and its Shift + 1 to 5 keys (owner, 2026-11-16: switched off for now). Set to true to bring them back. */
 const QUICK_SUGGESTIONS_ON = false
+/** The Recurrences to investigate cards (owner's Figma, 2026-11-29: hidden). Set to true to bring them back. */
+const INVESTIGATE_ON = false
 const SHARE: [string, number][] = [['Chapinero', 62], ['Suba', 52], ['Kennedy', 43], ['Engativá', 36], ['Others', 61]] // placeholder: Figma's numbers until the data comes from the incidents
 const GAP = (2.3 / 360) * 2 * Math.PI * 52.28 // 2.3 degrees between slices, centered on the cut (Figma arcs: -88.9 to -3.3, then -1 to 70.4, ...)
 const total = SHARE.reduce((a, [, n]) => a + n, 0)
@@ -17,7 +18,7 @@ const TOPIC_ICON: Icon[] = [Warning, MapPin, Clock, ArrowsClockwise, Compass]
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-6">
-      <h3 className="px-0.5 font-display-semi text-display-xs-strong text-(--fg-secondary)">{title}</h3> {/* `fg-secondary` again (owner's Figma, 2026-11-27, latest) */}
+      <h3 className="px-0.5 font-display-semi text-display-xs text-(--fg-secondary)">{title}</h3> {/* Figma Section Name: `display-xs`, `fg-secondary` (owner's Figma, 2026-11-29; `display-xs-strong` since 2026-11-23) */}
       {children}
     </section>
   )
@@ -45,7 +46,6 @@ function Donut() {
 }
 
 export function AgentHome({ ask, note }: { ask: (q: string) => void; note?: ReactNode }) {
-  const first = useAuth().profile?.full_name?.trim().split(/\s+/)[0] // the greeting names the person (owner's Figma, 2026-11-17: "Welcome back Peter,")
   useEffect(() => {
     if (!QUICK_SUGGESTIONS_ON) return
     // Shift + 1 to 5 (owner, 2026-11-15; plain digits did nothing while the composer had focus, which is nearly always; Option was tried first, but not everyone reads its symbol). e.code, because Shift changes e.key (Shift+1 types !).
@@ -62,15 +62,15 @@ export function AgentHome({ ask, note }: { ask: (q: string) => void; note?: Reac
   }, [ask])
   return (
     <div className="flex flex-1 flex-col gap-20"> {/* Figma Conversation body: the Dashboard group, which holds the alert first (owner, 2026-11-23) */}
-      <div className="flex flex-1 flex-col justify-start gap-16 px-2.5 py-4"> {/* Figma Dashboard: 40 px above and below (owner, 2026-11-23, it was 16; the alert left the body for a banner under the title row). Before: (owner, 2026-11-23, latest: content aligned to the TOP again, primary axis MIN; an hour before it was the BOTTOM, justify-end, and before that top). Before: Fill height with its content aligned to the BOTTOM (primary axis MAX), so a taller panel adds the space between the alert and the greeting; it was top-aligned (justify-start). Figma (owner, 2026-11-16): the greeting, "Let's catch up" and the modules are one group, 24 px apart with 16 px above and below and 10 at the sides (700 px wide); the composer is under the group, 64 px away */}
-      <div className="flex flex-col gap-16"> {/* 64 px here (owner's Figma, 2026-11-27, latest; 48 before) and 64 px to the sections below (owner's Figma, 2026-11-27, latest). Figma Welcome section (owner, 2026-11-26): the greeting, 32 px, the AI note. Before: (the line under the greeting is hidden in Figma now, owner 2026-11-17, so it is gone) Figma Frame 2147225884 (owner, 2026-11-17): the greeting, then "You're ready to investigate and coordinate incident response" in `display-sm` / `neutral-200`, 16 px apart; the place text left the header */}
-        <h2 className="font-display text-display-md text-(--fg-emphasis)"> {/* Figma greeting (owner, 2026-11-23): 38 / 28 in `brand-primary` (it was 32 and `neutral-100`) */}Welcome back,{first ? ` ${first},` : ''}</h2>
+      <div className="flex flex-1 flex-col justify-center gap-12 px-2.5 py-4"> {/* Figma Dashboard: centered in the height between the title row and the Composer (owner's Figma, 2026-11-29; top-aligned before); content taller than that starts at the top and scrolls, so nothing is cut off. 16 px above and below, 10 at the sides, 48 px between the welcome section and the modules */}
+      <div className="flex flex-col gap-12"> {/* The greeting and the AI note, 48 px apart (owner's Figma, 2026-11-29: they are direct children of the Dashboard now, with its 48 px gap; 24 px inside a Welcome section before) */}
+        <h2 className="font-display text-display-md text-(--fg-emphasis) desk:max-large:text-[24px]">Here’s what’s happening</h2> {/* 24 px on a Standard laptop, 1,440 to 1,799 (owner, 2026-11-30; 28 first). Figma headline (owner's Figma, 2026-11-29): 32 / 28, in place of “Welcome back, <name>,”; the section title of the same words below it is gone */}
         {note}
       </div>
       <div className="flex flex-col gap-12"> {/* Figma Dashboard modules (owner, 2026-11-23, latest: 48 px between the two modules, and 64 px between the greeting and the modules) (owner's Figma, 2026-11-17, latest): 64 px between the two modules (48 an hour before);  (owner's Figma, 2026-11-17, checked): "Here's what's happening" and "Recurrences to investigate" are 48 px apart (the code had 32); before that, Figma Frame 2147225871 (2026-11-16): the modules 32 px apart (it was 24); the greeting is 64 px above them, the group has 16 px above and below and 10 at the sides (700 px wide) */}
-      <Section title="Here's what's happening">
-          <div className="flex flex-wrap-reverse items-center gap-5"> {/* wrap-reverse (owner, 2026-11-23): when the row is too narrow the medium card, Today's top localities, wraps ABOVE the data cards group, not under it. Figma CatchUp_Module2 (owner, 2026-11-23, latest: 12 px between the small cards and the medium one again; 16 for an hour) (owner, 2026-11-15, checked again later that day): a wrapping row, 12 px across and 12 px between wrapped rows, items centered; a column of the two small cards (at least 180 px) beside the medium card (at least 372 px), and under 568 px of room the medium card drops below, both full width */}
-            <div className="@container min-w-[360px] flex-1 basis-0"> {/* Figma Data cards group (owner, 2026-11-23): minimum width 360 px (it was 180); the medium card keeps 372 */}
+      <section aria-label="Data overview">
+          <div className="flex flex-wrap-reverse items-center gap-x-5 gap-y-4"> {/* wrap-reverse (owner, 2026-11-23): when the row is too narrow the medium card, Today's top localities, wraps ABOVE the data cards group, not under it. Figma CatchUp_Module2 (owner, 2026-11-23, latest: 12 px between the small cards and the medium one again; 16 for an hour) (owner, 2026-11-15, checked again later that day): a wrapping row, 12 px across and 12 px between wrapped rows, items centered; a column of the two small cards (at least 180 px) beside the medium card (at least 372 px), and under 568 px of room the medium card drops below, both full width */}
+            <div className="@container min-w-[min(360px,100%)] flex-1 basis-0"> {/* Figma Data cards group (owner, 2026-11-23): minimum width 360 px (it was 180); the medium card keeps 372; neither is ever wider than the panel has room for (2026-11-30, the 45 % map rule leaves 343 px at 1,440) */}
               {/* The two small cards stack in a column beside the medium card, and sit side by side once the group has the whole width, i.e. when the medium card has dropped below (owner, 2026-11-15; the panel at its minimum width) */}
               <div className="flex flex-col gap-2 @min-[420px]:flex-row">
                 {[0, 1].map((i) => (
@@ -81,7 +81,7 @@ export function AgentHome({ ask, note }: { ask: (q: string) => void; note?: Reac
                 ))}
               </div>
             </div>
-            <div className={`${dataCard} min-h-[229px] min-w-[372px] flex-1 basis-0 p-2.5`}>
+            <div className={`${dataCard} min-h-[229px] min-w-[min(372px,100%)] flex-1 basis-0 p-2.5`}>
               <p className={cardName}>Today&apos;s top localities</p>
               <div className="flex flex-1 items-center justify-center gap-6 px-2 py-5"> {/* Figma Data_Chart: Fill in height and width, its content centered, 24 px between the donut and the legend (owner, 2026-11-14) */}
                 <div className="flex max-w-[164px] min-w-0 flex-1 basis-0 justify-center"> {/* Figma Graph: Fill, 164 px at most, centers the 131 px donut */}
@@ -102,40 +102,44 @@ export function AgentHome({ ask, note }: { ask: (q: string) => void; note?: Reac
               </div>
             </div>
           </div>
-        </Section>
-        <div className="flex flex-col gap-8"> {/* Figma Modules (owner, 2026-11-23): Category overview and Suggestions 32 px apart (it was 40) */}
-          <Section title="Recurrences to investigate">
-            <div className="flex flex-wrap gap-4"> {/* wraps (owner, 2026-11-23: Figma wrap, cards 120 px at least). Figma Worth-Investigating_Module (owner, 2026-11-23, latest: 16 px apart; 24 an hour before, 10 earlier; 2026-11-15): one row that no longer wraps, cards Fill with a 120 px minimum */}
-              {WORTH_INVESTIGATING.map((c) => {
-                const Icon = CATEGORY_ICON[c.title]
-                return (
-                  <button key={c.title} type="button" className="group flex min-w-[120px] flex-1 cursor-pointer flex-col items-start justify-end gap-5 rounded-md bg-(--neutral-700) p-5 text-left outline-none hover:bg-(--neutral-600) focus-visible:bg-(--neutral-600) focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => ask(c.question)}> {/* `neutral-700`, one step lighter on hover and focus (owner's Figma, 2026-11-27, latest) */} {/* Figma Category_Card2 (owner, 2026-11-15): vertical, neutral-700, 6 px radius, 12 px padding, 16 px between the icon (24 px, top left) and the name (Fill width, Hug height, neutral-200, wraps) and the name; no inner block. Rollover (owner's try): neutral-600 and the icon turns filled */}
-                    {Icon && (
-                      <Icon weight="regular" className="size-6 shrink-0 text-(--neutral-300)" aria-hidden />
-                    )}
-                    <span className="w-full max-w-[200px] text-body-sm-medium text-(--fg-secondary)">{c.question}</span> {/* the card shows its question, at most 200 px wide (owner's Figma, 2026-11-27, latest) */}
-                  </button>
-                )
-              })}
-            </div>
-          </Section>
-          {QUICK_SUGGESTIONS_ON && (
-            <Section title="Quick sugestions">
-              <div className="flex flex-col gap-2"> {/* Command list (owner, 2026-11-15, picked from fourteen layouts): all five questions as rows with a topic icon and a key hint; pressing 1 to 5 asks that question. Icons are made up. */}
-                {SUGGESTIONS.map((s, k) => {
-                  const TopicIcon = TOPIC_ICON[k]
-                  return (
-                    <button key={s} type="button" className="group flex cursor-pointer items-center gap-3 rounded-sm bg-(--neutral-700) p-2 text-left outline-none hover:bg-(--neutral-600) focus-visible:bg-(--neutral-600) focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => ask(s)}>
-                      <TopicIcon className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
-                      <span className="flex-1 text-body-sm-medium text-(--fg-secondary)">{s}</span>
-                      <kbd className="grid h-6 min-w-6 shrink-0 place-items-center rounded-xs bg-(--neutral-800) px-1.5 text-meta font-sans whitespace-nowrap text-(--neutral-300)">Shift+{k + 1}</kbd>
-                    </button>
-                  )
-                })}
-              </div>
-            </Section>
-          )}
-        </div>
+        </section>
+        {(INVESTIGATE_ON || QUICK_SUGGESTIONS_ON) && (
+          <div className="flex flex-col gap-8"> {/* Figma Modules (owner, 2026-11-23): Category overview and Suggestions 32 px apart (it was 40) */}
+            {INVESTIGATE_ON && (
+              <Section title="Recurrences to investigate">
+                <div className="flex flex-wrap gap-4"> {/* wraps (owner, 2026-11-23: Figma wrap, cards 120 px at least). Figma Worth-Investigating_Module (owner, 2026-11-23, latest: 16 px apart; 24 an hour before, 10 earlier; 2026-11-15): one row that no longer wraps, cards Fill with a 120 px minimum */}
+                  {WORTH_INVESTIGATING.map((c) => {
+                    const Icon = CATEGORY_ICON[c.title]
+                    return (
+                      <button key={c.title} type="button" className="group flex min-w-[120px] flex-1 cursor-pointer flex-col items-start justify-end gap-5 rounded-md bg-(--neutral-700) p-5 text-left outline-none hover:bg-(--neutral-600) focus-visible:bg-(--neutral-600) focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => ask(c.question)}> {/* `neutral-700`, one step lighter on hover and focus (owner's Figma, 2026-11-27, latest) */} {/* Figma Category_Card2 (owner, 2026-11-15): vertical, neutral-700, 6 px radius, 12 px padding, 16 px between the icon (24 px, top left) and the name (Fill width, Hug height, neutral-200, wraps) and the name; no inner block. Rollover (owner's try): neutral-600 and the icon turns filled */}
+                        {Icon && (
+                          <Icon weight="regular" className="size-6 shrink-0 text-(--neutral-300)" aria-hidden />
+                        )}
+                        <span className="w-full max-w-[200px] text-body-sm-medium text-(--fg-secondary)">{c.question}</span> {/* the card shows its question, at most 200 px wide (owner's Figma, 2026-11-27, latest) */}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Section>
+            )}
+            {QUICK_SUGGESTIONS_ON && (
+              <Section title="Quick sugestions">
+                <div className="flex flex-col gap-2"> {/* Command list (owner, 2026-11-15, picked from fourteen layouts): all five questions as rows with a topic icon and a key hint; pressing 1 to 5 asks that question. Icons are made up. */}
+                  {SUGGESTIONS.map((s, k) => {
+                    const TopicIcon = TOPIC_ICON[k]
+                    return (
+                      <button key={s} type="button" className="group flex cursor-pointer items-center gap-3 rounded-sm bg-(--neutral-700) p-2 text-left outline-none hover:bg-(--neutral-600) focus-visible:bg-(--neutral-600) focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => ask(s)}>
+                        <TopicIcon className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
+                        <span className="flex-1 text-body-sm-medium text-(--fg-secondary)">{s}</span>
+                        <kbd className="grid h-6 min-w-6 shrink-0 place-items-center rounded-xs bg-(--neutral-800) px-1.5 text-meta font-sans whitespace-nowrap text-(--neutral-300)">Shift+{k + 1}</kbd>
+                      </button>
+                    )
+                  })}
+                </div>
+              </Section>
+            )}
+          </div>
+        )}
       </div>
       </div>
     </div>

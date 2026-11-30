@@ -8,7 +8,7 @@ import { ProblemStatusPill } from '@/components/ProblemStatusPill'
  */
 
 const TITLE = 'Obstructive Parking'
-const ADDRESS = 'Cl 39 #20-15, Garaje del Conjunto Alcázar'
+const ADDRESS = 'Cl 39 #20-15'
 const REF = 'PR-00088 · Teusaquillo'
 type Icon = ComponentType<{ weight?: 'regular' | 'bold'; className?: string; 'aria-hidden'?: boolean }>
 const STATS: { Icon: Icon; label: string; value: string }[] = [

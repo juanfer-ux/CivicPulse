@@ -23,6 +23,23 @@
 - **Basemap:** dark CARTO (OpenStreetMap data). Place and street names are shown in Spanish (the local names, not the English ones CARTO asks for first; owner, 2026-10-25). The credit is required by their licenses, so it stays on the map as a small dark ⓘ that opens on tap (compact MapLibre control, styled in `src/index.css`). Never remove it.
 
 ## 📱 Screen sizes
+
+**Desktop breakpoints (owner, 2026-11-30; they replace the 1,600, 2,100 and 2,600 steps in the notes below):** Standard 1,440–1,799, Large 1,800–2,559, Extra large from 2,560 (`src/lib/breakpoints.ts`).
+
+| | Standard | Large | Extra large |
+|---|---|---|---|
+| Agent panel opens at | 920 | 1,000 | 1,100 |
+| Agent panel maximum (the map keeps 45 %; 40 % until 2026-11-30) | 920 | 1,100 | 1,250 |
+| Sidebar after a window resize | collapsed | 15 % of the window, 260–320 | the same (320) |
+| Stat Card number | `stat-md` (28) | `stat` (32) | `stat` (32) |
+| Landing headline ("Here’s what’s happening") | 24 | 32 | 32 |
+
+**Pointing at the collapsed logo (owner, 2026-11-30, a try):** the sidebar slides in over the agent panel without moving anything, and goes away when the pointer leaves, on Escape or when a row is opened; its header button keeps it open.
+
+**Opening a recurrence, incident or investigation** from the sidebar collapses it at every size (owner, 2026-11-30). Closing that recurrence or incident opens it again if it was open before the click; collapsing or expanding by hand cancels that, and an investigation only the expand button brings back.
+
+**Stat Cards** follow the map column's width: 2 × 2 under 796 px, four in a row to 1,599, six from 1,600. The cards are 12 px apart and, in a row of four, at least 190 px (owner, 2026-11-30; the threshold was 900).
+
 > **Panel widths (2026-11-28):** map Filters 360 px, Overview 330 px, History 331 px, Users panel 420 px. Map greys and Resolved blue: [foundations](design-system/foundations.md).
 >
 > **Desktop screens in Figma are always 1880 × 1000 (owner, 2026-11-12).** The platform is mostly used on very large screens, so "desktop" means 1,880 px wide and above, and the other size is tablet (not designed yet; do not touch it until the owner says). Every new or changed desktop screen, frame, mock-up and screen documentation uses 1880 × 1000, never 1440 × 900. Frame names that still say "Desktop 1440" are old names. The code's `desk:` breakpoint (1,440 px) is unchanged for now.
@@ -63,9 +80,13 @@ A new kind of answer that draws on the map must frame what it draws and release 
 
 **Right sidebar (owner, 2026-11-28):** History only. The **AI modules** button at the map's top right, beside the close X (regular sparkle icon; pressed = `neutral-600`, no hover change), shows the AI modules as a second 331 px column at the right edge, History moving left; hidden by default, and the windows no longer stack or swap. An incident has no right sidebar until the button opens it. Opening the modules makes room: the map gets at least 1,200 px (`MODULES_MAP_W`) by narrowing the agent panel, and where that would leave it under 680 px the sidebar steps aside too; both come back when the modules close.
 
+**Module drop areas (owner's drawing, 2026-11-29):** left = the Overview card's column (docked modules under the card), right = the sidebar, bottom = a strip across the whole map (224–280 px) that the side panels end above. Details: [decision 0049](decisions/0049-agent-modules-dock-and-library.md). Figma's Docking Zones frame shows the same places.
+
 **Icon size (owner, 2026-11-28):** interface icons are **16 px or more**. Phosphor draws on a 256 grid with a 16-unit line, so below 16 px the line is under a pixel and looks crackled on 1x screens. Map marker images are drawn separately and are not covered.
 
 **Open case, one top line (owner, 2026-11-28):** the Overview card, the AI modules and close buttons (and modules docked left) start 12 px from the top. So that nothing overlaps, an open recurrence leaves the map at least `CASE_MAP_W` (867 px) by narrowing the agent panel where the screen is short (at 1880 with the sidebar open, 731 instead of 846 px); wider screens do not change. A few hours earlier the card sat 54 px down, under the buttons.
+
+**Cleared map (owner, 2026-11-29):** from the cause question on, and while a solution is drawn, the menu sidebar collapses, the AI modules close, and the Overview card and History start hidden; **Overview** and **History** buttons (labelled, regular icons, on the same top line) show while their panel is hidden, and each open panel has an eye button that hides it. The AI modules and close buttons stay. **The agent panel keeps its width** while the map is cleared (owner, 2026-11-29), so the space of the sidebar and of the AI modules goes to the map; dragging the handle releases it. Camera: a held case is re-centered by the free-area look after panels change; `civic:float` no longer sets the padding while a case is held, because that cut off the framing. Figma: not drawn yet.
 
 **Header and icon sizes (owner, 2026-11-28; code and Figma):** the agent panel's header reads **All localities** (it said Bogotá, Colombia). Map control icons 20 px, Filters panel category icons 20 px in `neutral-300` (status triangles 18 px, 16 px between filter rows), every other interface icon 16 px or more.
 
@@ -74,7 +95,7 @@ The four Stat Card states, then chart options for the agent's answers (the curre
 
 **Occurrences history rows (owner, 2026-11-07):** three columns: a square tile with the source's initials, the source with its reference below, the date with the 24 h time below; roomy rows with full-width `neutral-600` dividers and a left-aligned date. Chosen in `/#history` (no sign-in), which stays for the other options (`src/components/HistoryGallery.tsx`); the real card is `ProblemTimelineCard.tsx`.
 
-**Charts in the conversation (owner, 2026-11-15):** every chart or graph in an agent answer (donut, bar list, dot matrix, area, columns, numbered rows) is at most `--chart-max-w` wide, **480 px** (the text column is 720 px: 816 px less 48 px each side), left-aligned. One wrapper in `AnswerView` (`InvestigatePanel.tsx`) applies it to all of them; the value is a token in `src/index.css`. Figma: its Answer Chart components are 340 px wide, already under the 480 px cap.
+**Charts in the conversation (owner, 2026-11-15):** every chart or graph in an agent answer (donut, bar list, dot matrix, area, columns, numbered rows) is at most `--chart-max-w` wide, **480 px** (the content column is at most 840 px, since 2026-11-29), left-aligned. One wrapper in `AnswerView` (`InvestigatePanel.tsx`) applies it to all of them; the value is a token in `src/index.css`. Figma: its Answer Chart components are 340 px wide, already under the 480 px cap.
 
 **Zoom control (owner, 2026-11-07):** like Google's: a home button (back to the entry view: zoom 11, tilted 60° and turned 28.6° to the left, owner 2026-11-15), compass and tilt, then plus, a vertical zoom slider and minus (`src/components/MapZoomControl.tsx`; look in [components.md](design-system/components.md)); the slider is hidden on phones. Replaces MapLibre's two-button control.
 

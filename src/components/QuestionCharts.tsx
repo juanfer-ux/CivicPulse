@@ -36,10 +36,10 @@ const TIME = [
   { label: '8 PM–12 AM', value: 1 },
 ]
 const SPOTS = [
-  { label: 'Cra 13 #62-40, entrada del edificio Aurora', short: 'Cra 13 #62-40', value: 18 },
+  { label: 'Cra 13 #62-40', short: 'Cra 13 #62-40', value: 18 },
   { label: 'hotspot 2-1, Chapinero', short: 'Hotspot 2-1', value: 12 },
   { label: 'Av. Boyacá con Cl 72', short: 'Av. Boyacá · Cl 72', value: 11 },
-  { label: 'Cl 72 #24-30, entrada del colegio', short: 'Cl 72 #24-30', value: 11 },
+  { label: 'Cl 72 #24-30', short: 'Cl 72 #24-30', value: 11 },
   { label: 'hotspot 8-1, Kennedy', short: 'Hotspot 8-1', value: 11 },
   { label: 'Cra 72 con Cl 80', short: 'Cra 72 · Cl 80', value: 9 },
 ]

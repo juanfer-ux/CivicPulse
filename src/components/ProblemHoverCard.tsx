@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { HoverCard } from '@/components/HoverCard'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
-import { twoLines } from '@/lib/address'
 import { fetchLatestPhoto, type LatestPhoto, type ProblemRow } from '@/lib/problems'
 
 const date = (iso: string, year: boolean) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) })
@@ -30,7 +29,7 @@ export function ProblemHoverCard({ problem, className = '', style }: { problem: 
       status={<ProblemStatusPill status={problem.status} />}
       photo={latest && `Latest photo · ${latest.reference} · ${date(latest.at, false)}`}
       placeholder={latest?.placeholder}
-      title={twoLines(problem.location_description)}
+      title={problem.location_description}
       columns={[problem.first_seen && problem.last_seen ? `${date(problem.first_seen, !sameYear)} – ${date(problem.last_seen, true)}` : '', n(problem.occurrences_n, 'occurrence')]}
       note={`${n(problem.reports_n, 'Report')} · ${n(problem.interventions_n, 'Intervention')}`}
     />

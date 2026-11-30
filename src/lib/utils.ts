@@ -5,7 +5,7 @@ import { extendTailwindMerge } from 'tailwind-merge'
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      'font-size': [{ text: ['display-lg', 'display', 'display-sm', 'display-xs', 'stat', 'heading', 'title', 'title-regular', 'subtitle', 'subtitle-regular', 'subtitle-strong', 'label', 'label-regular', 'button', 'button-sm', 'body', 'body-medium', 'body-strong', 'body-sm', 'body-sm-medium', 'body-sm-strong', 'meta', 'meta-medium', 'caption', 'caption-medium', 'caption-strong', 'caption-sm', 'caption-sm-medium', 'caption-sm-strong', 'section-label'] }],
+      'font-size': [{ text: ['display-lg', 'display', 'display-sm', 'display-xs', 'stat', 'stat-md', 'heading', 'title', 'title-regular', 'subtitle', 'subtitle-regular', 'subtitle-strong', 'label', 'label-regular', 'button', 'button-sm', 'body', 'body-medium', 'body-strong', 'body-sm', 'body-sm-medium', 'body-sm-strong', 'meta', 'meta-medium', 'caption', 'caption-medium', 'caption-strong', 'caption-sm', 'caption-sm-medium', 'caption-sm-strong', 'section-label'] }],
       // `font-display` (Zalando Sans Expanded) replaces `font-heading` on a card title that asks for a display style.
       'font-family': [{ font: ['heading', 'display'] }],
     },
@@ -22,6 +22,9 @@ export function shortName(full: string | null | undefined): string {
   if (w.length < 3) return w.join(' ')
   return `${w[0]} ${w[w.length >= 4 ? 2 : w.length - 1]}`
 }
+
+/** A person's name as shown: every part starts with a capital, the rest stays as typed (McDonald). Applied where names are read; the stored name is not changed. */
+export const capitalizeName = (name: string) => name.replace(/(^|[\s-])(\p{Ll})/gu, (_, before: string, letter: string) => before + letter.toLocaleUpperCase('es'))
 
 /** Up to two capital letters for an avatar without a photo. */
 export function initials(full: string | null | undefined): string {

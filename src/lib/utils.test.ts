@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cn, initials, shortName, timeBlockLabel } from '@/lib/utils'
+import { capitalizeName, cn, initials, shortName, timeBlockLabel } from '@/lib/utils'
 
 describe('cn', () => {
   it('keeps a text style when a text color follows it', () => {
@@ -23,6 +23,13 @@ describe('cn', () => {
   })
   it('lets the display font replace the heading font on a card title', () => {
     expect(cn('font-heading text-subtitle', 'font-display text-display')).toBe('font-display text-display')
+  })
+})
+
+describe('capitalizeName', () => {
+  it('capitalizes each part and leaves the rest as typed', () => {
+    expect(capitalizeName('ada lovelace')).toBe('Ada Lovelace')
+    expect(capitalizeName('ángel pérez-gómez McDonald')).toBe('Ángel Pérez-Gómez McDonald')
   })
 })
 

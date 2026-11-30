@@ -71,7 +71,7 @@ export function buildTimeline(detail: ProblemDetailData, label: (code: string) =
   }
   for (const e of detail.events) {
     const t = Date.parse(e.created_at)
-    raw.push({ id: `e-${e.created_at}`, lane: 'event', t, size: 1, text: `${day(t)} · ${e.kind === 'resolved' ? 'Marked resolved by an operator' : 'Reopened by a new occurrence'}` })
+    raw.push({ id: `e-${e.created_at}`, lane: 'event', t, size: 1, text: `${day(t)} · ${e.kind === 'case_sent' ? `Case sent to ${e.to} (simulated)` : e.kind === 'resolved' ? 'Marked resolved by an operator' : 'Reopened by a new occurrence'}` })
   }
 
   const present = LANE_ORDER.filter((lane) => raw.some((p) => p.lane === lane))
