@@ -33,6 +33,7 @@ Say "illegal dumping" or "parking" in the question to limit it to that category.
 | ✅ E | Which area deserves a look tomorrow evening? | `tool_candidate_areas` | Ranks by 16:00 to 20:00 incidents over 90 days; produces a **proposal for human review** |
 | ✅ F | What is around this recurrence? (owner, 2026-11-23) | `tool_recurrence_places` | Needs an **open recurrence**; the stored OpenStreetMap places within 100 m, nearest first, as a list with distances; the map draws the listed places as soon as the answer arrives (blocks, stems, markers, also beyond the circle; since 2026-11-28, a button and the nearest ten inside the circle before), and **Hide places on map** removes them. Context for the person, never a cause; says the map is volunteer-made |
 | ✅ G | What nearby could explain why it keeps coming back? (owner, 2026-11-28; also "Why does this keep happening here?") | `tool_recurrence_places` + the recurrence's confirmed reports | Needs an **open recurrence**. Up to **three kinds** of places that could explain that category, the commonest first, each with its count, nearest distance, a **fixed reason** ("may", "worth checking") and the nearest one's name. Parking: one sentence on whether **report times** fall in the kinds' general busy hours (a kind is named only when more than half fit; under 3 reports, none). Dumping: times are not compared (a report says when waste was noticed, not left). Opening hours are not stored. Never says a place is the cause. The map draws **exactly what the rows show**: the nearest place of each kind (rule, owner 2026-11-28: the map and the answer show the same places) |
+| ✅ H | Do you have any recommendations for solving this for good? (owner, 2026-11-30; "Give me 3 solutions to solve this for good" before, still understood) | the recurrence's confirmed reports and actions + `tool_recurrence_places` | Needs an **open recurrence**; drafted for the narrow-street case only (a `narrow_street` report on Calle 12B), otherwise it says it has none. Thinking steps, the AI note, three compact cards; the tapped one is drawn on the map. See Solutions and case |
 
 Unsupported questions get an honest "I cannot answer that yet". The agent does not guess.
 
@@ -52,27 +53,44 @@ How these answers behave:
 - 🔁 **Same machinery.** Same tool, same "Show places on map" button, same map layer; the planner (rule-based) maps these phrasings to the new answers, and "what is around this recurrence?" stays as the general fallback.
 - 🟨 **Built:** the cause question (2026-11-28; `causeGroups` and `causeTiming` in `lib/places.ts`, `causesAnswer` in `lib/agent.ts`; row G above). Offices are only recognized when the map labels them `office` or `company`. **Not built:** the priority question and the help question.
 
-### 🎬 Demo flow for the video (owner, 2026-11-28)
-Open **Cra 7 #120-18, rampa de acceso** (row 1 of Recurrences). The next question shows as a button above the composer (`lib/demoScript.ts`); `?script=0` hides it, and a reload starts the flow again.
+### 🎬 Demo flow for the video (owner, 2026-11-29)
+The demo case is **Cl 12B #3-30** (La Candelaria; the stored text ends “, calle angosta”, which the screens drop), row 1 of Recurrences: cars park along a narrow one-way street, often with no sign, and others cannot pass. Made-up reports on a real street. **Loaded on 2026-11-29** (PR-00097, active: 14 reports, 10 occurrences, 3 interventions, 34 places). To reload, run in the Supabase SQL editor, in this order: [`20261129000000_narrow_street_subtype.sql`](../supabase/migrations/20261129000000_narrow_street_subtype.sql), then [`narrow_street_demo.sql`](../supabase/seed/narrow_street_demo.sql). Running `recurrence_places.sql` again deletes this case's places, so reload this case after it. It replaces Cra 7 #120-18 (a ramp case, 2026-11-28), which stays in the data.
+
+The next question shows as a button above the composer (`lib/demoScript.ts`); `?script=0` hides it, and a reload starts the flow again.
 
 | Step | Question | What to show |
 |---|---|---|
 | 1 | What is around this recurrence? | The nearest places, on the map at once |
-| 2 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing; the map keeps those three, joined by flowing dotted lines with distances |
-| 3 | Show me a timeline of this recurrence | Accept **Draw a timeline** |
-| 4 | When do parking obstruction incidents occur most frequently in Usaquén? | The day's chart; the map zooms out to the locality |
-| 5 | Which parking obstruction recurrences need the most attention? | The ranked list, to move to the next case |
+| 2 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing, joined to the recurrence on the map |
+| 3 | Do you have any recommendations for solving this for good? | The thinking steps, three options; tap one to draw it |
+| 4 | Show me a timeline of this recurrence | Accept **Draw a timeline** |
+| 5 | When do parking obstruction incidents occur most frequently in La Candelaria? | The day's chart; the map zooms out to the locality |
+| 6 | Which parking obstruction recurrences need the most attention? | The ranked list |
 
-It is **Resolved** in the original data. For the video, run [`supabase/seed/demo_cra7_ongoing.sql`](../supabase/seed/demo_cra7_ongoing.sql) to show it as Monitoring; nothing is deleted and the file also puts it back. **Run on 2026-11-28**, so it shows Monitoring now.
+### 💡 Solutions and case (owner, 2026-11-29; solutions built, case not built)
+After the cause question the operator asks for **three solutions to stop it for good**. Intended reasoning, built from what the app holds: the reports (what people say, times, vehicles), their photos and videos (the owner will supply photos; nothing reads them automatically in the prototype), past actions and their outcomes, and the places around from the earlier answers. A short thinking sequence, three options in the chat, each drawn on the map; the chosen one becomes a case the operator approves and sends (send is simulated). Draft options: (1) no-parking signs and a painted kerb, (2) posts so one side or none can be used, (3) patrols at peak hours plus signs to nearby parking. Each says "check on site"; a missing sign is not stated to make parking allowed. How each one would be drawn on the map is shown in the local gallery `/#solutions` (look chosen: soft neutral, appears then flows) and `/#solutions-chat`. **Built in the app (2026-11-29):** compact cards that open on tap (chosen), thinking steps shown for about 3 s, the tapped option drawn on the map around the recurrence (`SolutionsAnswer.tsx`, `SolutionOverlay.tsx`, `lib/solutions.ts`); a drawing and an answer's places are never on the map together; leaving the recurrence clears it. The words, points and drawings are written for the demo street; the counts on the cards are counted from the recurrence's data. **Cleared map (owner, 2026-11-29):** from the cause question on (and while an option is drawn), the menu sidebar collapses, the Overview card and History are put away and the AI modules close, until the recurrence is left; the buttons bring each back, and leaving restores what was open. While an option is drawn the **Overview card and History are put away** (owner, 2026-11-29: between them only about 170 px of map showed at 1880), so the drawing has the whole map. An **Overview** button (top left) and a **History** button (beside AI modules) show while their panel is hidden; the open panel carries a hide button (the eye): on the top line there is no room for the buttons and both panels at once. Closing the option brings everything back and the map returns to its earlier view.
 
-Why this recurrence (counted from the seed files around approximate positions, so live numbers may differ):
+**Estimate, pros and cons (owner, 2026-11-29):** each option shows **Efficacy** at the right of its title line (owner, 2026-11-30): ten 12 × 4 px fully rounded segments (16 × 8 before) in three bands (`orange-500` 1–3, `yellow-500` 4–6, `green-500` 7–10; empty `neutral-700`) and the percentage, then **Why this:** one sentence from the recurrence's own counts, shown with the card closed and open (owner, 2026-11-29; `why` in `OPTIONS`); on the open card the title line is filled `neutral-800` and everything under it is `black`, with a `neutral-600` outline (`neutral-700` closed; owner, 2026-11-30); the card opens and closes with the History reports' 0.32 s height transition, apart from **How this is estimated** (the points, only when open); lines between the card's sections and between pros and cons, pros, cons, what to check on site, and how the percentage was worked out. “Efficacy” here is **how well the option answers the evidence, not a chance of success** (nothing records how often these solutions work), and it comes from code, not a model (rule 1): stops parking with nobody there 40, works at the reported hours 20, answers "there is no sign" 20, gives drivers another place 10, not tried here before 10; signs 50, posts 80, patrols 30 (`CHECKS`, `OPTIONS`, `fit` in `lib/solutions.ts`). The points, shares and pros and cons are a draft for the owner to confirm. The galleries use the demo case's counts (`DEMO_FACTS`, tested against the seed); the conversation counts them from the recurrence's reports, actions and places (`factsOf`).
 
-| Recurrence | Places within 100 m | Of the kinds counted for the question |
-|---|---|---|
-| Cra 7 #120-18, rampa de acceso | 40 | 32 (18 restaurants, 3 pubs, 3 car parks) |
-| Cra 13 #62-40, entrada del edificio Aurora | 22 | 14 |
-| Cl 138 con Cra 55, esquina | 11 | 3 |
-| Cra 72 con Cl 80, cruce peatonal | 5 | 3 |
+**AI note (owner, 2026-11-29):** the three options carry one note, read before the numbers: “AI estimates, not confirmed. They come from this recurrence’s reports and can be wrong. Check on site before deciding; the final decision rests with the responsible official.” Shape chosen: the app's alert.
+
+### 📨 The case: approve and send (built 2026-11-29; decision [0051](decisions/0051-case-from-a-solution.md))
+The picked option becomes a **case** that a person approves and sends. The agent drafts; the person decides (rule 5). **Sending is simulated**: nothing leaves CivicPulse, and the screen says so.
+
+| Step | What the operator sees |
+|---|---|
+| 1 | In the open option: **Create case** |
+| 2 | A case card in the conversation: **To** (default: the agency of the past actions), subject, the problem with its counts, the proposed action, evidence (reports, past actions, places, photos), what to check on site, efficacy, the AI note. **Nothing is saved yet** |
+| 3 | **Edit** (recipient and message), **Reject** (with a reason, recorded), or **Approve and send** |
+| 4 | A confirmation: who it goes to, and that the send is a simulation |
+| 5 | **Sent (simulated)**, date and who approved; an entry in History. The recurrence **stays Active**: nothing has been done on the street yet |
+
+- **No database change.** A case is a row in the existing `recommendations` table and the approval or rejection a row in `decisions` (`propose`, `decide` in `lib/recommendations.ts`); the existing rules, permissions and audit triggers apply. `evidence` holds the recurrence id, the option, the counts and the incident ids. Both rows are written only on Approve or Reject.
+- **Sent** is read from the approved decision; nothing writes the problems layer (decision 0030), so the status does not change.
+- Both tables are append-only, so retaking the demo needs a reset script run by the owner (to write).
+- **Left out of the first version:** escalation (the function exists; the queue screen for admins does not) and an inbox of cases.
+- **Recurrence in the case (owner, 2026-11-29):** the subject begins “Recurring problem:” and a section under the recipient says it keeps coming back (returns, occurrences, reports, first and last dates, and that it was reported again after the last action), all counted by code.
+- **As built:** layout **two columns** (the label at the left, the content at the right; owner, 2026-11-29, replacing Sections the same day); `CaseFlow.tsx` (conversation), `CaseCard.tsx` (the card), `lib/cases.ts` (read and write). **Create case** shows only to a role that may propose and decide (the database enforces it). A recurrence with a sent case shows that case and offers no new one. A failed save says so and keeps the case for another try. **The photos are placeholders** until the owner's images arrive. Retake the demo with [`narrow_street_reset_case.sql`](../supabase/seed/narrow_street_reset_case.sql) (not run yet). Checked in the app with made-up data; **not yet against the real database**.
 
 ## 🗑️ Dumping questions from other angles (mock-up, 2026-11-27; not built)
 In Figma: **Quick Questions · Dumping Angles** (page Map & agent). Basis: the owner's research notes, the app's data and a web search (road access and vacant land appear as predictors in studies abroad; nothing solid on how often dumping returns after cleanup).
@@ -106,7 +124,7 @@ None is answerable today: the data holds parking and dumping reports, not the st
 
 ## 🛡️ Rules (never break these)
 1. 🔢 Never invent a statistic. Numbers, comparisons, percentages and counts are **calculated by SQL or deterministic code**, not by a language model.
-2. 📎 **Neither the evidence details nor the numbered limitations are shown under the answers any more (owner, 2026-11-23: no disclaimers on any question); the answer still carries both as data (`evidence`, `limitations`) and the tests read them.** The synthetic-data statement is still in the evidence and in the README; if you want it back on screen, show the list again in `AnswerView`.
+2. 📎 **Neither the evidence details nor the numbered limitations are shown under the answers any more (owner, 2026-11-23: no disclaimers on any question); the answer still carries both as data (`evidence`, `limitations`) and the tests read them.** The synthetic-data statement is still in the evidence and in the README; if you want it back on screen, show the list again in `AnswerView`. **Exception (owner, 2026-11-29):** the solution options carry an AI note (see Solutions and case).
 3. 🚫 Never claim a legal violation. The agent identifies *potential obstruction recurrences*.
 4. 📷 Never claim to have inspected photos or video: media are placeholders today.
 5. 🧑 Never act. The agent only recommends; a person decides. (The screens for sending a proposal for review were removed on 2026-10-18; the database part is kept, see [decision 0009](decisions/0009-recommendations-screens-removed.md).)

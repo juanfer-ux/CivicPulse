@@ -24,7 +24,7 @@ erDiagram
 ```
 `role_permissions` stands alone: it lists which actions each role may do.
 
-## 📋 Tables (13)
+## 📋 Tables (14)
 | Table | Purpose | Key points |
 |---|---|---|
 | 🏙️ `localities` | The 20 official Bogotá localities | `code` 1 to 20. Boundaries not loaded yet (markers only). |
@@ -35,11 +35,14 @@ erDiagram
 | 🗂️ `incident_categories` | What kind of incident | `parking` (traffic), `illegal_dumping` (environmental). Infrastructure has none yet. `active` flag. |
 | 🔐 `role_permissions` | **What each role may do**, as data | (role, action). Read by the app and by every access rule. 28 rows. |
 | 🚨 `incidents` | Reports (all **synthetic**) | See columns below. 650 today: 500 parking, 150 illegal dumping. |
+| 🙈 `hidden_incidents` | Reports taken off the platform without deleting them (owner, 2026-11-29) | `incident_id`, `reason`. A restrictive read rule on `incidents` (`is_hidden_incident`) leaves them out for every signed-in user; closed to the browser. Delete a row to show the report again. |
 | 🔗 `incident_relations` | Duplicate or related reports | `duplicate`, `possibly_related`, `same_location`. |
 | 📷 `incident_media` | Photos and videos per incident | `storage_path` empty while placeholder. Files go to a private Storage bucket later. |
 | 💡 `recommendations` | Suggestions for human review | Has `category`. `evidence` (counts and incident ids from SQL), `limitations`, `status`. |
 | ✔️ `decisions` | Approve or reject, **append-only** | Who, when, explanation. A trigger updates the recommendation status. |
 | 📜 `audit_events` | Who did what | Written **only by triggers or the escalation function**; users cannot forge entries. User management logs `user_role_changed`, `user_activation_changed`, `locality_access_granted/revoked`, `category_access_granted/revoked`, and `user_invited` (written by the invite function). |
+
+Since 2026-11-29 the conversation writes both tables ([decision 0051](decisions/0051-case-from-a-solution.md)): a case's `evidence` holds `problem_id`, the option, the recipient, the counts and the incident ids; History reads approved ones as sent.
 
 ### 🚨 `incidents` columns, grouped
 - **Identity:** `id`, `reference` (CP-00001 parking, CD-00001 dumping), `title`, `description`, `category`.
@@ -50,7 +53,7 @@ erDiagram
 - **Honesty flag:** `is_synthetic` (always true today). `evidence_metadata` is placeholder data.
 
 ## 🔤 Enums
-`app_role` (**3**: super_admin, locality_admin, specialist_operator) · `incident_status` (9) · `obstruction_subtype` (6) · `vehicle_type` (6) · `recommendation_status` (**4**: proposed, needs_second_approval, approved, rejected) · `media_kind` (photo, video).
+`app_role` (**3**: super_admin, locality_admin, specialist_operator) · `incident_status` (9) · `obstruction_subtype` (7, including `narrow_street`) · `vehicle_type` (6) · `recommendation_status` (**4**: proposed, needs_second_approval, approved, rejected) · `media_kind` (photo, video).
 
 ## ⚙️ Database functions
 | Kind | Names | Security |
@@ -64,6 +67,9 @@ erDiagram
 - `supabase/seed/synthetic_incidents.sql`: 500 **parking** incidents over 120 days across 19 localities (Sumapaz has none: it lies south of the allowed latitude), recurring hotspots, a Chapinero spike in the last 30 days. Positions sit on real streets: each locality has a pool of 32 street points (read from the basemap roads, 2026-10-30), hotspots spread reports about 20 m along one street, other reports pick a random street point. The delete, duplicates and media inserts skip the `problems_v1` dataset, so re-running it never touches the problems layer; run `synthetic_problems.sql` last.
 - `supabase/seed/synthetic_illegal_dumping.sql`: 150 **illegal dumping** incidents, concentrated in the south (Ciudad Bolívar, Usme, Bosa, Kennedy, Tunjuelito), mostly at night, with recurring hotspots, placed on streets the same way.
 - Both include placeholder media rows and are re-runnable; each deletes only its own category.
+- `supabase/seed/recent_trends.sql` (**run on 2026-11-30**: 120 added, 842 reports shown): adds synthetic reports in the last 30 days to the six busiest localities so their trends differ (+40, -5, -30, +35, +5, -30 %), tagged `trend_demo_v1`; run after the others, re-runnable, undone by deleting that tag.
+- `supabase/seed/trim_recurrences.sql`: **run after the other seeds** (owner, 2026-11-29). Permanently removes seven active recurrences with their 78 reports, and 10 % of the resolved reports that belong to no recurrence. Left in the shared database: **6 active, 3 monitoring, 1 resolved** recurrences and 779 reports (64 resolved). Run on 2026-11-29; a second run does nothing.
+- `supabase/seed/hide_approved.sql`: after the migration above, **hides** 57 reports (15 % of the 379 approved ones, none in a recurrence). Run on 2026-11-29: the platform shows **722 reports, 322 approved**. Show them again: `delete from public.hidden_incidents where reason = 'demo: 15 % of approved';`
 
 ## 📦 Migrations (run in this order)
 1. `20261014000000_init_civic_pulse.sql`: tables, roles, RLS, triggers.
@@ -76,6 +82,8 @@ erDiagram
 8. `20261018010000_invitation_pending.sql`: `profiles.invitation_pending` and the trigger that clears it when an invitation is accepted.
 9. `20261029000000_restrict_incident_updates.sql`: a trigger that lets only `assigned_to` change on an incident (every other column is read-only after insert, for every role). **Written; check that it was run in the shared project.**
 10. `20261030000000_problems_layer.sql` 🟨 *proposed, not applied*: the problems layer below (new tables, views, access rules; no change to existing tables).
+11. `20261129000000_narrow_street_subtype.sql`: report type `narrow_street`; run on its own before `seed/narrow_street_demo.sql`. Run on 2026-11-29.
+12. `20261129010000_hidden_incidents.sql`: hidden reports (table, function, restrictive read rule); a rollback file sits beside it. Run on 2026-11-29; access test 52/52.
 
 ## 🧩 Problems layer 🟨 *target (decision [0030](decisions/0030-problems-above-incidents.md); not applied to the database yet)*
 Three levels: **report** (an `incidents` row) → **occurrence** (one real-world event; many reports can describe it) → **problem** (the persistent situation at a place). `incidents` and everything above stay untouched; the layer only adds tables, so it can be dropped.

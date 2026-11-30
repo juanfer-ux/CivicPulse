@@ -1,3 +1,5 @@
+import { shortAddress } from '@/lib/address'
+import { canDraft, factsOf, type CaseRecord, type Facts } from '@/lib/solutions'
 import { supabase } from '@/lib/supabase'
 import type { Locality } from '@/lib/incidents'
 import type { Draft } from '@/lib/recommendations'
@@ -57,6 +59,8 @@ export interface Answer {
   proposal?: Draft
   /** The answer is about the places around this recurrence (owner, 2026-11-23): its button draws them on the map (blocks, stems and markers) and clears them. */
   places?: PlacesShown
+  /** Three options for a lasting fix of this recurrence (owner, 2026-11-29): the cards under the answer, with the counts they are explained with. */
+  solutions?: { problemId: string; facts: Facts; record: CaseRecord }
   /** Ready-made panels the agent suggests for this answer (decision 0049): a deterministic suggestion the person accepts, never UI the agent invents. */
   offers?: Offer[]
 }
@@ -91,6 +95,7 @@ type Plan = { category: string | null } & (
   | { kind: 'timeline' }
   | { kind: 'nearby' }
   | { kind: 'causes' }
+  | { kind: 'solutions' }
 )
 
 /** Display names, mirroring incident_categories. */
@@ -143,6 +148,8 @@ export function plan(question: string, localities: Locality[]): Plan | null {
   const parking = /\b(parking|parked|obstruction\w*|obstructive|blocking)\b/.test(q)
   const category = dumping && !parking ? 'illegal_dumping' : parking && !dumping ? 'parking' : null
 
+  // Three options for a lasting fix (owner, 2026-11-29): "do you have any recommendations for solving this for good?" (reworded 2026-11-30; before the candidates rule, which also reads "recommend")
+  if (/\bsolutions?\b|\b(solve|solving|fix|fixing|stop) (this|it)\b/.test(q)) return { kind: 'solutions', category }
   // Why it keeps coming back (owner, 2026-11-28): "what nearby could explain why it keeps coming back?", "why does this keep happening here?"
   if (/\bkeeps? (coming back|happening|returning)\b/.test(q) || (/\b(explain\w*|caus\w+)\b/.test(q) && /\b(nearby|around|near)\b/.test(q))) return { kind: 'causes', category }
   // What is around the open recurrence (owner, 2026-11-23): "what is around this recurrence?", "nearby places", "shops near here". It needs words that point at the spot, so "areas near schools" keeps going to the investigations.
@@ -351,6 +358,34 @@ async function causesAnswer(recurrenceId: string | null): Promise<Answer> {
   }
 }
 
+/** Three options to stop the open recurrence, drawn on the map when picked. The words and drawings are written for one case; the counts that explain them come from this recurrence's reports, actions and places. */
+async function solutionsAnswer(recurrenceId: string | null): Promise<Answer> {
+  if (!recurrenceId) {
+    return { text: 'Pick a recurrence first: open one on the map or from the list, then ask again for solutions.', bars: [], evidence: [], limitations: ['I do not guess: without an open recurrence there is nothing to solve.'], highlightIds: [] }
+  }
+  const r = (await fetchProblems()).find((x) => x.id === recurrenceId)
+  if (!r) return { text: 'I cannot find that recurrence in your scope.', bars: [], evidence: [], limitations: [], highlightIds: [] }
+  const detail = await fetchProblemDetail(r.id)
+  const confirmed = new Set(detail.links.filter((l) => l.state === 'confirmed').map((l) => l.incident_id))
+  const reports = detail.incidents.filter((i) => confirmed.has(i.id) && i.status !== 'rejected' && i.status !== 'duplicate')
+  if (!canDraft(reports)) {
+    return { text: 'This recurrence has no drafted options yet. In this prototype I can only draft them for the narrow-street case.', bars: [], evidence: [], limitations: ['I do not offer options that were not written for this place.'], highlightIds: [] }
+  }
+  const places = await fetchRecurrencePlaces(r.id)
+  const facts = factsOf(reports, detail.interventions, places)
+  return {
+    text: 'This recurrence could be stopped in three ways. Tap one to see it on the map.',
+    bars: [],
+    evidence: [
+      { tool: 'recurrence history (report text and times, actions)', scope: r.reference, period: 'confirmed reports', incidentCount: reports.length, references: [r.reference] },
+      { tool: 'tool_recurrence_places', scope: `${r.reference} · within ${RADIUS_M} m`, period: 'OpenStreetMap, stored snapshot', incidentCount: places.length, references: [r.reference], unit: 'Places' },
+    ],
+    limitations: ['The three options and their points are a draft. Efficacy is not a chance of success.', 'Report text is only searched for a missing sign; photos are not read. The street drawing is not a survey.', 'The places are real map data around a synthetic recurrence.'],
+    highlightIds: [],
+    solutions: { problemId: r.id, facts, record: { locality_code: r.locality_code, category: r.category, address: r.location_description, reference: r.reference, occurrences: r.occurrences_n, returns: r.recurrences_n, from: r.first_seen ?? new Date().toISOString(), to: r.last_seen ?? new Date().toISOString(), incidentIds: reports.map((i) => i.id) } },
+  }
+}
+
 // ───────── Answers ─────────
 export async function answer(question: string, localities: Locality[], ctx: AskContext = {}): Promise<Answer> {
   const p = plan(question, localities)
@@ -359,6 +394,7 @@ export async function answer(question: string, localities: Locality[], ctx: AskC
   if (p.kind === 'timeline') return timelineAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'nearby') return nearbyAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'causes') return causesAnswer(ctx.recurrenceId ?? null)
+  if (p.kind === 'solutions') return solutionsAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'candidates') return candidates(p.category) // names its own category
   const result =
     p.kind === 'ranking'
@@ -575,15 +611,17 @@ async function compare(locality: Locality | null, days: number, category: string
   }
 }
 
+const shortLabels = <R extends { label: string }>(rows: R[]) => rows.map((r) => ({ ...r, label: shortAddress(r.label) }))
+
 async function recurring(days: number | null, category: string | null): Promise<Answer> {
   const to = new Date()
   const from = days ? new Date(to.getTime() - days * DAY) : null
-  const rows = await rpc<RecurringRow>('tool_recurring_locations', {
+  const rows = shortLabels(await rpc<RecurringRow>('tool_recurring_locations', {
     p_from: iso(from),
     p_to: iso(to),
     p_min: MIN_REPEATS,
     p_category: category,
-  })
+  }))
   const period = from ? `the last ${days} days (${date(from)} to ${date(to)})` : 'all available data'
   const limitations = [
     'Repeated reports at a location do not prove they describe the same event: they may be separate occurrences or several reports of one obstruction.',
@@ -631,13 +669,13 @@ async function candidates(category: string | null): Promise<Answer> {
   const from = new Date(to.getTime() - CANDIDATE_DAYS * DAY)
   const tomorrow = new Date(to.getTime() + DAY).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long' })
   const weekday = WEEKDAYS.indexOf(tomorrow) + 1
-  const rows = await rpc<CandidateRow>('tool_candidate_areas', {
+  const rows = shortLabels(await rpc<CandidateRow>('tool_candidate_areas', {
     p_from: from.toISOString(),
     p_to: to.toISOString(),
     p_dow: weekday,
     p_min: MIN_REPEATS,
     p_category: category,
-  })
+  }))
   const period = `the last ${CANDIDATE_DAYS} days (${date(from)} to ${date(to)})`
   if (!rows.length) {
     return {

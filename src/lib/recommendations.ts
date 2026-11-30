@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { capitalizeName } from '@/lib/utils'
 
 export type RecommendationStatus = 'proposed' | 'needs_second_approval' | 'approved' | 'rejected'
 
@@ -55,13 +56,14 @@ export async function listRecommendations() {
   // Names are readable only for yourself (or everyone, as super admin); others show as "an operator".
   const ids = [...new Set([...recommendations.map((r) => r.created_by), ...decided.map((d) => d.decided_by)])]
   const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', ids)
-  const names = new Map((profiles ?? []).map((p) => [p.id as string, (p.full_name as string | null) ?? 'Unnamed']))
+  const names = new Map((profiles ?? []).map((p) => [p.id as string, p.full_name ? capitalizeName(p.full_name as string) : 'Unnamed']))
   return { recommendations, decisions: decided, names }
 }
 
-export async function propose(draft: Draft) {
-  const { error } = await supabase.from('recommendations').insert(draft)
+export async function propose(draft: Draft): Promise<string> {
+  const { data, error } = await supabase.from('recommendations').insert(draft).select('id').single()
   if (error) throw error
+  return (data as { id: string }).id
 }
 
 /** Inserting a decision is atomic with the status change and the audit event (database trigger). */

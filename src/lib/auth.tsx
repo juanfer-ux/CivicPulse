@@ -3,6 +3,7 @@ import { warmProblems } from '@/lib/problems'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { arrivedByRecovery, supabase } from '@/lib/supabase'
+import { capitalizeName } from '@/lib/utils'
 
 /** The three active roles. Permissions per role live in the database (role_permissions); see docs/roles-and-permissions.md. */
 export type AppRole = 'super_admin' | 'locality_admin' | 'specialist_operator'
@@ -70,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq('id', userId)
       .maybeSingle()
       .then(({ data }) => {
-        if (!stale) setFetched({ id: userId, data })
+        if (!stale) setFetched({ id: userId, data: data && { ...data, full_name: data.full_name && capitalizeName(data.full_name) } })
       })
     return () => {
       stale = true

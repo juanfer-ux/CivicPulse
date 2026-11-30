@@ -1,4 +1,5 @@
 import { titleCase } from '@/lib/titleCase'
+import { capitalizeName } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
 import type { AppRole } from '@/lib/auth'
 import type { Locality } from '@/lib/incidents'
@@ -70,6 +71,7 @@ export async function fetchUserAdminData(): Promise<AdminData> {
   return {
     users: (profiles.data ?? []).map((p) => ({
       ...(p as Omit<UserRow, 'localities' | 'categories'>),
+      full_name: p.full_name && capitalizeName(p.full_name),
       localities: (locs.get(p.id) ?? []).sort((a, b) => a - b),
       categories: (cats.get(p.id) ?? []).sort(),
     })),

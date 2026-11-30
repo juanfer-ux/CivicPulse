@@ -1,8 +1,10 @@
 import { type Place, type PlaceKind } from '@/lib/places'
+import { drawingPoints, type SolutionId } from '@/lib/solutions'
+import { SolutionOverlay } from '@/components/SolutionOverlay'
 import { placeIcon } from '@/lib/placeIcons'
 import { DASH_FRAMES, DASH_FRAME_MS, connectorLines } from '@/lib/connectors'
 import { frontOf, frameAround } from '@/lib/camera'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import { gsap } from 'gsap'
 import { KEEP, mix, token } from '@/lib/tokens'
@@ -53,7 +55,8 @@ const freePadding = (map: maplibregl.Map) => {
 const setFree = (map: maplibregl.Map) => map.setPadding(map.getContainer().clientWidth > 700 ? freePadding(map) : { top: 100, bottom: 60, left: 0, right: 0 })
 const fitPadding = () => ({ top: 40, bottom: 40, left: 40, right: 40 })
 /** The view that shows the open recurrence at the center of the free area with every place of an answer around it, as close as they allow, turning the map if that brings it closer (owner's rule, 2026-11-28). */
-const placesView = (map: maplibregl.Map, spot: { lng: number; lat: number }, places: Place[], padding: ReturnType<typeof freePadding>) => {
+type Point = { lng: number; lat: number }
+const placesView = (map: maplibregl.Map, spot: Point, places: Point[], padding: ReturnType<typeof freePadding>) => {
   const { clientWidth, clientHeight } = map.getContainer()
   const offsets = places.map((p) => offsetM(spot, p))
   return frameAround(offsets, { bearing: map.getBearing(), pitch: map.getPitch(), lat: spot.lat }, { width: clientWidth - padding.left - padding.right, height: clientHeight - padding.top - padding.bottom, canvasHeight: clientHeight })
@@ -203,6 +206,8 @@ interface Props {
   problemIncidentIds?: string[]
   /** Experiment (`?places=1`): OpenStreetMap places around the open recurrence, drawn as small marks (owner, 2026-11-20). */
   places?: Place[]
+  /** The option of the agent's three to draw around the open recurrence (owner, 2026-11-29). */
+  solution?: SolutionId | null
 }
 
 /** MapLibre caps the canvas at 4096 px by default and quietly lowers the pixel ratio to fit, so a wide window (the owner's 3440 px monitor: 2576 px of map × 2 = 5152) drew at 1.59x and the crisp marker edges crackled again (2026-11-05). Allow what this GPU can do. */
@@ -234,7 +239,7 @@ function answerStems(ids: string[], incidents: Incident[], have: Stem[], spots: 
   return [...have, ...hit.filter((i) => !seen.has(i.id)).slice(0, 200).map((i) => stemOf(i))]
 }
 
-export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots = NO_SPOTS, focusCode, zoomTo, onSelect, problems = NO_PROBLEMS, selectedProblemId = null, openReportId = null, localityName, onSelectProblem, onFlightEnd, dotStatusById = NO_DOTS, problemOfIncident, problemIncidentIds = NO_IDS, places = NO_PLACES }: Props) {
+export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots = NO_SPOTS, focusCode, zoomTo, onSelect, problems = NO_PROBLEMS, selectedProblemId = null, openReportId = null, localityName, onSelectProblem, onFlightEnd, dotStatusById = NO_DOTS, problemOfIncident, problemIncidentIds = NO_IDS, places = NO_PLACES, solution = null }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const carsRef = useRef<{ id: string; lng: number; lat: number; status: string; kind: 'parking' | 'dumping' }[]>([]) // the 3D cars' places (parking recurrences)
@@ -242,7 +247,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   const placeDotsRef = useRef<{ id: string; lng: number; lat: number; color: string; open: boolean; pin: { category: string; group: string }; box: string }[]>([]) // the OSM places around the open recurrence, as stems with blocks and markers
   const dotsRef = useRef<{ id: string; lng: number; lat: number; color: string; open: boolean; pid?: string; pin?: { category: string; group: string } }[]>([]) // the report dots (they get stems in the 3D layer)
   // What the camera is holding at the center of the free area: the open case, and the places drawn around it. Null once the person moves the map, or an answer frames something else.
-  const focusRef = useRef<{ lng: number; lat: number; places?: Place[] } | null>(null)
+  const focusRef = useRef<{ lng: number; lat: number; places?: { lng: number; lat: number }[] } | null>(null)
   const flyingRef = useRef(false)
   const framedRef = useRef<{ id: string; zoom: number; bearing: number } | null>(null) // the view before the places were framed; hiding them goes back to it
   const carSelRef = useRef<string | null>(null) // the open recurrence: the other cars draw toned down
@@ -683,7 +688,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     })
     mapRef.current = map
     const clear = (e: KeyboardEvent) => e.key === 'Escape' && onSelectRef.current(null)
-    const onFloat = () => setFree(map) // no `map.loaded()` gate (owner, 2026-11-20): when a case closes the map is still loading tiles, the call was skipped and the old padding left an empty strip; // a floating box appeared or went without the map resizing (the modules' column)
+    const onFloat = () => { if (!focusRef.current || map.getContainer().clientWidth <= 700) setFree(map) } // while a case is held, the centering look below moves the map: setting the padding here would cut off its framing or its way back (owner's History button, 2026-11-29) // no `map.loaded()` gate (owner, 2026-11-20): when a case closes the map is still loading tiles, the call was skipped and the old padding left an empty strip; // a floating box appeared or went without the map resizing (the modules' column)
     window.addEventListener('keydown', clear)
     window.addEventListener('civic:float', onFloat)
     return () => {
@@ -797,9 +802,11 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     }
   }, [ready, places, problems, selectedProblemId])
 
-  const placesRef = useRef(places)
+  // What has to be in view around the open recurrence: a picked option's drawing, or the places an answer shows.
+  const framed = useMemo<Point[]>(() => (solution ? drawingPoints(solution) : places), [solution, places])
+  const placesRef = useRef(framed)
   /** Turns and zooms to the places around the open recurrence, which stays at the center. */
-  const framePlaces = (map: maplibregl.Map, spot: { lng: number; lat: number }, list: Place[]) => {
+  const framePlaces = (map: maplibregl.Map, spot: { lng: number; lat: number }, list: Point[]) => {
     const padding = freePadding(map)
     focusRef.current = { lng: spot.lng, lat: spot.lat, places: list }
     map.easeTo({ center: [spot.lng, spot.lat], ...placesView(map, spot, list, padding), padding, duration: reducedMotion() ? 0 : 900 })
@@ -808,11 +815,11 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   // Framing rule (owner, 2026-11-28): drawing places turns and zooms the map so all of them fit around the recurrence, inside the free area; hiding them goes back to the view before.
   useEffect(() => {
     const map = mapRef.current
-    placesRef.current = places
+    placesRef.current = framed
     if (!ready || !map) return
     const spot = problems.find((p) => p.id === selectedProblemId)
     const was = framedRef.current
-    if (!spot || !places.length) {
+    if (!spot || !framed.length) {
       framedRef.current = null
       if (spot && was?.id === spot.id) {
         focusRef.current = { lng: spot.lng, lat: spot.lat }
@@ -821,8 +828,8 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       return
     }
     framedRef.current ??= { id: spot.id, zoom: map.getZoom(), bearing: map.getBearing() }
-    if (!flyingRef.current) framePlaces(map, spot, places) // during the flight to the case, the flight frames them when it lands
-  }, [ready, places, selectedProblemId]) // eslint-disable-line react-hooks/exhaustive-deps -- a filter change must not move the camera
+    if (!flyingRef.current) framePlaces(map, spot, framed) // during the flight to the case, the flight frames them when it lands
+  }, [ready, framed, selectedProblemId]) // eslint-disable-line react-hooks/exhaustive-deps -- a filter change must not move the camera
 
   // Centering rule (owner, 2026-11-28): the open case stays at the center of the free area between the side panels, at every viewport size. The panels appear and change size after the flight (and with the window or the sidebar), so the free area is looked at again while a case is held.
   // ponytail: a 300 ms look at a handful of boxes instead of observers on every panel
@@ -1104,6 +1111,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     <div role="region" aria-label="Incident map" className="absolute top-0 right-0 bottom-14 left-0 desk:top-(--section-header-h) desk:right-(--filters-push,0px) desk:bottom-0 desk:overflow-hidden desk:transition-[right] desk:duration-300">
       <div ref={container} className="size-full" />
       <MapZoomControl map={ready ? mapRef.current : null} min={MIN_ZOOM} max={MAX_ZOOM} home={START_VIEW} />
+      {ready && solution && selectedProblemId && mapRef.current && <SolutionOverlay map={mapRef.current} id={solution} />}
       {!open && hover && problems.some((p) => p.id === hover.id) && <ProblemHoverCard problem={problems.find((p) => p.id === hover.id)!} className="absolute z-30" style={beside(hover)} />}
       {hovered && <IncidentHoverCard incident={hovered} locality={localityName?.get(hovered.locality_code) ?? ''} className="absolute z-30" style={beside(overIncident!)} />}
     </div>

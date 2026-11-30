@@ -56,6 +56,7 @@ Role and permission decisions have their own dated log in [../roles-and-permissi
 | [0047](0047-recurrence-glow-and-pulse.md) | glows and a pulse on the recurrences and the selected incident | ✅ Accepted |
 | [0049](0049-agent-modules-dock-and-library.md) | agent-offered modules, a right-side dock and a Modules library (browser-only, no database change) | 🟡 Proposed |
 | [0050](0050-icon-weight-informing-or-action.md) | Icons that only inform may be solid; icons in an action or interaction are regular | ✅ Accepted |
+| [0051](0051-case-from-a-solution.md) | A picked solution becomes a case, approved in the conversation; sending is simulated | ✅ Accepted |
 
 ## ✍️ Template
 ```

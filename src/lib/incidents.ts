@@ -1,3 +1,4 @@
+import { shortAddress } from '@/lib/address'
 import { sentenceCase, titleCase } from '@/lib/titleCase'
 import { supabase } from '@/lib/supabase'
 import { take, warm } from '@/lib/warm'
@@ -65,7 +66,7 @@ export const polishIncident = (i: Incident): Incident => ({
   ...i,
   ...(i.title && { title: titleCase(i.title) }),
   ...(i.description && { description: sentenceCase(i.description) }),
-  ...(i.location_description && { location_description: titleCase(i.location_description) }),
+  ...(i.location_description && { location_description: titleCase(shortAddress(i.location_description)) }),
   ...(i.ai_classification && { ai_classification: titleCase(i.ai_classification) }),
   ...(i.outcome && { outcome: sentenceCase(i.outcome) }),
 })

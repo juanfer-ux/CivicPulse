@@ -31,6 +31,12 @@ const filtersPanel = location.hash === '#filters-panel' // the Filters side pane
 const categoryIcons = location.hash === '#category-icons' // duotone icons for the category cards of the agent panel
 const ConnectorGallery = lazy(() => import('@/components/ConnectorGallery').then((m) => ({ default: m.ConnectorGallery })))
 const connectors = location.hash === '#connectors' // lines from an answer's places to the recurrence
+const SolutionsGallery = lazy(() => import('@/components/SolutionsGallery').then((m) => ({ default: m.SolutionsGallery })))
+const solutions = location.hash === '#solutions' // the three draft solutions drawn on the demo street
+const CaseGallery = lazy(() => import('@/components/CaseGallery').then((m) => ({ default: m.CaseGallery })))
+const caseGallery = location.hash === '#case' // the case the operator approves and sends
+const SolutionsChatGallery = lazy(() => import('@/components/SolutionsChatGallery').then((m) => ({ default: m.SolutionsChatGallery })))
+const solutionsChat = location.hash === '#solutions-chat' // the same three options inside the agent's conversation
 const PlaceBlocksGallery = lazy(() => import('@/components/PlaceBlocksGallery').then((m) => ({ default: m.PlaceBlocksGallery })))
 const placeBlocks = location.hash === '#place-blocks' // the block under an OSM place's stem in 16 tones and shadings
 const OverviewIconGallery = lazy(() => import('@/components/OverviewIconGallery').then((m) => ({ default: m.OverviewIconGallery })))
@@ -85,7 +91,7 @@ createRoot(document.getElementById('root')!).render(
     {/* Every Phosphor icon is the regular weight (owner, 2026-11-25; bold from 2026-10-30) unless it asks for another (fill, duotone). */}
     <IconContext.Provider value={{ weight: 'regular' }}>
       <ErrorBoundary>
-        {connectors ? <Suspense fallback={null}><ConnectorGallery /></Suspense> : dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
+        {caseGallery ? <Suspense fallback={null}><CaseGallery /></Suspense> : solutionsChat ? <Suspense fallback={null}><SolutionsChatGallery /></Suspense> : solutions ? <Suspense fallback={null}><SolutionsGallery /></Suspense> : connectors ? <Suspense fallback={null}><ConnectorGallery /></Suspense> : dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
           <Suspense fallback={null}>
             <FiltersPanelGallery />
           </Suspense>

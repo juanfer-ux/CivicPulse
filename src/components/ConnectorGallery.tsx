@@ -68,7 +68,7 @@ function Scene({ line, motion, color, labels, glow, active, run = 0 }: { line: L
   )
 }
 
-function Pick<T extends string | number>({ label, options, value, onChange }: { label: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
+export function Pick<T extends string | number>({ label, options, value, onChange }: { label: string; options: [T, string][]; value: T; onChange: (v: T) => void }) {
   return (
     <fieldset className="flex flex-wrap items-center gap-2">
       <legend className="mb-1 text-caption-medium text-(--neutral-300)">{label}</legend>

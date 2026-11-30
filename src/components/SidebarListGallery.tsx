@@ -8,12 +8,12 @@ import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
 
 type Rec = { t: string; ref: string; s: ProblemStatus }
 const RECS: Rec[] = [
-  { t: 'Obstructive Parking - Cra 13 #62-40, Entrada del Edificio Aurora', ref: 'PR-00088', s: 'active' },
-  { t: 'Illegal Dumping - Parque La Serena, Cl 80', ref: 'PR-00091', s: 'active' },
+  { t: 'Obstructive Parking - Cra 13 #62-40', ref: 'PR-00088', s: 'active' },
+  { t: 'Illegal Dumping - Parque La Serena', ref: 'PR-00091', s: 'active' },
   { t: 'Obstructive Parking - Av. Boyacá con Cl 72', ref: 'PR-00074', s: 'monitoring' },
-  { t: 'Illegal Dumping - Cra 72 con Cl 80, Cruce Peatonal', ref: 'PR-00067', s: 'monitoring' },
-  { t: 'Obstructive Parking - Cl 72 #24-30, Entrada del Colegio', ref: 'PR-00052', s: 'resolved' },
-  { t: 'Illegal Dumping - Hotspot 8-1, Kennedy', ref: 'PR-00049', s: 'resolved' },
+  { t: 'Illegal Dumping - Cra 72 con Cl 80', ref: 'PR-00067', s: 'monitoring' },
+  { t: 'Obstructive Parking - Cl 72 #24-30', ref: 'PR-00052', s: 'resolved' },
+  { t: 'Illegal Dumping - Hotspot 8-1', ref: 'PR-00049', s: 'resolved' },
   { t: 'Obstructive Parking - Cra 7 con Cl 63', ref: 'PR-00031', s: 'archived' },
 ]
 type Inc = { t: string; ref: string; g: string; dot: string }
@@ -153,8 +153,8 @@ export function SidebarListGallery() {
           <p className="px-4 pt-2 text-body-sm text-(--neutral-200)">38 recurrences and 120 incidents.</p>
           <p className="px-4 text-caption text-(--neutral-300)">Type to search, or ask the agent a question.</p>
           <div className="my-4 h-px bg-(--neutral-600)" />
-          <p className="px-4 text-caption-medium text-(--neutral-200)">After typing "aurora"</p>
-          <Search value="aurora" />
+          <p className="px-4 text-caption-medium text-(--neutral-200)">After typing "62-40"</p>
+          <Search value="62-40" />
           <Head title="Recurrences" count="1" />
           <RecRow r={RECS[0]} />
           <Head title="Incidents" count="2" />

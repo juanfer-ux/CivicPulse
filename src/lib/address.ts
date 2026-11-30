@@ -1,2 +1,2 @@
-/** A location on two lines (owner, 2026-11-25): the address, then after its first comma the phrase that says where it is ("Cl 72 #24-30," / "entrada del colegio"). Show it with `whitespace-pre-line`; a location with no comma stays on one line. */
-export const twoLines = (location: string) => location.replace(/,\s*/, ',\n')
+/** A location is named by its address alone (owner, 2026-11-29): everything from the first comma is dropped ("Cl 12B #3-30, calle angosta" is "Cl 12B #3-30"). Applied where locations are loaded, so every screen shows the same; the stored data is unchanged. */
+export const shortAddress = (location: string) => location.split(',')[0].trim()

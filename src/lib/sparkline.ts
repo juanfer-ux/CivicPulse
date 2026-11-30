@@ -1,17 +1,19 @@
-/** Reports per bucket for a Stat Card's graph (Figma Stat Card, 2026-11-12): the last `bins` x `binDays` days counted back from `end` (the newest report; the data is a fixed set, not live), oldest first. */
-export function buckets(times: number[], end: number, bins = 5, binDays = 12): number[] {
-  const out = new Array<number>(bins).fill(0)
-  for (const t of times) {
-    const i = bins - 1 - Math.floor((end - t) / (binDays * 86_400_000))
-    if (i >= 0 && i < bins) out[i]++
-  }
-  return out
+/** A Stat Card's graph: reports in the 30 days up to five moments, a week and a half apart, ending at `end` (the newest report; the data is a fixed set, not live), oldest first. The first point is the 30 days before and the last the last 30 days, the two counts `trendOf` compares, so the line ends higher than it starts exactly when the arrow can point up (owner, 2026-11-30: five separate 12-day counts could fall while the arrow said "above"). */
+export function rolling30(times: number[], end: number, points = 5): number[] {
+  const DAY = 86_400_000
+  return Array.from({ length: points }, (_, i) => {
+    const back = ((points - 1 - i) * 30) / (points - 1)
+    return times.filter((t) => { const age = (end - t) / DAY - back; return age >= 0 && age < 30 }).length
+  })
 }
 
 /** The graph's points in a w x h box (owner, 2026-11-20: the line fills the box like Figma's Vector 1, its lowest point on the bottom edge and its peak on the top, 1 px in each way for the 2 px stroke; it used to put a zero at the bottom, so a series that never reaches zero floated above it) and the index of the peak (the last one wins a tie, it is the newest). A flat series sits at the bottom. */
 export function sparkPoints(series: number[], w: number, h: number) {
-  const lo = Math.min(...series)
-  const span = Math.max(...series) - lo
+  const min = Math.min(...series)
+  const max = Math.max(...series)
+  // The box stands for at least half of the peak, so a change of one report in 26 stays nearly flat, in the middle (owner, 2026-11-30: "about usual" looked like a steep fall).
+  const span = Math.max(max - min, max / 2)
+  const lo = min - (span - (max - min)) / 2
   const pts = series.map((v, i) => [(i / Math.max(1, series.length - 1)) * w, span ? h - 1 - ((v - lo) / span) * (h - 2) : h - 1] as const)
   return { pts, peak: series.lastIndexOf(Math.max(...series)) }
 }

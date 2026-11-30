@@ -231,6 +231,19 @@ describe('recurrences that need attention', () => {
   })
 })
 
+describe('the solutions question', () => {
+  it('is recognized in a few wordings, and not when something is only "resolved"', () => {
+    for (const q of ['Do you have any recommendations for solving this for good?', 'Give me 3 solutions to solve this for good', 'What solutions are there?', 'How can we fix this?']) expect(plan(q, localities)?.kind).toBe('solutions')
+    expect(plan('Has any of them been resolved?', localities)?.kind).not.toBe('solutions')
+    expect(plan('What do you recommend for tomorrow evening?', localities)?.kind).toBe('candidates')
+  })
+  it('asks for a recurrence first when none is open', async () => {
+    const a = await answer('Do you have any recommendations for solving this for good?', localities)
+    expect(a.solutions).toBeUndefined()
+    expect(a.text).toMatch(/Pick a recurrence first/)
+  })
+})
+
 describe('the cause question', () => {
   it('keeps only the places that could explain a recurrence of that category, nearest first', () => {
     const at = (label: string, kind: PlaceKind, dist: number) => ({ id: label, lat: 0, lng: 0, kind, name: '', label, dist })
@@ -261,10 +274,10 @@ it('never opens an answer about the open case by naming it again (docs/ai-agent.
 })
 
 describe('the demo script', () => {
-  const address = 'Cra 7 #120-18, Rampa de Acceso'
+  const address = 'Cl 12B #3-30, Calle Angosta'
   it('has only questions the agent answers, each a different kind', () => {
     const kinds = DEMO_SCRIPT.map((q) => plan(q, localities)?.kind)
-    expect(kinds).toEqual(['nearby', 'causes', 'timeline', 'time', 'attention'])
+    expect(kinds).toEqual(['nearby', 'causes', 'solutions', 'timeline', 'time', 'attention'])
   })
   it('offers the next step on its recurrence only, counting a step typed in other words', () => {
     expect(nextDemoQuestion(address, [])).toBe(DEMO_SCRIPT[0])
