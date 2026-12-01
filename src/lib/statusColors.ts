@@ -9,6 +9,10 @@ export const GROUPS = {
 } as const
 export type Group = keyof typeof GROUPS
 
+/** The icon's color on an incident marker (owner's Figma, 2026-11-30): the status' darkest step on a parking marker (indigo on Approved); on a dumping one neutral-900, indigo on Approved. */
+const MARKER_INK: Record<Group, string> = { pending: '--yellow-900', reviewing: '--orange-900', approved: '--indigo-900', rejected: '--red-900' }
+export const markerInk = (category: string, group: Group) => (category === 'illegal_dumping' && group !== 'approved' ? '--neutral-900' : MARKER_INK[group])
+
 /** Lifecycle of a recurrence (decision 0030): its own, separate from the incident statuses. */
 export type ProblemStatus = 'active' | 'monitoring' | 'resolved' | 'archived'
 export const PROBLEM_STATUSES: ProblemStatus[] = ['active', 'monitoring', 'resolved', 'archived']

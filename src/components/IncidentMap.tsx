@@ -11,7 +11,7 @@ import { KEEP, mix, token } from '@/lib/tokens'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { bodyCore, bodyRadius, carHeight, problemSizes } from '@/lib/markerSizes'
-import { BADGE_FILL, PROBLEM_CIRCLE_PX, PROBLEM_SWITCH_ZOOMS, addBadges, badgeCanvas, pinCanvas, placePinCanvas, addDots, addSelectedRing, addProblemMarkers, iconCategory, problemCircledId, selectedRingId } from '@/lib/markerIcons'
+import { BADGE_FILL, PROBLEM_CIRCLE_PX, PROBLEM_SWITCH_ZOOMS, addBadges, badgeCanvas, pinCanvas, placePinCanvas, distanceCanvas, addDots, addSelectedRing, addProblemMarkers, iconCategory, problemCircledId, selectedRingId } from '@/lib/markerIcons'
 import { labelPoint } from '@/lib/polygons'
 import { circleAround, circleBounds, radiusGroups } from '@/lib/radius'
 import type { Area } from '@/lib/agent'
@@ -245,6 +245,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   const carsRef = useRef<{ id: string; lng: number; lat: number; status: string; kind: 'parking' | 'dumping' }[]>([]) // the 3D cars' places (parking recurrences)
   const carLayerRef = useRef<ReturnType<typeof import('@/lib/carLayer').createCarLayer> | null>(null)
   const placeDotsRef = useRef<{ id: string; lng: number; lat: number; color: string; open: boolean; pin: { category: string; group: string }; box: string }[]>([]) // the OSM places around the open recurrence, as stems with blocks and markers
+  const tagsRef = useRef<{ id: string; lng: number; lat: number; text: string }[]>([]) // the distances on the lines to those places
   const dotsRef = useRef<{ id: string; lng: number; lat: number; color: string; open: boolean; pid?: string; pin?: { category: string; group: string } }[]>([]) // the report dots (they get stems in the 3D layer)
   // What the camera is holding at the center of the free area: the open case, and the places drawn around it. Null once the person moves the map, or an answer frames something else.
   const focusRef = useRef<{ lng: number; lat: number; places?: { lng: number; lat: number }[] } | null>(null)
@@ -629,6 +630,8 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
         pinCanvas: (category, group, name) => (category.startsWith('place:') ? placePinCanvas(placeIcon(category.slice(6), group as PlaceKind), token('--neutral-900'), token('--neutral-100'), name) : pinCanvas(category, group as keyof typeof GROUPS)),
         dotsZoom: DOTS_ZOOM,
         selectedDot: () => selectedIdRef.current,
+        tags: () => (map.getZoom() >= CONNECTOR_LABEL_ZOOM ? tagsRef.current : []),
+        tagCanvas: (text) => distanceCanvas(text, token('--black'), token('--neutral-100')),
         statusColor: (status) => token(PROBLEM_STATUS[status as keyof typeof PROBLEM_STATUS].token),
         badgePx: (z) => problemSizes(PROBLEM_CIRCLE_PX[PROBLEM_SWITCH_ZOOMS.filter((w) => z >= w).length], true).badgeD * 0.85,
       })
@@ -781,24 +784,15 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     const spot = problems.find((p) => p.id === selectedProblemId)
     const links = spot ? connectorLines(spot, places) : []
     ;(map.getSource('connectors') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: links.map((l) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: l.line }, properties: {} })) })
+    tagsRef.current = links.map((l, i) => ({ id: `link:${i}`, lng: l.mid[0], lat: l.mid[1], text: l.label })) // drawn by the 3D layer, so cars and blocks hide them
+    map.triggerRepaint()
     if (!links.length) return
-    const labels = links.map((l) => {
-      const el = document.createElement('div')
-      el.className = 'pointer-events-none rounded-sm bg-(--black) px-1.5 py-0.5 text-caption-medium text-(--neutral-100)'
-      el.textContent = l.label
-      return new maplibregl.Marker({ element: el }).setLngLat(l.mid).addTo(map)
-    })
-    const show = () => labels.forEach((m) => (m.getElement().hidden = map.getZoom() < CONNECTOR_LABEL_ZOOM))
-    show()
-    map.on('zoom', show)
     let frame = 0
     const flow = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? undefined
       : window.setInterval(() => map.setPaintProperty('connectors-dots', 'line-dasharray', DASH_FRAMES[(frame = (frame + 1) % DASH_FRAMES.length)]), DASH_FRAME_MS)
     return () => {
       window.clearInterval(flow)
-      map.off('zoom', show)
-      labels.forEach((m) => m.remove())
     }
   }, [ready, places, problems, selectedProblemId])
 

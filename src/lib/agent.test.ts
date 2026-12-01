@@ -12,8 +12,9 @@ vi.mock('@/lib/supabase', () => ({
   },
 }))
 
-const { SUGGESTIONS, WORTH_INVESTIGATING, answer, plan, rankForAttention } = await import('@/lib/agent')
+const { SUGGESTIONS, WORTH_INVESTIGATING, answer, plan, rankForAttention, solutionsText } = await import('@/lib/agent')
 const { DEMO_SCRIPT, nextDemoQuestion } = await import('@/lib/demoScript')
+const { TIMELINE_CHOICES } = await import('@/lib/timelineViews')
 
 const localities: Locality[] = [
   { code: 1, name: 'Usaquén' },
@@ -226,8 +227,21 @@ describe('recurrences that need attention', () => {
 
   it('asks for a recurrence first when none is open', async () => {
     const a = await answer('I would like to see a timeline', localities)
-    expect(a.offers).toBeUndefined()
+    expect(a.choices).toBeUndefined()
     expect(a.text).toMatch(/Pick a recurrence first/)
+  })
+})
+
+describe('what the person is trying to find out', () => {
+  it('goes to its own view of the history; a general question names none (the calendar is drawn)', () => {
+    expect(plan(DEMO_SCRIPT[0], localities)).toMatchObject({ kind: 'timeline', view: null })
+    for (const { view, question } of TIMELINE_CHOICES) expect(plan(question, localities)).toMatchObject({ kind: 'timeline', view })
+    expect(plan('Show me a timeline of this recurrence', localities)).toMatchObject({ kind: 'timeline', view: null })
+  })
+  it('leaves the area questions alone', () => {
+    expect(plan('When do parking obstruction incidents occur most frequently in La Candelaria?', localities)?.kind).toBe('time')
+    expect(plan('Which parking obstruction recurrences need the most attention?', localities)?.kind).toBe('attention')
+    expect(plan('Which locations have repeated parking obstruction reports?', localities)?.kind).toBe('recurring')
   })
 })
 
@@ -241,6 +255,15 @@ describe('the solutions question', () => {
     const a = await answer('Do you have any recommendations for solving this for good?', localities)
     expect(a.solutions).toBeUndefined()
     expect(a.text).toMatch(/Pick a recurrence first/)
+  })
+})
+
+describe('what the agent says with the three options', () => {
+  it('claims a return only when a report is later than the last action', () => {
+    const facts = { reports: 14, atPeak: 14, noSign: 3, actions: ['tow'], cameBack: true, carParks: 3 }
+    expect(solutionsText(facts)).toMatch(/^This recurrence has come back after everything tried so far/)
+    expect(solutionsText({ ...facts, cameBack: false })).toBe('This recurrence could be stopped in three ways. Open any one and I will draw it on the map.')
+    expect(solutionsText({ ...facts, actions: [] })).toContain('could be stopped')
   })
 })
 
@@ -258,17 +281,17 @@ describe('the cause question', () => {
   })
   it('points at a kind only when most report times fall in its busy hours', () => {
     const groups = causeGroups([{ id: 'p', lat: 0, lng: 0, kind: 'food', name: '', label: 'pub', dist: 1 }], 'parking')
-    expect(causeTiming([19, 23, 1, 9], groups, 'parking')).toBe('Timing: 3 of 4 reports fall in the usual busy hours of bars and pubs (6 PM to 3 AM), so start there.')
+    expect(causeTiming([19, 23, 1, 9], groups, 'parking')).toBe('The timing fits bars and pubs best: 3 of 4 reports fall in their usual busy hours (6 PM to 3 AM), so I would start there.')
     expect(causeTiming([8, 9, 10, 19], groups, 'parking')).toContain('do not point to any of them')
-    expect(causeTiming([19], groups, 'parking')).toContain('too few')
+    expect(causeTiming([19], groups, 'parking')).toContain('too early')
     const two = causeGroups([{ id: 'p', lat: 0, lng: 0, kind: 'food', name: '', label: 'pub', dist: 1 }, { id: 's', lat: 0, lng: 0, kind: 'shop', name: '', label: 'bakery', dist: 2 }], 'parking')
     expect(causeTiming([19, 19, 19], two, 'parking')).toContain('do not single one out')
-    expect(causeTiming([19, 20, 21], groups, 'illegal_dumping')).toContain('not compared')
+    expect(causeTiming([19, 20, 21], groups, 'illegal_dumping')).toContain('not compared the times')
   })
 })
 
 it('never opens an answer about the open case by naming it again (docs/ai-agent.md, rule 7)', () => {
-  const source = readFileSync('src/lib/agent.ts', 'utf8')
+  const source = readFileSync('src/lib/agent.ts', 'utf8') + readFileSync('src/lib/timelineViews.ts', 'utf8') // the timeline's words live in the second
   expect(source).not.toMatch(/\$\{(r\.title|r\.location_description|what)\}/)
   expect(source.match(/`This recurrence has/g)?.length).toBeGreaterThanOrEqual(5)
 })
@@ -277,11 +300,11 @@ describe('the demo script', () => {
   const address = 'Cl 12B #3-30, Calle Angosta'
   it('has only questions the agent answers, each a different kind', () => {
     const kinds = DEMO_SCRIPT.map((q) => plan(q, localities)?.kind)
-    expect(kinds).toEqual(['nearby', 'causes', 'solutions', 'timeline', 'time', 'attention'])
+    expect(kinds).toEqual(['timeline', 'nearby', 'causes', 'solutions', 'time', 'attention'])
   })
   it('offers the next step on its recurrence only, counting a step typed in other words', () => {
     expect(nextDemoQuestion(address, [])).toBe(DEMO_SCRIPT[0])
-    expect(nextDemoQuestion(address, ['Show me nearby places'])).toBe(DEMO_SCRIPT[1])
+    expect(nextDemoQuestion(address, ['I would like to see a timeline'])).toBe(DEMO_SCRIPT[1])
     expect(nextDemoQuestion(address, DEMO_SCRIPT)).toBeNull()
     expect(nextDemoQuestion('Cra 13 #62-40', [])).toBeNull()
     expect(nextDemoQuestion(undefined, [])).toBeNull()

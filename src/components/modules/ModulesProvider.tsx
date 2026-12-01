@@ -1,36 +1,20 @@
-import { List } from '@phosphor-icons/react'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { useAuth } from '@/lib/auth'
-import { MODULES, MODULES_ON, canDock, insertPos, parseLayout, place, type Area, type ModuleType, type Placed } from '@/lib/modules'
+import { createContext, useCallback, useContext, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { DragGhost } from '@/components/DragGhost'
+import { followHeader, type Ghost } from '@/lib/dragGhost'
+import { MODULES, MODULES_ON, canDock, insertPos, place, type Area, type ModuleType, type Placed } from '@/lib/modules'
 
 /**
- * The modules' shared state (decision 0049, behind /?modules=1): what is docked where, the follow / stay option, the drag in progress and the case that is open. Modules live in the right sidebar and can be dragged out to the left or the bottom of the map; the dock (in Dashboard) shows the zones and takes the drop. The docked modules are saved in the browser per user (`modules:v1:<user id>`), so a reload brings them back. Safe to use without the provider (tests): everything is off.
+ * The modules' shared state (decision 0049, behind /?modules=1): what is docked where, the follow / stay option, the drag in progress and the case that is open. Modules live in the right sidebar and can be dragged out to the left or the bottom of the map; the dock (in Dashboard) shows the zones and takes the drop. Nothing is stored (prototype, owner 2026-11-30): a refresh, or another conversation, starts with no module added or docked. Safe to use without the provider (tests): everything is off.
  */
 type Drag = { type: ModuleType; x: number; y: number }
-/** The header that follows the pointer while a module is dragged: its title, the width of the row picked up and where on it the pointer is. */
-type Ghost = { title: string; width: number; dx: number; dy: number; x: number; y: number }
-
-/** Shows the picked-up header under the pointer once it has moved 4 px (a click shows nothing); returns the cleanup. */
-function followHeader(e: ReactPointerEvent, title: string, set: (g: Ghost | null) => void) {
-  const r = (e.currentTarget as HTMLElement).closest('[data-drag-header]')?.getBoundingClientRect() ?? (e.currentTarget as HTMLElement).getBoundingClientRect()
-  const from = { title, width: r.width, dx: e.clientX - r.left, dy: e.clientY - r.top }
-  const [x0, y0] = [e.clientX, e.clientY]
-  const move = (m: PointerEvent) => Math.hypot(m.clientX - x0, m.clientY - y0) >= 4 && set({ ...from, x: m.clientX, y: m.clientY })
-  const end = () => {
-    window.removeEventListener('pointermove', move)
-    window.removeEventListener('pointerup', end)
-    window.removeEventListener('pointercancel', end)
-    set(null)
-  }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', end)
-  window.addEventListener('pointercancel', end)
-}
 type Open = { id: string | null; kind: 'recurrence' | 'incident' | null }
 type Ctx = {
   on: boolean
   placed: Placed[]
   follow: boolean
+  /** Modules the person added to their AI modules from an answer: not offered again. */
+  saved: ModuleType[]
+  save: (type: ModuleType) => void
   /** The AI modules sidebar shows, beside History (which moves left). */
   sidebarOpen: boolean
   toggleSidebar: () => void
@@ -45,7 +29,7 @@ type Ctx = {
   dockAt: (area: Area | null | undefined, type: ModuleType, pos?: number) => void
   remove: (p: Placed) => void
 }
-const OFF: Ctx = { on: false, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
+const OFF: Ctx = { on: false, saved: [], save: () => {}, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
 const ModulesContext = createContext<Ctx>(OFF)
 export const useModules = () => useContext(ModulesContext)
 
@@ -59,8 +43,10 @@ function dropPos(area: Area, type: ModuleType, x: number, y: number) {
   return insertPos(items, area === 'bottom' ? x : y)
 }
 
-export function ModulesProvider({ children }: { children: ReactNode }) {
+export function ModulesProvider({ conversation, children }: { conversation: number; children: ReactNode }) {
   const [placed, setPlaced] = useState<Placed[]>([])
+  const [saved, setSaved] = useState<ModuleType[]>([])
+  const save = useCallback((type: ModuleType) => { setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
   const follow = true // the docked modules follow the open case (the "stay with each case" choice left with the Modules menu, 2026-11-29)
   const [sidebarOpen, setSidebarOpen] = useState(false) // the AI modules sidebar is hidden until its button asks for it (owner, 2026-11-28)
   const toggleSidebar = useCallback(() => setSidebarOpen((v) => !v), [])
@@ -70,27 +56,13 @@ export function ModulesProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState('')
   const [rightSlot, setRightSlot] = useState<HTMLElement | null>(null)
 
-  const userId = useAuth().session?.user.id
-  const key = userId ? `modules:v1:${userId}` : null
-  const [loadedKey, setLoadedKey] = useState<string | null>(null) // saving waits until this user's layout is read, so the empty start never overwrites it
-  useEffect(() => {
-    if (!key) return
-    try {
-      const saved = parseLayout(localStorage.getItem(key))
-      setPlaced(saved.placed.filter((p) => p.area !== 'right')) // the right column is every module's home now
-    } catch {
-      /* storage blocked: modules work for this visit only */
-    }
-    setLoadedKey(key)
-  }, [key])
-  useEffect(() => {
-    if (!key || loadedKey !== key) return
-    try {
-      localStorage.setItem(key, JSON.stringify({ placed }))
-    } catch {
-      /* storage blocked or full */
-    }
-  }, [key, loadedKey, placed])
+  const [of, setOf] = useState(conversation)
+  if (of !== conversation) {
+    // another conversation: its modules start again
+    setOf(conversation)
+    setPlaced([])
+    setSaved([])
+  }
 
   const dockAt = useCallback(
     (area: Area | null | undefined, type: ModuleType, pos?: number) => {
@@ -127,16 +99,11 @@ export function ModulesProvider({ children }: { children: ReactNode }) {
     [dockAt],
   )
   const remove = useCallback((p: Placed) => setPlaced((list) => list.filter((x) => x !== p)), [])
-  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, sidebarOpen, toggleSidebar, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, sidebarOpen, toggleSidebar, drag, open, message, rightSlot, startDrag, dockAt, remove])
+  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, sidebarOpen, toggleSidebar, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, sidebarOpen, toggleSidebar, drag, open, message, rightSlot, startDrag, dockAt, remove])
   return (
     <ModulesContext.Provider value={value}>
       {children}
-      {ghost && (
-        <div aria-hidden className="pointer-events-none fixed z-50 flex h-17 items-center gap-2 rounded-lg border border-(--neutral-500) bg-(--neutral-900) px-4 opacity-90 shadow-lg" style={{ left: ghost.x - ghost.dx, top: ghost.y - Math.min(ghost.dy, 48), width: ghost.width }}>
-          <span className="flex-1 truncate text-label text-(--fg-primary)">{ghost.title}</span>
-          <List weight="regular" className="size-4 shrink-0 text-(--neutral-200)" />
-        </div>
-      )}
+      {ghost && <DragGhost ghost={ghost} />}
     </ModulesContext.Provider>
   )
 }

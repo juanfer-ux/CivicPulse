@@ -18,7 +18,6 @@ const useAgentWidth = () => useState<number | null>(null)
 
 export default function App() {
   const [agentW, setAgentW] = useAgentWidth()
-  const [agentOff, setAgentOff] = useState(false) // the agent panel is collapsed to a 44 px rail (owner's try, 2026-11-08; the composer bar was tried first); the panel stays mounted, so the conversation stays
   const [vw, setVw] = useState(window.innerWidth)
   const [sidebarW, setSidebarW] = useState(0) // the sidebar's width right now (0 collapsed): the agent panel leaves the map at least 45 % of the viewport
   useEffect(() => {
@@ -43,7 +42,7 @@ export default function App() {
   const mainRef = useRef<HTMLElement>(null)
   const instant = useRef(true)
   const [held, setHeld] = useState<number | null>(null) // while the map is cleared the panel keeps the width it had, so the space of what stepped aside goes to the map (owner, 2026-11-29)
-  const target = agentOff ? 56 : Math.min(maxW, held ?? agentW ?? agentDefaultFor(vw)) // no dragged width yet: it opens at 920, 1,000 or 1,100 by desktop tier every time the page loads (owner, 2026-11-17; tiers 2026-11-30)
+  const target = Math.min(maxW, held ?? agentW ?? agentDefaultFor(vw)) // no dragged width yet: it opens at 920, 1,000 or 1,100 by desktop tier every time the page loads (owner, 2026-11-17; tiers 2026-11-30)
   const targetNow = useRef(target)
   useLayoutEffect(() => {
     targetNow.current = target
@@ -92,12 +91,11 @@ export default function App() {
     setChats((cs) => cs.filter((c) => c.id === id || c.turns.length)) // an empty new investigation you leave is dropped
     setActiveId(id)
     setLanding((n) => n + 1) // an investigation is just a chat: opening one closes the open recurrence or incident (owner, 2026-11-28)
-    setAgentOff(false) // a conversation picked in the sidebar always opens the agent panel (owner, 2026-11-15)
     const last = chats.find((c) => c.id === id)?.turns.findLast((t) => t.result)?.result
     show(last?.highlightIds ?? [], last?.areas, last?.spots) // the map shows the answer of the last question of that conversation
   }
   const [landing, setLanding] = useState(0) // a new number closes the open recurrence or incident
-  const newInvestigation = () => { startChat(); setLanding((n) => n + 1) } // the New investigation row also closes the open recurrence or incident, so the panel shows "Welcome back"
+  const newInvestigation = () => { freshChat(); setLanding((n) => n + 1) } // the New investigation row also closes the open recurrence or incident, so the panel shows "Welcome back"
   const freshChat = () => {
     if (active.turns.length) {
       const id = Math.max(...chats.map((c) => c.id)) + 1
@@ -105,10 +103,6 @@ export default function App() {
       setActiveId(id)
     }
     show([])
-  }
-  const startChat = () => {
-    freshChat()
-    setAgentOff(false) // Explore and a new investigation land on the agent's start, so the panel opens too
   }
   // Recurrences (sidebar): the plus adds one to the list; there is no page for it yet.
   const [cases, setCases] = useState<{ id: number; title: string }[]>([])
@@ -146,7 +140,7 @@ export default function App() {
   const idsOf = (c: { id: number; turns: Turn[] }) => [...new Set([...(mockIds[c.id] ?? []), ...(opened[c.id] ?? []), ...c.turns.flatMap((t) => t.result?.highlightIds ?? [])])]
   // A row of the sidebar opens the item on the map and its conversation in the agent panel (owner, 2026-11-08): the open conversation if it holds the item, else the newest one that does. Items no conversation holds leave the panel as it is.
   const open = (kind: 'recurrence' | 'incident') => (id: string) => {
-    setAgentOff(false); setFocus((f) => ({ kind, id, n: (f?.n ?? 0) + 1 })) // its conversation is chosen by the effect below (recurrences and incidents alike), for a click on the map and in the menu
+    setFocus((f) => ({ kind, id, n: (f?.n ?? 0) + 1 })) // its conversation is chosen by the effect below (recurrences and incidents alike), for a click on the map and in the menu
   }
   // A recurrence or an incident has its own conversation: the one started while it was open; with none, the agent panel shows an empty one. An investigation never becomes a case's conversation, even if its answers mention the case (owner, 2026-11-28; before, since 2026-11-23, it did). Typing makes the case ongoing: row 1 of its list.
   const [convOf, setConvOf] = useState<Record<string, number>>({})
@@ -164,7 +158,7 @@ export default function App() {
     }
     const h = holderOf(selection.id)
     // Only the conversation changes: `pick` would also put that conversation's last answer on the map (its incidents), and the open recurrence would turn into highlighted incidents (owner, 2026-11-24)
-    if (h === undefined) { if (active.turns.length) startChat() } else if (h !== activeId) { setChats((cs) => cs.filter((c) => c.id === h || c.turns.length)); setActiveId(h); setAgentOff(false) }
+    if (h === undefined) { if (active.turns.length) freshChat() } else if (h !== activeId) { setChats((cs) => cs.filter((c) => c.id === h || c.turns.length)); setActiveId(h) }
   }, [selection?.kind, selection?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const typed = (id: number, edit: (t: Turn[]) => Turn[]) => {
     editTurns(id, edit, !!selection)
@@ -175,26 +169,28 @@ export default function App() {
       .map((c) => ({ title: c.turns[0]?.question ?? 'Opened on the map', ids: idsOf(c) }))
       .filter((c) => c.ids.length),
   ]
+  const openRecurrence = selection?.kind === 'recurrence' ? rows.recurrences.find((r) => r.id === selection.id) ?? null : null
+  const openIncident = selection?.kind === 'incident' ? rows.incidents.find((r) => r.id === selection.id) ?? null : null
   const [inspecting, setInspecting] = useState(false) // an incident or problem is open: the sidebar collapses (the 360 px panel overlays the map, which keeps its size; see Dashboard)
 
   return (
-    <ModulesProvider>
+    <ModulesProvider conversation={active.id}>
     <div className="flex h-svh overflow-hidden bg-(image:--screen-gradient)">
       {import.meta.env.DEV && <ViewportBadge />}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-sm focus:bg-card focus:px-3 focus:py-2 focus:text-body-sm focus:text-foreground focus:outline focus:outline-2 focus:outline-ring">
         Skip to main content
       </a>
       {/* Flush layout (owner, 2026-10-30): no screen padding, no gaps, square panels divided by a right-side line. */}
-      <Sidebar pinnedIds={new Set(Object.values(mockIds).flat())} ongoingIds={featured && !ongoing.includes(featured) ? [...ongoing, featured] : ongoing} agentOff={agentOff} onToggleAgent={() => setAgentOff((o) => !o)} chatItems={chatItems} recurrences={rows.recurrences} incidents={rows.incidents} onOpenRecurrence={open('recurrence')} onOpenIncident={open('incident')} selected={selection} chats={investigationsOf(chats).reverse().map((c) => ({ id: c.id, title: c.turns[0].question, ...(mockTimes[c.id] ?? { created: loadedAt + c.id, updated: loadedAt + c.id }) }))} activeId={active.id} exploring={active.turns.length === 0} onPick={pick} onNew={newInvestigation} cases={cases} onNewCase={newCase} />
+      <Sidebar pinnedIds={new Set(Object.values(mockIds).flat())} ongoingIds={featured && !ongoing.includes(featured) ? [...ongoing, featured] : ongoing} chatItems={chatItems} recurrences={rows.recurrences} incidents={rows.incidents} onOpenRecurrence={open('recurrence')} onOpenIncident={open('incident')} selected={selection} chats={investigationsOf(chats).reverse().map((c) => ({ id: c.id, title: c.turns[0].question, ...(mockTimes[c.id] ?? { created: loadedAt + c.id, updated: loadedAt + c.id }) }))} activeId={active.id} exploring={active.turns.length === 0} onPick={pick} onNew={newInvestigation} cases={cases} onNewCase={newCase} />
       {/* The agent panel is always 30 % of the browser window width (30vw), no minimum or maximum (owner, 2026-11-08; it was clamp(550px, 38%, 680px), which kept the cards and the composer from breaking on narrow windows). */}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 flex-1" style={{ '--map-left': `calc(var(--agent-w) + var(--panel-gap)${inspecting ? ' + 360px + var(--panel-gap)' : ''})` } as CSSProperties}>
-        {!agentOff && <AgentResizer max={maxW} onChange={drag} />}
+        <AgentResizer max={maxW} onChange={drag} />
         {/* The map is always the page; the sidebar's conversations only change what the Investigate and Ask panel shows. (The Users page has no entry in the menu for now.) */}
         <div className="contents">
-          <Dashboard closeCase={landing} placesFor={placesFor} solution={solution} clearFor={clearFor} highlightIds={highlightIds} areas={areas} spots={spots} focusCode={focusCode} zoomTo={zoomTo} onZoomLocality={zoomArea} onClearHighlight={() => show([])} tab={tab} onTab={setTab} onInspect={setInspecting} agentOff={agentOff} onAgentOff={setAgentOff} focus={focus} onRows={setRows} onSelection={setSelection}>
+          <Dashboard closeCase={landing} placesFor={placesFor} solution={solution} clearFor={clearFor} highlightIds={highlightIds} areas={areas} spots={spots} focusCode={focusCode} zoomTo={zoomTo} onZoomLocality={zoomArea} onClearHighlight={() => show([])} tab={tab} onTab={setTab} onInspect={setInspecting} focus={focus} onRows={setRows} onSelection={setSelection}>
             {/* Phone: only shown on the Investigate tab. Tablet (owner, 2026-11-15) and desktop: always shown; on tablet it is the bottom sheet, collapsible with the sheet's chevron. */}
             <div className={tab === 'ask' ? 'contents' : 'hidden md:max-desk:contents desk:contents'}>
-              <InvestigatePanel placesFor={placesFor} onPlaces={showPlaces} solution={solution} onSolution={showSolution} onClearMap={setClearFor} onCollapse={() => setAgentOff(true)} chatId={active.id} turns={active.turns} onTurns={typed} onHighlight={show} highlightIds={highlightIds} onFocusArea={setFocusCode} onZoomArea={zoomArea} recurrenceId={selection?.kind === 'recurrence' ? selection.id : null} recurrence={selection?.kind === 'recurrence' ? rows.recurrences.find((r) => r.id === selection.id) ?? null : null} incident={selection?.kind === 'incident' ? rows.incidents.find((r) => r.id === selection.id) ?? null : null} emptyFor={selection?.kind ?? null} onOpenRecurrence={open('recurrence')} />
+              <InvestigatePanel placesFor={placesFor} onPlaces={showPlaces} solution={solution} onSolution={showSolution} onClearMap={setClearFor} chatId={active.id} turns={active.turns} onTurns={typed} onHighlight={show} highlightIds={highlightIds} onFocusArea={setFocusCode} onZoomArea={zoomArea} recurrenceId={selection?.kind === 'recurrence' ? selection.id : null} recurrence={openRecurrence} incident={openIncident} emptyFor={selection?.kind ?? null} onOpenRecurrence={open('recurrence')} />
             </div>
           </Dashboard>
         </div>

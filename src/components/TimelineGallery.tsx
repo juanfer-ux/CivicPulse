@@ -26,7 +26,7 @@ function sample(kind: 'small' | 'busy'): ProblemDetailData {
   const starts = kind === 'small' ? ['2026-08-12', '2026-09-08', '2026-10-12'].map(at) : Array.from({ length: 14 }, (_, i) => at('2026-01-12') + i * 20 * DAY)
   const counts = kind === 'small' ? [5, 4, 3] : starts.map((_, i) => 2 + ((i * 5 + 3) % 8))
   const days = kind === 'small' ? starts.map(() => 2) : starts.map((_, i) => 2 + ((i * 3) % 9)) // how long each occurrence lasts: 2 days in the Figma example, 2 to 10 in the busy one
-  const occurrences = starts.map((t, i) => ({ occurrence_id: `o${i}`, subject_key: null, ended_at: null, ended_reason: null, reports_n: counts[i], first_report_at: new Date(t).toISOString(), last_report_at: new Date(t + days[i] * DAY).toISOString(), boundary_uncertain: i === 1 }))
+  const occurrences = starts.map((t, i) => ({ occurrence_id: `o${i}`, subject_key: ['FIC-211', 'FIC-221', 'FIC-211', 'FIC-232'][i % 4], ended_at: null, ended_reason: null, reports_n: counts[i], first_report_at: new Date(t).toISOString(), last_report_at: new Date(t + days[i] * DAY).toISOString(), boundary_uncertain: i === 1 }))
   const incidents: ProblemDetailData['incidents'] = []
   const links: ProblemDetailData['links'] = []
   const sources: Record<string, string> = {}

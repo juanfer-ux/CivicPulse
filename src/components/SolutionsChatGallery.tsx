@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Composer } from '@/components/Composer'
 import { Question } from '@/components/InvestigatePanel'
-import { RecurrenceDetailHeader } from '@/components/RecurrenceDetailHeader'
 import { SolutionsAnswer, ThinkingSteps } from '@/components/SolutionsAnswer'
 import { SolutionMap } from '@/components/SolutionsGallery'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -15,9 +14,9 @@ function Conversation({ picked, onPick }: { picked: SolutionId | 0; onPick: (id:
     return () => window.clearTimeout(timer)
   }, [])
   return (
-    <div className="mx-auto flex w-full max-w-[calc(var(--agent-content-w)+80px)] flex-col gap-6 px-10 py-12 text-body">
+    <div className="mx-auto flex w-full max-w-[calc(var(--agent-content-w)+80px)] flex-col gap-6 px-[72px] py-12 text-body">
       <Question text="Do you have any recommendations for solving this for good?" />
-      {done ? <SolutionsAnswer text="This recurrence could be stopped in three ways. Tap one to see it on the map." facts={DEMO_FACTS} picked={picked} onPick={onPick} /> : <ThinkingSteps />}
+      {done ? <SolutionsAnswer text="This recurrence has come back after everything tried so far, so here are three ideas that could stop it for good. Open any one and I will draw it on the map." facts={DEMO_FACTS} picked={picked} onPick={onPick} /> : <ThinkingSteps />}
     </div>
   )
 }
@@ -34,7 +33,6 @@ export function SolutionsChatGallery() {
       <div className="flex min-h-0 flex-1 overflow-hidden rounded-lg border border-(--neutral-700)">
         <section aria-label="Agent" className="flex w-[700px] shrink-0 flex-col border-r border-(--neutral-700) bg-(--neutral-900)">
           <h2 className="truncate px-4 py-3 text-label text-(--fg-emphasis)">Cl 12B #3-30</h2>
-          <RecurrenceDetailHeader category="Obstructive Parking" reference="PR-00097" locality="La Candelaria" status="active" />
           <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
             <Conversation key={run} picked={picked} onPick={setPicked} />
           </ScrollArea>

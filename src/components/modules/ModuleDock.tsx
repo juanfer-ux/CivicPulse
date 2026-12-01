@@ -13,15 +13,15 @@ const TimelineModule = lazy(() => import('@/components/modules/TimelineModule'))
 const LABEL: Record<Area, string> = { left: 'Left column', right: 'Sidebar', bottom: 'Bottom strip' }
 
 /**
- * The three docking areas on the map of an open case (decision 0049; places redrawn by the owner, 2026-11-29): the left column is the Overview card's column (modules stack under the card), the right one is the sidebar (History and the AI modules, every module's home), and the bottom strip runs the map's full width; the side panels end above it while it holds modules. While a module is dragged the areas show: the ones it fits light up, the others fade, its first choice says "Suggested". The strip divides its width equally; the left column keeps each module at its natural height and they shrink when they do not fit. An incident's modules sit exactly where a recurrence's do (owner, 2026-11-27). Desktop only for now.
+ * The three docking areas on the map of an open case (decision 0049; places redrawn by the owner, 2026-11-29): the left column is the Overview card's column (modules stack under an incident's card), the right one is the sidebar (History and the AI modules, every module's home), and the bottom strip runs the map's full width; the side panels end above it while it holds modules. While a module is dragged the areas show: the ones it fits light up, the others fade, its first choice says "Suggested". The strip divides its width equally; the left column keeps each module at its natural height and they shrink when they do not fit. An incident's modules sit exactly where a recurrence's do (owner, 2026-11-27). Desktop only for now.
  */
 export function ModuleDock({ problems, openProblemId, openDetail, openKind, openIncident, hideHistory = false }: { hideHistory?: boolean; problems: ProblemRow[]; openProblemId: string | null; openDetail: ProblemDetailData | null; openKind: 'recurrence' | 'incident' | null; openIncident: Incident | null }) {
-  const { on, placed, follow, drag, message, sidebarOpen, setOpen, remove, setRightSlot, startDrag } = useModules()
+  const { on, placed, saved, follow, drag, message, sidebarOpen, setOpen, remove, setRightSlot, startDrag } = useModules()
   const recurrenceOpen = openKind === 'recurrence'
   useEffect(() => setOpen({ id: openProblemId, kind: openKind }), [openProblemId, openKind, setOpen])
   const mods = (a: Area) => dockedIn(openKind, placed, a, follow, openProblemId) // modules show only while a recurrence or an incident is open, and take no room otherwise (owner, 2026-11-20); the layout is kept and saved
   const [left, bottom] = [mods('left'), mods('bottom')]
-  const home = openKind ? homeModules(openKind, placed, follow, openProblemId) : [] // the right sidebar's Modules window
+  const home = openKind ? homeModules(openKind, placed, follow, openProblemId, saved) : [] // the right sidebar's Modules window
   const showModules = openKind !== null && sidebarOpen
   const history = recurrenceOpen && !hideHistory // put away while a solution is drawn (owner, 2026-11-29)
   const columns = (history ? 1 : 0) + (showModules ? 1 : 0) // the right sidebar: History, then the AI modules when their button opened them
@@ -78,15 +78,16 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
 
   const columnTop = 'calc(var(--map-pad) + var(--banner-offset, 0px))'
   const sidebarW = columns * HISTORY_W
-  /** The right sidebar of an open case (owner, 2026-11-28): History alone (a recurrence only); the AI modules are hidden until their button opens them at the right edge, which moves History left. It ends above the bottom strip while modules are docked there (`--dock-b`). */
+  /** The right sidebar of an open case (owner, 2026-11-28): History alone (a recurrence only); the AI modules are hidden until their button opens them at the right edge, which moves History left. It ends above the bottom strip while modules are docked there (`--dock-b`). While History is still to come (the camera is flying to the recurrence) it keeps its room but is not seen, so it never shows empty. */
   const sidebar = columns > 0 && (
-    <div data-col="right" data-float="right" className="pointer-events-auto absolute z-20 hidden border-l border-l-(--neutral-500) bg-(--neutral-900) desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'calc(var(--map-pad) + var(--dock-b, 0px))', width: sidebarW }}>
+    <div data-col="right" data-float="right" className="pointer-events-auto absolute z-20 hidden border-l border-l-(--neutral-500) bg-(--neutral-900) has-[>div:empty]:invisible desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'calc(var(--map-pad) + var(--dock-b, 0px))', width: sidebarW }}>
       {history && <div ref={setRightSlot} className="min-h-0 min-w-0 flex-1 [&>*]:h-full" />}
       {showModules && (
         <section aria-label={PANEL_TITLE.modules} className={`flex min-h-0 min-w-0 flex-1 flex-col ${history ? 'border-l border-(--neutral-600)' : ''}`}>
           <ToolsWindowHeader title={PANEL_TITLE.modules} icon="modules" />
           <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
             <div className="flex flex-col gap-3 p-4">
+              <p className="text-body-sm text-(--fg-secondary)">Based on your previous investigations. Add one and it adapts to whatever you open next.</p>
               {home.map((type) => card({ type, area: 'right', target: openProblemId, pos: 0 }, 'right', true))}
               {!home.length && <p className="text-meta text-muted-foreground">Every module is on the map. Close one to bring it back.</p>}
             </div>
@@ -99,7 +100,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   return (
     <>
       {left.length > 0 && (
-        // Docked at the left, modules stack under the Overview card, in its column (CSS anchor positioning; with the card put away they start under its button).
+        // Docked at the left, modules stack in their column: under the incident's Overview card (CSS anchor positioning), and on a recurrence, which has none, under the AI modules button at the top left.
         <div data-col="left" data-float="left" className="pointer-events-none absolute z-20 hidden flex-col gap-3 desk:flex" style={{ left: 'calc(var(--col-left) + 12px)', width: OVERVIEW_W, top: 'calc(anchor(--overview bottom, 44px) + 12px)', bottom: 'calc(var(--dock-b, 0px) + 12px)' }}>
           {left.map((m) => card(m, 'left'))}
         </div>

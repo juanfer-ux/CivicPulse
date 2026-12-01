@@ -57,6 +57,8 @@ const ModulesGallery = lazy(() => import('@/components/ModulesGallery').then((m)
 const PhotoCarouselGallery = lazy(() => import('@/components/PhotoCarouselGallery').then((m) => ({ default: m.PhotoCarouselGallery })))
 const ReportExpandGallery = lazy(() => import('@/components/ReportExpandGallery').then((m) => ({ default: m.ReportExpandGallery })))
 const HeaderGallery = lazy(() => import('@/components/HeaderGallery').then((m) => ({ default: m.HeaderGallery })))
+const TimelineOptionsGallery = lazy(() => import('@/components/TimelineOptionsGallery').then((m) => ({ default: m.TimelineOptionsGallery })))
+const OverviewChartGallery = lazy(() => import('@/components/OverviewChartGallery').then((m) => ({ default: m.OverviewChartGallery })))
 const TimelineGallery = lazy(() => import('@/components/TimelineGallery').then((m) => ({ default: m.TimelineGallery })))
 
 // The gallery has no data, so it skips sign-in: open /#components.
@@ -85,6 +87,8 @@ const photoCarousel = location.hash === '#photo-carousel' // ways to show a repo
 const reportExpand = location.hash === '#report-expand' // opening a report from the map inside the recurrence
 const header = location.hash === '#header' // ways to lay out the Recurrence Panel as a wide header
 const timeline = location.hash === '#timeline' // ways to show a problem's history as a timeline
+const timelineOptions = location.hash === '#timeline-options' // ways to show a recurrence's history, with the demo data
+const overviewChart = location.hash === '#overview-chart' // a chart of reports over time for the recurrence overview
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -174,6 +178,14 @@ createRoot(document.getElementById('root')!).render(
         ) : placeBlocks ? (
           <Suspense fallback={null}>
             <PlaceBlocksGallery />
+          </Suspense>
+        ) : overviewChart ? (
+          <Suspense fallback={null}>
+            <OverviewChartGallery />
+          </Suspense>
+        ) : timelineOptions ? (
+          <Suspense fallback={null}>
+            <TimelineOptionsGallery />
           </Suspense>
         ) : timeline ? (
           <Suspense fallback={null}>

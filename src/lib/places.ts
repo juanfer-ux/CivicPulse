@@ -76,16 +76,16 @@ const MIN_REPORTS = 3
 /** One sentence on whether the report times (hours of the day) fall in the shown kinds' usual busy hours. Dumping is not compared: a report says when the waste was noticed, not when it was left. */
 // ponytail: counts hits only, so a wide window (shops) fits more by chance; weigh by window width if that misleads
 export function causeTiming(hours: number[], groups: CauseGroup[], category: string): string {
-  if (category !== 'parking') return 'Timing: reports show when the waste was noticed, not when it was left, so their times are not compared.'
+  if (category !== 'parking') return 'I have not compared the times: a report shows when the waste was noticed, not when it was left.'
   const total = hours.length
-  if (total < MIN_REPORTS) return `Timing: ${total} ${total === 1 ? 'report is' : 'reports are'} too few to compare with busy hours.`
+  if (total < MIN_REPORTS) return `With only ${total} ${total === 1 ? 'report' : 'reports'}, it is too early to compare the times with busy hours.`
   const fits = groups.filter((g) => g.busy).map((g) => ({ name: g.title.toLowerCase(), when: g.when, n: hours.filter((h) => g.busy!.some((w) => within(h, w))).length })).sort((a, b) => b.n - a.n)
-  if (!fits.length) return 'Timing: these kinds of places have no usual busy hours to compare with the reports.'
+  if (!fits.length) return 'These kinds of places have no usual busy hours, so the report times cannot tell them apart.'
   const [best, ...rest] = fits
-  if (best.n * 2 <= total) return `Timing: most of the ${total} reports fall outside the usual busy hours of these places (the closest is ${best.name}, ${best.n} of ${total}), so the times do not point to any of them.`
-  if (rest[0]?.n === best.n) return `Timing: ${best.n} of ${total} reports fall in the usual busy hours of ${best.name}, and as many in those of ${rest[0].name}, so the times do not single one out.`
-  const others = rest.map((f) => `${f.name} ${f.n} of ${total}`).join(', ')
-  return `Timing: ${best.n} of ${total} reports fall in the usual busy hours of ${best.name} (${best.when}), so start there.${others ? ` For comparison: ${others}.` : ''}`
+  if (best.n * 2 <= total) return `The times do not point to any of them: most of the ${total} reports fall outside their usual busy hours (the nearest match is ${best.name}, with ${best.n}).`
+  if (rest[0]?.n === best.n) return `The times do not single one out: ${best.n} of ${total} reports fall in the usual busy hours of ${best.name}, and just as many in those of ${rest[0].name}.`
+  const others = rest.map((f) => `${f.name} match ${f.n} of ${total}`).join(' and ')
+  return `The timing fits ${best.name} best: ${best.n} of ${total} reports fall in their usual busy hours (${best.when}), so I would start there.${others ? ` By comparison, ${others}.` : ''}`
 }
 
 /** Metres between two points (flat approximation, fine under a few hundred metres). */

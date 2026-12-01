@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { dockedIn, homeModules, COLUMN_PUSH, MAX_PER_AREA, canDock, fitsArea, inArea, insertPos, isVisible, parseLayout, place, pushOf, shapeFor, suggestedArea, type Placed, HISTORY_W } from '@/lib/modules'
+import { dockedIn, homeModules, COLUMN_PUSH, MAX_PER_AREA, canDock, fitsArea, inArea, insertPos, isVisible, place, pushOf, shapeFor, suggestedArea, type Placed, HISTORY_W } from '@/lib/modules'
 
 describe('modules', () => {
   it('lights only the areas a module supports and suggests its first choice', () => {
@@ -62,14 +62,6 @@ describe('modules', () => {
     expect(pushOf([p], 'left', true, 'pr1', true)).toBe(0) // an open recurrence has its header on top and the columns under it
     expect(pushOf([p], 'right', true, null, false)).toBe(0) // nothing in the right column
   })
-
-  it('reads a saved layout and drops anything invalid', () => {
-    const good = { area: 'right', type: 'numbers', target: 'pr1', pos: 1 }
-    const saved = JSON.stringify({ placed: [good, good, { area: 'top', type: 'numbers', target: null, pos: 1 }, { area: 'left', type: 'chart', target: null, pos: 1 }], follow: false })
-    expect(parseLayout(saved)).toEqual({ placed: [good], follow: false })
-    expect(parseLayout('not json')).toEqual({ placed: [], follow: true })
-    expect(parseLayout(null)).toEqual({ placed: [], follow: true })
-  })
 })
 
 describe('History column width', () => {
@@ -82,10 +74,11 @@ describe('History column width', () => {
 })
 
 describe('the right sidebar', () => {
-  it('keeps every module at home until one is dragged to the left or the bottom', () => {
-    expect(homeModules('recurrence', [], true, 'p1')).toEqual(['timeline', 'numbers'])
-    expect(homeModules('recurrence', [{ type: 'timeline', area: 'bottom', target: 'p1', pos: 1 }], true, 'p1')).toEqual(['numbers'])
-    expect(homeModules('incident', [], true, 'i1')).toEqual(['numbers'])
+  it('keeps the added modules at home until one is dragged to the left or the bottom', () => {
+    expect(homeModules('recurrence', [], true, 'p1', [])).toEqual(['numbers']) // the timeline only once added
+    expect(homeModules('recurrence', [], true, 'p1', ['timeline'])).toEqual(['timeline', 'numbers'])
+    expect(homeModules('recurrence', [{ type: 'timeline', area: 'bottom', target: 'p1', pos: 1 }], true, 'p1', ['timeline'])).toEqual(['numbers'])
+    expect(homeModules('incident', [], true, 'i1', ['timeline'])).toEqual(['numbers'])
   })
   it('hides a timeline left on the map while an incident is open, and brings it back on a recurrence', () => {
     const left: Placed[] = [{ type: 'timeline', area: 'left', target: 'p1', pos: 1 }, { type: 'numbers', area: 'left', target: 'p1', pos: 2 }]

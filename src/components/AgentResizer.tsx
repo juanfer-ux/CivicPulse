@@ -14,9 +14,10 @@ export const AGENT_MAX_WIDE = 1250
 /** The most the agent panel may be, by tier: 920 under LARGE (1,800), 1,100 up to XLARGE (2,560), 1,250 from there (owner, 2026-11-30; the steps were 1,600 and 2,100). */
 const byViewport = (viewportW: number) => (viewportW < LARGE ? AGENT_MAX_NARROW : viewportW < XLARGE ? AGENT_MAX : AGENT_MAX_WIDE)
 export const MAP_MIN_SHARE = 0.45 // the map area (everything to the right of the agent panel) is at least 45 % of the viewport (owner, 2026-11-30; 40 % from 2026-11-17, after 47 % and 50 % were tried that day)
+export const AGENT_MAX_SHARE = 0.45 // and the panel itself is never more than 45 % of the viewport (owner, 2026-11-30: at 1,624 it was 55 %, "way too wide")
 export const AGENT_FLOOR = 480 // under this the panel is not usable; the 45 % map rule wins over the 900 minimum (owner, 2026-11-17), down to this floor; if even this leaves the map under 45 % (1,440 with a 320 sidebar leaves 44 %), the sidebar has to give way
-/** The most the agent panel may be: the table by viewport, but never so wide that the map area drops under 45 % of the viewport, or under `mapNeeds` px (the AI modules open, `MODULES_MAP_W`). `sidebarW` is the sidebar's width right now, 0 collapsed. */
-export const agentMaxFor = (viewportW: number, sidebarW = 0, mapNeeds = 0) => Math.min(byViewport(viewportW), Math.max(AGENT_FLOOR, Math.min(Math.floor(viewportW * (1 - MAP_MIN_SHARE) - sidebarW), viewportW - sidebarW - mapNeeds)))
+/** The most the agent panel may be: the table by viewport, never over 45 % of the viewport, and never so wide that the map area drops under 45 % of it, or under `mapNeeds` px (the AI modules open, `MODULES_MAP_W`). `sidebarW` is the sidebar's width right now, 0 collapsed. */
+export const agentMaxFor = (viewportW: number, sidebarW = 0, mapNeeds = 0) => Math.min(byViewport(viewportW), Math.max(AGENT_FLOOR, Math.min(Math.floor(viewportW * AGENT_MAX_SHARE), Math.floor(viewportW * (1 - MAP_MIN_SHARE) - sidebarW), viewportW - sidebarW - mapNeeds)))
 
 /** Drag handle INSIDE the agent panel, along its right edge (owner, 2026-11-12: never outside it; desktop only), in the same `relative` parent as the panel. Reports `--agent-w` in px, always inside the Figma limits; double-click goes back to the automatic width. */
 export function AgentResizer({ max, onChange }: { max: number; onChange: (px: number | null) => void }) {
@@ -53,7 +54,7 @@ export function AgentResizer({ max, onChange }: { max: number; onChange: (px: nu
       aria-orientation="vertical"
       aria-label="Resize the agent panel"
       aria-valuenow={now || undefined}
-      aria-valuemin={AGENT_MIN}
+      aria-valuemin={Math.min(AGENT_MIN, max)}
       aria-valuemax={max}
       tabIndex={0}
       title="Drag to resize, double-click to reset"

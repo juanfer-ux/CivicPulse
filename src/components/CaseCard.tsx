@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import type { CaseDraft } from '@/lib/solutions'
 
 export type CaseState = 'draft' | 'edit' | 'reject' | 'confirm' | 'sending' | 'sent' | 'rejected'
-const SEND_MS = 1600
+const SEND_MS = 2600 // (1600 until 2026-11-30)
 const FIELD = 'w-full rounded-sm border border-input bg-card px-3 py-2 text-body-sm outline-none focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /** Placeholders until the owner's photos arrive. */
@@ -47,28 +47,19 @@ function Body({ c }: { c: CaseDraft }) {
   )
 }
 
-/** The case a person reviews, approves or rejects (owner, 2026-11-29). Sending is simulated; `save` records the decision (without it, in the gallery, nothing is saved). */
-export function CaseCard({ draft, state, onState, save, sentAt: sentBefore, sentBy = 'you' }: { draft: CaseDraft; state: CaseState; onState: (s: CaseState) => void; save?: (decision: 'approved' | 'rejected', c: CaseDraft, reason: string) => Promise<void>; sentAt?: Date; sentBy?: string }) {
+/** The case a person reviews, approves or rejects (owner, 2026-11-29). Sending is simulated and nothing is stored; `onSend` says who it is going to. */
+export function CaseCard({ draft, state, onState, onSend }: { draft: CaseDraft; state: CaseState; onState: (s: CaseState) => void; onSend?: (to: string) => void }) {
   const [c, setC] = useState(draft)
   const [edited, setEdited] = useState(draft)
   const [reason, setReason] = useState('')
-  const [sentAt, setSentAt] = useState(() => sentBefore ?? new Date())
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  // Written from the click, never from an effect, so a decision cannot be recorded twice.
-  async function decide(decision: 'approved' | 'rejected') {
-    setError('')
-    setBusy(true)
-    if (decision === 'approved') onState('sending')
-    try {
-      await Promise.all([save?.(decision, c, decision === 'rejected' ? reason : ''), decision === 'approved' ? new Promise((done) => setTimeout(done, SEND_MS)) : null])
+  const [sentAt, setSentAt] = useState(() => new Date())
+  function send() {
+    onSend?.(c.to)
+    onState('sending')
+    setTimeout(() => {
       setSentAt(new Date())
-      onState(decision === 'approved' ? 'sent' : 'rejected')
-    } catch (e) {
-      setError(`Not saved: ${e instanceof Error ? e.message : (e as { message?: string }).message ?? 'something went wrong'}`)
-      if (decision === 'approved') onState('confirm')
-    }
-    setBusy(false)
+      onState('sent')
+    }, SEND_MS)
   }
   const when = sentAt.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   const status = state === 'sent' ? 'Sent (simulated)' : state === 'rejected' ? 'Rejected' : 'Draft, not sent'
@@ -84,7 +75,7 @@ export function CaseCard({ draft, state, onState, save, sentAt: sentBefore, sent
       </header>
       {state === 'sent' ? (
         <>
-          <p className="p-4">Sent to {c.to} on {when}, approved by {sentBy}. This is a simulation: nothing left CivicPulse.</p>
+          <p className="p-4">Sent to {c.to} on {when}, approved by you. This is a simulation: nothing left CivicPulse.</p>
           <details className="border-t border-(--neutral-700)">
             <summary className="cursor-pointer p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">View the case</summary>
             <div className="border-t border-(--neutral-700)"><Body c={c} /></div>
@@ -109,13 +100,12 @@ export function CaseCard({ draft, state, onState, save, sentAt: sentBefore, sent
         <>
           <Body c={c} />
           <div className="flex flex-col gap-3 border-t border-(--neutral-700) p-4">
-            {error && <p role="alert" className="text-(--red-300)">{error}</p>}
             {state === 'reject' ? (
-              <form className="flex flex-col gap-3" onSubmit={(e) => (e.preventDefault(), void decide('rejected'))}>
-                <label className="flex flex-col gap-1">Why reject it? It is kept with the case.<textarea className={FIELD} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} required autoFocus /></label>
+              <form className="flex flex-col gap-3" onSubmit={(e) => (e.preventDefault(), onState('rejected'))}>
+                <label className="flex flex-col gap-1">Why reject it?<textarea className={FIELD} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} required autoFocus /></label>
                 <div className="flex justify-end gap-2">
                   <Button type="button" size="sm" variant="outline" onClick={() => onState('draft')}>Cancel</Button>
-                  <Button type="submit" size="sm" disabled={busy || !reason.trim()}>Reject case</Button>
+                  <Button type="submit" size="sm" disabled={!reason.trim()}>Reject case</Button>
                 </div>
               </form>
             ) : state === 'confirm' ? (
@@ -123,7 +113,7 @@ export function CaseCard({ draft, state, onState, save, sentAt: sentBefore, sent
                 <p className="text-(--neutral-100)">Send this case to {c.to}? This is a simulation: nothing leaves CivicPulse.</p>
                 <div className="flex justify-end gap-2">
                   <Button size="sm" variant="outline" onClick={() => onState('draft')}>Cancel</Button>
-                  <Button size="sm" disabled={busy} onClick={() => void decide('approved')}><PaperPlaneTilt weight="regular" aria-hidden />Send</Button>
+                  <Button size="sm" onClick={send}><PaperPlaneTilt weight="regular" aria-hidden />Send</Button>
                 </div>
               </>
             ) : state === 'sending' ? (

@@ -7,7 +7,7 @@ import { timeBlockLabel } from '@/lib/utils'
 import { fetchLinkedIncidentIds, fetchProblemDetail, fetchProblems, type ProblemRow } from '@/lib/problems'
 import { fetchRecurrencePlaces } from '@/lib/placesDb'
 import { RADIUS_M, causeGroups, causePlaces, causeTiming, niceLabel, shownCount, type Place, type PlaceKind } from '@/lib/places'
-import type { Shape } from '@/lib/modules'
+import { TIMELINE_CHOICES, timelineData, timelineTalk, type TimelineView } from '@/lib/timelineViews'
 import type { ProblemStatus } from '@/lib/statusColors'
 
 /**
@@ -61,23 +61,14 @@ export interface Answer {
   places?: PlacesShown
   /** Three options for a lasting fix of this recurrence (owner, 2026-11-29): the cards under the answer, with the counts they are explained with. */
   solutions?: { problemId: string; facts: Facts; record: CaseRecord }
-  /** Ready-made panels the agent suggests for this answer (decision 0049): a deterministic suggestion the person accepts, never UI the agent invents. */
-  offers?: Offer[]
+  /** A view of this recurrence's history to draw under the answer (owner, 2026-11-30). */
+  timeline?: { problemId: string; status: ProblemStatus; view: TimelineView }
+  /** What the person may be trying to find out next: each draws one view of the history. */
+  choices?: TimelineView[]
 }
 
 /** The places an answer lists: the map draws exactly these. */
 export type PlacesShown = { problemId: string; reference: string; ids: string[] }
-
-/** A module the agent offers: which one, for which recurrence, in which shape (the zone shape it suits best) and why. */
-export interface Offer {
-  type: 'timeline'
-  label: string
-  reason: string
-  shape: Shape
-  problemId: string
-  reference: string
-  status: ProblemStatus
-}
 
 /** What the planner may know about the screen: the recurrence that is open (from the map or the list). */
 export interface AskContext {
@@ -92,7 +83,7 @@ type Plan = { category: string | null } & (
   | { kind: 'recurring'; days: number | null }
   | { kind: 'candidates' }
   | { kind: 'attention' }
-  | { kind: 'timeline' }
+  | { kind: 'timeline'; view: TimelineView | null }
   | { kind: 'nearby' }
   | { kind: 'causes' }
   | { kind: 'solutions' }
@@ -156,7 +147,12 @@ export function plan(question: string, localities: Locality[]): Plan | null {
   if (/\b(around|near(by)?|close to|next to|surround\w*)\b/.test(q) && /\b(this|that|here|selected|the open|open recurrence|spot|recurrence)\b/.test(q)) return { kind: 'nearby', category }
   if (/\bnearby (places|shops|stores|businesses|schools|things)\b/.test(q)) return { kind: 'nearby', category }
   if (/\battention\b/.test(q) && /\brecurr\w*/.test(q)) return { kind: 'attention', category }
-  if (/\b(timeline|different way|another way|see (the )?occurrences|chart (of )?(the )?occurrences)\b/.test(q)) return { kind: 'timeline', category }
+  // What the person is trying to find out about the open recurrence's history (owner, 2026-11-30): each has its own view. Narrow on purpose, so area questions keep going to the investigations.
+  const view: TimelineView | null = /\bsame (vehicle|car|plate)\b|\bplates?\b|\bby vehicle\b/.test(q) ? 'vehicles'
+    : /\bpatrols?\b|\btime of day\b/.test(q) ? 'time'
+    : /\bhow often\b|\bcalendar\b|\bwhich (week)?days\b/.test(q) ? 'calendar'
+    : null
+  if (view || /\b(timeline|been happening here|different way|another way|see (the )?occurrences|chart (of )?(the )?occurrences)\b/.test(q)) return { kind: 'timeline', view, category }
   if (/\b(tomorrow|tonight|next (shift|evening)|deserve\w*|recommend\w*|prioriti\w+)\b/.test(q)) return { kind: 'candidates', category }
   if (/\b(recurr\w*|repeat\w*|same (place|location))\b|which locations/.test(q)) return { kind: 'recurring', days, category }
   if (/\b(increase\w*|decrease\w*|chang\w+|trend\w*|compar\w+|versus|vs)\b/.test(q)) {
@@ -266,22 +262,26 @@ async function attention(category: string | null): Promise<Answer> {
   }
 }
 
-/** The follow-up about the open recurrence: what its history looks like, and the offer of a timeline module (decision 0049). The offer's shape is the zone shape that suits the data: many reports read better wide. */
-async function timelineAnswer(recurrenceId: string | null): Promise<Answer> {
+/** The history of the open recurrence (owner, 2026-11-30): it draws a view straight away, never a menu first. Asked in general it is the calendar (how often, on which days) and the others are offered in a sentence. Dumping reports carry no plate, so that view is not offered for them. */
+async function timelineAnswer(recurrenceId: string | null, asked: TimelineView | null): Promise<Answer> {
+  const view = asked ?? 'calendar'
   if (!recurrenceId) {
     return { text: 'Pick a recurrence first: open one on the map or from the list, then ask again and I can show its occurrences as a timeline.', bars: [], evidence: [], limitations: ['I do not guess: without an open recurrence there is no history to draw.'], highlightIds: [] }
   }
   const r = (await fetchProblems()).find((x) => x.id === recurrenceId)
   if (!r) return { text: 'I cannot find that recurrence in your scope.', bars: [], evidence: [], limitations: [], highlightIds: [] }
-  const wide = r.reports_n > 8
-  const shape: Shape = wide ? '4:2' : '4:3'
+  const choices = TIMELINE_CHOICES.map((c) => c.view).filter((v) => v !== view && !(v === 'vehicles' && r.category === 'illegal_dumping'))
+  const noPlates = view === 'vehicles' && r.category === 'illegal_dumping'
+  const data = timelineData(await fetchProblemDetail(r.id), (code) => code)
+  const text = noPlates ? 'This recurrence has no plates to compare: dumping reports do not carry one.' : timelineTalk(view, data)
   return {
-    text: `This recurrence has ${r.occurrences_n} occurrences, ${r.recurrences_n} returns and ${r.reports_n} reports${r.first_seen && r.last_seen ? `, from ${date(r.first_seen)} to ${date(r.last_seen)}` : ''}, with ${r.interventions_n} interventions. A timeline puts each occurrence, its reports and the interventions on one time axis.`,
+    text,
     bars: [],
     evidence: [{ tool: 'recurrence history (occurrences, reports, interventions)', scope: r.reference, period: r.first_seen && r.last_seen ? `${date(r.first_seen)} to ${date(r.last_seen)}` : 'all available data', incidentCount: r.reports_n, references: [r.reference] }],
-    limitations: ['The timeline only shows what is recorded; a gap between occurrences does not mean the problem is solved.', SYNTHETIC],
+    limitations: ['The history only shows what is recorded; a gap between occurrences does not mean the problem is solved.', SYNTHETIC],
     highlightIds: [],
-    offers: [{ type: 'timeline', label: `Draw a ${wide ? 'wide ' : ''}timeline of these occurrences?`, reason: wide ? `Many reports (${r.reports_n}), so it reads best in the wide strip along the bottom (4:2).` : 'A short history fits the 4:3 zone in the right column.', shape, problemId: r.id, reference: r.reference, status: r.status }],
+    timeline: noPlates ? undefined : { problemId: r.id, status: r.status, view },
+    choices,
   }
 }
 
@@ -297,7 +297,7 @@ async function nearbyAnswer(recurrenceId: string | null): Promise<Answer> {
   const list = await fetchRecurrencePlaces(recurrenceId)
   if (!list.length) {
     return {
-      text: `This recurrence has no mapped places within ${RADIUS_M} m in the stored OpenStreetMap data.`,
+      text: `This recurrence has nothing mapped within ${RADIUS_M} m in the OpenStreetMap data I hold, which does not mean nothing is there.`,
       bars: [],
       evidence: [{ tool: 'tool_recurrence_places', scope: r.reference, period: 'stored snapshot', incidentCount: 0, references: [], unit: 'Places' }],
       limitations: [MORE, 'The places are real map data around a synthetic recurrence.'],
@@ -307,10 +307,13 @@ async function nearbyAnswer(recurrenceId: string | null): Promise<Answer> {
   const first = shownCount(list)
   const shown = list.slice(0, Math.min(Math.max(first, 5), 8))
   const nearest = list[0]
+  const closest = `${nearest.name || niceLabel(nearest.label)}, ${nearest.dist} m away${nearest.dist <= 20 ? '' : ', though nothing is mapped within 20 m'}`
   return {
     text:
-      `This recurrence has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m. Nearest: ${nearest.name || niceLabel(nearest.label)}, ${nearest.dist} m away` +
-      `${nearest.dist <= 20 ? '' : '; nothing is mapped within 20 m'}.${list.length > shown.length ? ` The ${shown.length} nearest are listed.` : ''}`,
+      (list.length === 1
+        ? `This recurrence has one mapped place within ${RADIUS_M} m: ${closest}.`
+        : `This recurrence has ${list.length} mapped places around it, all within ${RADIUS_M} m. The closest is ${closest}.`) +
+      (list.length > shown.length ? ` I have listed the ${shown.length} nearest.` : ''),
     bars: placeBars(shown),
     chart: 'places',
     evidence: [{ tool: 'tool_recurrence_places', scope: `${r.reference} · within ${RADIUS_M} m`, period: 'OpenStreetMap, stored snapshot', incidentCount: list.length, references: [r.reference], unit: 'Places' }],
@@ -332,7 +335,7 @@ async function causesAnswer(recurrenceId: string | null): Promise<Answer> {
   const evidence = [{ tool: 'tool_recurrence_places', scope: `${r.reference} · within ${RADIUS_M} m`, period: 'OpenStreetMap, stored snapshot', incidentCount: list.length, references: [r.reference], unit: 'Places' }]
   const limitations = [MORE, 'A place nearby is not proof of a cause. Busy hours are a general assumption: the places’ opening hours are not stored. The places are real map data around a synthetic recurrence.']
   if (!list.length) {
-    return { text: `This recurrence has no mapped place within ${RADIUS_M} m of a kind that would usually help explain it. That does not mean nothing nearby does.`, bars: [], evidence, limitations, highlightIds: [] }
+    return { text: `This recurrence has nothing mapped within ${RADIUS_M} m that would usually help explain it. That does not mean nothing nearby does.`, bars: [], evidence, limitations, highlightIds: [] }
   }
   const groups = causeGroups(all, r.category)
   const detail = await fetchProblemDetail(r.id)
@@ -342,7 +345,7 @@ async function causesAnswer(recurrenceId: string | null): Promise<Answer> {
     .map((i) => Number(new Date(i.occurred_at).toLocaleString('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' })))
   const shown = groups.map((g) => g.places[0]) // the map draws exactly what the rows show: the nearest place of each kind (owner, 2026-11-28)
   return {
-    text: `This recurrence has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m of kinds that could help explain why it keeps coming back; the most common are above. ${causeTiming(hours, groups, r.category)} These are worth checking; this does not show they are the cause.`,
+    text: `This recurrence has ${list.length} mapped ${list.length === 1 ? 'place' : 'places'} within ${RADIUS_M} m that could explain why it keeps coming back, and the most common kinds are above. ${causeTiming(hours, groups, r.category)} I would treat these as leads worth checking, not as proof of the cause.`,
     bars: groups.map((g) => ({
       label: `${g.title} (${g.places.length})`,
       value: g.places[0].dist,
@@ -358,6 +361,10 @@ async function causesAnswer(recurrenceId: string | null): Promise<Answer> {
   }
 }
 
+/** "Come back after everything tried" only when a report is later than the last action. */
+export const solutionsText = (facts: Facts) =>
+  `This recurrence ${facts.actions.length && facts.cameBack ? 'has come back after everything tried so far, so here are three ideas that could stop it for good' : 'could be stopped in three ways'}. Open any one and I will draw it on the map.`
+
 /** Three options to stop the open recurrence, drawn on the map when picked. The words and drawings are written for one case; the counts that explain them come from this recurrence's reports, actions and places. */
 async function solutionsAnswer(recurrenceId: string | null): Promise<Answer> {
   if (!recurrenceId) {
@@ -369,12 +376,12 @@ async function solutionsAnswer(recurrenceId: string | null): Promise<Answer> {
   const confirmed = new Set(detail.links.filter((l) => l.state === 'confirmed').map((l) => l.incident_id))
   const reports = detail.incidents.filter((i) => confirmed.has(i.id) && i.status !== 'rejected' && i.status !== 'duplicate')
   if (!canDraft(reports)) {
-    return { text: 'This recurrence has no drafted options yet. In this prototype I can only draft them for the narrow-street case.', bars: [], evidence: [], limitations: ['I do not offer options that were not written for this place.'], highlightIds: [] }
+    return { text: 'This recurrence is not one I can suggest options for yet: in this prototype I have only worked them out for the narrow-street case.', bars: [], evidence: [], limitations: ['I do not offer options that were not written for this place.'], highlightIds: [] }
   }
   const places = await fetchRecurrencePlaces(r.id)
   const facts = factsOf(reports, detail.interventions, places)
   return {
-    text: 'This recurrence could be stopped in three ways. Tap one to see it on the map.',
+    text: solutionsText(facts),
     bars: [],
     evidence: [
       { tool: 'recurrence history (report text and times, actions)', scope: r.reference, period: 'confirmed reports', incidentCount: reports.length, references: [r.reference] },
@@ -391,7 +398,7 @@ export async function answer(question: string, localities: Locality[], ctx: AskC
   const p = plan(question, localities)
   if (!p) return unsupported()
   if (p.kind === 'attention') return withCategory(await attention(p.category), p.category)
-  if (p.kind === 'timeline') return timelineAnswer(ctx.recurrenceId ?? null)
+  if (p.kind === 'timeline') return timelineAnswer(ctx.recurrenceId ?? null, p.view)
   if (p.kind === 'nearby') return nearbyAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'causes') return causesAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'solutions') return solutionsAnswer(ctx.recurrenceId ?? null)

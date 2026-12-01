@@ -368,6 +368,28 @@ describe('Sidebar — pointing at the collapsed logo', () => {
   })
 })
 
+describe('Sidebar — width over the panel', () => {
+  it('is 300 on rollover in a window that would give it less, and stays 300 when kept open', async () => {
+    const user = userEvent.setup()
+    const slot = document.body.appendChild(document.createElement('div'))
+    act(() => setRailSlot(slot))
+    const view = render(<Sidebar {...baseProps} initialCollapsed />)
+    const aside = view.container.querySelector('aside') as HTMLElement
+    const was = window.innerWidth
+    window.innerWidth = 1500
+    act(() => void window.dispatchEvent(new Event('resize'))) // its own width is now 260
+    await user.hover(screen.getByRole('button', { name: 'Expand menu' }))
+    await waitFor(() => expect(aside.style.width).toBe('300px')) // it slides in
+    await user.click(screen.getByRole('button', { name: 'Keep menu open' }))
+    await waitFor(() => expect(aside.style.width).toBe('300px'))
+    expect((aside.lastElementChild as HTMLElement).style.width).toBe('300px') // the menu inside it, too
+    window.innerWidth = was
+    view.unmount()
+    act(() => setRailSlot(null))
+    slot.remove()
+  })
+})
+
 describe('widthFor', () => {
   it('follows the window between the minimum and the maximum', () => {
     expect(widthFor(1800)).toBe(270)

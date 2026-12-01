@@ -166,7 +166,16 @@ export const fit = (id: SolutionId) => CHECKS.reduce((sum, c, i) => sum + c.poin
 export const AI_NOTE = 'They come from this recurrence’s reports and can be wrong. Check on site before deciding; the final decision rests with the responsible official.'
 /** The steps shown while the options are drafted. */
 export const THINKING = ['Reading the reports', 'Looking at the past actions', 'Checking the places around', 'Drafting three options']
-export const THINK_MS = 800
+/** How long each step shows (800 until 2026-11-30, owner: longer, so it feels natural rather than local). */
+export const THINK_MS = 1100
+const STEPS: Record<string, string[]> = {
+  solutions: THINKING,
+  timeline: ['Reading the reports', 'Putting them in order'],
+  nearby: ['Looking around the spot', 'Sorting the places by distance'],
+  causes: ['Checking the places around', 'Comparing them with the report times'],
+}
+/** What the agent says it is doing while it answers a kind of question; the answer is not shown before every step has had its turn. */
+export const thinkingSteps = (kind: string | undefined) => STEPS[kind ?? ''] ?? ['Looking through the records', 'Putting the answer together']
 export const IDS: SolutionId[] = [1, 2, 3]
 /** The drawings exist for one street: a recurrence qualifies when it has a narrow-street report on it. */
 export const canDraft = (reports: { obstruction_subtype: string | null; lat: number; lng: number }[]) => reports.some((r) => r.obstruction_subtype === 'narrow_street' && distM([r.lng, r.lat], SPOT) < 80)
@@ -222,22 +231,4 @@ export interface CaseRecord {
   from: string // first and last report
   to: string
   incidentIds: string[]
-}
-/** The case as a row of `recommendations`; what the table has no column for goes in `evidence`. */
-export function caseRow(problemId: string, id: SolutionId, facts: Facts, record: CaseRecord, c: CaseDraft) {
-  return {
-    locality_code: record.locality_code,
-    category: record.category,
-    title: c.subject,
-    problem: c.problem,
-    period_start: record.from,
-    period_end: record.to,
-    evidence: { problem_id: problemId, solution: id, to: c.to, recurrence: c.recurrence, evidence: c.evidence, check: c.check, efficacy: c.efficacy, facts, incident_ids: record.incidentIds },
-    limitations: 'Efficacy is not a chance of success. Report text is only searched for a missing sign; photos are not read. Sending is simulated.',
-    proposed_intervention: c.action,
-  }
-}
-export function caseFromRow(row: { title: string; problem: string; proposed_intervention: string; evidence: Record<string, unknown> }): CaseDraft {
-  const e = row.evidence as Partial<{ to: string; recurrence: string; evidence: string[]; check: string; efficacy: number }>
-  return { to: e.to ?? '', subject: row.title, recurrence: e.recurrence ?? '', problem: row.problem, action: row.proposed_intervention, evidence: e.evidence ?? [], check: e.check ?? '', efficacy: e.efficacy ?? 0 }
 }
