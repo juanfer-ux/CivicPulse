@@ -249,7 +249,7 @@ function UserPanel({
       <div className="flex h-full flex-col gap-4 overflow-y-auto p-8">
         <div className="mb-6 flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-3">
-            <h2 className="truncate font-display-semi text-stat">{user.full_name || 'No name'}</h2>
+            <h2 className="truncate font-display-semi text-stat leading-9">{user.full_name || 'No name'}</h2>
             <p className="truncate text-body-sm text-muted-foreground">{user.email}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>

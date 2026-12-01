@@ -51,17 +51,17 @@
   --text-display-xs-strong--font-weight: calc(600 + var(--display-weight-offset));
   --text-display-xs-strong--line-height: 22px;
   --text-display-xs-strong--letter-spacing: 0.02em;
-  --text-stat: 32px; /* Figma stat (2026-11-30: 32 px; 2026-11-23, later: 36 px, line 28; earlier that day 38 px, line 32; before 40 px; before: 40 px, line 30, SemiExpanded SemiBold, tracking -2 %; before, 2026-11-17: 32 px, line 28, it was 28; before: Zalando Sans SemiExpanded SemiBold 28 / 28, tracking -2 % (it was 24 / 24, 42 / 32 and 40 / 32 before) */
+  --text-stat: 28px; /* Figma stat (owner, 2026-12-01): 28 / 20, the Stat Card number on Large and under the desktop sizes (32 / 24 the day before; older values in docs/design-system/foundations.md) */
   --text-stat--font-weight: calc(600 + var(--stat-weight-offset));
-  --text-stat--line-height: 24px;
+  --text-stat--line-height: 20px;
   --text-stat--letter-spacing: -0.02em;
-  --text-stat-lg: 36px; /* Figma stat-lg (owner, 2026-11-30): the stat on Extra large (from 2,560), 28 px line; Large uses stat 32 / 24, Standard stat-md 28 / 22 */
+  --text-stat-lg: 32px; /* Figma stat-lg (owner, 2026-12-01): 32 / 24, Extra large (from 2,560); Standard stat-md 24 / 16 */
   --text-stat-lg--font-weight: calc(600 + var(--stat-weight-offset));
-  --text-stat-lg--line-height: 28px;
+  --text-stat-lg--line-height: 24px;
   --text-stat-lg--letter-spacing: -0.02em;
-  --text-stat-md: 28px; /* Figma stat-md (owner, 2026-11-30; 24 first, the same day): the stat on a Standard laptop (1,440 to 1,799); the same line, weight and spacing as stat */
+  --text-stat-md: 24px; /* Figma stat-md (owner, 2026-12-01): 24 / 16, a Standard laptop (1,440 to 1,799) */
   --text-stat-md--font-weight: calc(600 + var(--stat-weight-offset));
-  --text-stat-md--line-height: 22px;
+  --text-stat-md--line-height: 16px;
   --text-stat-md--letter-spacing: -0.02em;
   --text-heading: 20px;
   --text-heading--font-weight: calc(600 + var(--weight-offset));

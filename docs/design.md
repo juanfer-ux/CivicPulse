@@ -31,7 +31,7 @@
 | Agent panel opens at | 920 | 1,000 | 1,100 |
 | Agent panel maximum | 920 | 1,100 | 1,250 |
 | Sidebar after a window resize | collapsed | 15 % of the window, 260–320 | the same (320) |
-| Stat Card number, size / line | `stat-md` (28 / 22) | `stat` (32 / 24) | `stat-lg` (36 / 28) |
+| Stat Card number, size / line | `stat-md` (24 / 16) | `stat` (28 / 20) | `stat-lg` (32 / 24) |
 | Landing headline ("Here’s what’s happening"), size / line | `headline-md` (24 / 22) | `headline` (28 / 24) | `headline-lg` (32 / 28) |
 
 **The panel is never over 45 % of the window** (owner, 2026-11-30: 893 px at 1,624 was “way too wide”), so the map and sidebar always have the other 55 %: 648 at 1,440, 730 at 1,624, 846 at 1,880, 1,100 from about 2,445. The table is the second limit. Under about 2,000 px the maximum is below the 900 px drag minimum, so the handle cannot change the width there.
