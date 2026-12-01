@@ -13,7 +13,7 @@ Start here. Every topic has **one** document; other documents link to it instead
 | 🔄 | [incident-lifecycle.md](incident-lifecycle.md) | How do incidents and recommendations move through states? | 🟨 Draft |
 | 🤖 | [ai-agent.md](ai-agent.md) | What can "Investigate and Ask" do, and what are its rules? | 🟨 Draft |
 | 🧑‍💼 | [operator-flow.md](operator-flow.md) | How does an operator get from arriving to deciding on a recurrence, and which steps exist? | 🟨 Draft |
-| 🎬 | [demo-script.md](demo-script.md) | What does Claude do, click by click, in a recorded run of the prototype? | 🟨 Draft |
+| 🎬 | [demo-script.md](demo-script.md) | What does Claude do, click by click, in a recorded run of the prototype? | 🟩 Current |
 | 🏗️ | [architecture.md](architecture.md) | How do the pieces fit together? | 🟨 Draft |
 | 🚀 | [deploy.md](deploy.md) | How do I publish it and fix common problems? | 🟩 In use |
 | 🧪 | [testing.md](testing.md) | What is tested and how do I run it? | 🟨 Draft |

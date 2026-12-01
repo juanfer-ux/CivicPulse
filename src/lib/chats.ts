@@ -6,3 +6,11 @@ export const editChat = <T>(c: Chat<T>, edit: (turns: T[]) => T[], caseOpen: boo
 
 /** The sidebar's Investigations: conversations that started on no case, with at least one question. */
 export const investigationsOf = <T>(chats: Chat<T>[]) => chats.filter((c) => c.turns.length && !c.onCase)
+
+/** An answer that draws incidents on the map closes the open case, whose conversation goes with it: its last turn starts a new investigation (conversation `id`) instead of being lost (owner, 2026-12-01). */
+export const moveLastTurn = <T>(chats: Chat<T>[], from: number, id: number): Chat<T>[] => {
+  const turn = chats.find((c) => c.id === from)?.turns.at(-1)
+  if (!turn) return chats
+  const left = chats.map((c) => (c.id === from ? { ...c, turns: c.turns.slice(0, -1) } : c))
+  return [...left.filter((c) => c.id !== from || c.turns.length), { id, turns: [turn] }]
+}

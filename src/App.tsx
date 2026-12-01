@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { gsap } from 'gsap'
 import { ViewportBadge } from '@/components/ViewportBadge'
 import { mockChats } from '@/lib/mockChats'
-import { editChat, investigationsOf, type Chat } from '@/lib/chats'
+import { editChat, investigationsOf, moveLastTurn, type Chat } from '@/lib/chats'
 import { DEMO_ADDRESS } from '@/lib/demoScript'
 import { Dashboard, type Tab } from '@/components/Dashboard'
 import type { Area, PlacesShown } from '@/lib/agent'
@@ -153,7 +153,12 @@ export default function App() {
     setSolution((p) => (p && p.problemId !== selection?.id ? null : p)) // eslint-disable-line react-hooks/set-state-in-effect
     setClearFor((p) => (p && p !== selection?.id ? null : p))
     if (!selection) {
-      if (active.onCase) freshChat() // closing a case leaves its conversation with it: the next question is a new investigation (owner, 2026-11-28)
+      // A city-wide question asked inside a case closes it by drawing on the map: that question and its answer move to a new investigation (owner, 2026-12-01)
+      if (active.onCase && highlightIds.length && active.turns.at(-1)?.result?.highlightIds.length) {
+        const id = Date.now() // unique beside the counted ids
+        setChats((cs) => moveLastTurn(cs, active.id, id)) // eslint-disable-line react-hooks/set-state-in-effect
+        setActiveId(id) // eslint-disable-line react-hooks/set-state-in-effect
+      } else if (active.onCase) freshChat() // closing a case leaves its conversation with it: the next question is a new investigation (owner, 2026-11-28)
       return
     }
     const h = holderOf(selection.id)

@@ -39,6 +39,8 @@ Say "illegal dumping" or "parking" in the question to limit it to that category.
 
 ⏳ **Loading takes its time (owner, 2026-11-30):** every answer shows what it is doing, one step at a time, 1.1 s a step (the options four steps, about 4.4 s; the others two, about 2.2 s); preparing the case 2.8 s, sending 2.6 s. With reduced motion there is no wait before an answer.
 
+🗂️ **A city-wide question inside a case (owner, 2026-12-01):** when its answer draws on the map, the open recurrence or incident closes and that question and answer **move to a new investigation**; the case keeps its earlier turns (`moveLastTurn` in `lib/chats.ts`).
+
 Unsupported questions get an honest "I cannot answer that yet". The agent does not guess.
 
 ## 🧭 Questions about the surroundings of an open recurrence (design; owner and agent, 2026-11-23; the cause question built 2026-11-28)
@@ -60,15 +62,15 @@ How these answers behave:
 ### 🎬 Demo flow for the video (owner, 2026-11-29)
 The demo case is **Cl 12B #3-30** (La Candelaria; the stored text ends “, calle angosta”, which the screens drop), row 1 of Recurrences: cars park along a narrow one-way street, often with no sign, and others cannot pass. Made-up reports on a real street. **Loaded on 2026-11-29** (PR-00097, active: 14 reports, 10 occurrences, 3 interventions, 34 places). To reload, run in the Supabase SQL editor, in this order: [`20261129000000_narrow_street_subtype.sql`](../supabase/migrations/20261129000000_narrow_street_subtype.sql), then [`narrow_street_demo.sql`](../supabase/seed/narrow_street_demo.sql). Running `recurrence_places.sql` again deletes this case's places, so reload this case after it. It replaces Cra 7 #120-18 (a ramp case, 2026-11-28), which stays in the data.
 
-The next question shows as a button above the composer (`lib/demoScript.ts`); `?script=0` hides it, and a reload starts the flow again.
+The next question shows as a button above the composer (`lib/demoScript.ts`); **it is only the owner’s reminder: in a recorded run every question is typed, the button is never clicked** (owner, 2026-12-01). `?script=0` hides it, and a reload starts the flow again. The click-by-click run is in [demo-script.md](demo-script.md).
 
 | Step | Question | What to show |
 |---|---|---|
-| 1 | Can you walk me through what’s been happening here? | A spoken summary and the **calendar** straight away; the other views as links (**check whether the same vehicle comes back**: one lane per vehicle) |
+| 1 | Can you walk me through what’s been happening here? | A spoken summary and the **calendar** straight away; the other views as links (**check whether the same vehicle comes back**: one lane per vehicle). Point at a day, click it, click an action: the map follows (2026-12-01) |
 | 2 | What is around this recurrence? | The nearest places, on the map at once |
 | 3 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing, joined to the recurrence on the map |
-| 4 | Do you have any recommendations for solving this for good? | The thinking steps, three options; tap one to draw it, then create the case and send it |
-| 5 | When do parking obstruction incidents occur most frequently in La Candelaria? | The day's chart; the map zooms out to the locality |
+| 4 | Do you have any recommendations for solving this for good? | The thinking steps, three options; tap one to draw it, then create the case and send it (simulated) |
+| 5 | When do parking obstruction incidents occur most frequently in La Candelaria? | The day's chart; the recurrence closes, the question and answer open as a new investigation, and the map shows the locality (2026-12-01) |
 | 6 | Which parking obstruction recurrences need the most attention? | The ranked list |
 
 ### 🕰️ The history of a recurrence: ask the goal first (owner, 2026-11-30)
