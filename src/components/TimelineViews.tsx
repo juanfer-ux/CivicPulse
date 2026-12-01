@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Warning } from '@phosphor-icons/react'
 import { Plate } from '@/components/Plate'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { label } from '@/lib/incidents'
 import type { ProblemDetailData } from '@/lib/problems'
+import { pickReport, previewReports, useReportLink } from '@/lib/reportLink'
 import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
 import { tickLabel, type Timeline } from '@/lib/timeline'
 import { PEAKS, byDay, calendar, timeSummary, timelineData, type Action, type Report, type TimelineView } from '@/lib/timelineViews'
@@ -96,9 +97,24 @@ function TimeOfDay({ tl, reports, actions, color }: Props) {
 }
 
 const TONE = ['var(--neutral-800)', 'var(--cobalt-500)', 'var(--cobalt-300)', 'var(--cobalt-200)']
-/** A calendar, one column a week; a long history scrolls sideways. */
+/** A calendar, one column a week; a long history scrolls sideways. With its recurrence open it drives the map (owner, 2026-12-01): pointing at a day lights its reports, a click opens the first and a second click closes it; a click on an action lights the reports that followed it. The open report's day has a ring. */
 function Weeks({ reports, actions, color }: Props) {
   const c = calendar(reports, actions)
+  const link = useReportLink()
+  const live = new Set(link.ids)
+  const linked = reports.some((r) => live.has(r.id))
+  const [pointed, setPointed] = useState<number | null>(null)
+  const [pin, setPin] = useState<{ i: number; open: string | null } | null>(null) // the action whose reports are lit, until another report is opened or closed
+  const pinned = pin && pin.open === link.open ? pin.i : null
+  const lit = (i: number | null) => {
+    const cell = i === null ? undefined : c.cells[i]
+    return cell ? (cell.reports ? cell.ids : cell.followed).filter((id) => live.has(id)) : []
+  }
+  const preview = linked ? lit(pointed ?? pinned) : []
+  const key = preview.join()
+  useEffect(() => previewReports(key ? key.split(',') : []), [key])
+  useEffect(() => () => previewReports([]), [])
+  const followed = linked && pinned !== null ? new Set(c.cells[pinned]?.followed) : null
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-3">
@@ -106,13 +122,38 @@ function Weeks({ reports, actions, color }: Props) {
           {['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((d, i) => <span key={i} className="flex items-center">{d}</span>)}
         </div>
         <ScrollArea horizontal className="min-w-0 flex-1" viewportClassName="[&>div]:!block">
-          <div role="img" aria-label={c.text} className="grid grid-flow-col grid-rows-[repeat(7,20px)] gap-1" style={{ gridTemplateColumns: `repeat(${c.weeks}, minmax(14px, 1fr))` }}>
+          <div role={linked ? 'group' : 'img'} aria-label={c.text} className="grid grid-flow-col grid-rows-[repeat(7,20px)] gap-1 p-0.5" style={{ gridTemplateColumns: `repeat(${c.weeks}, minmax(14px, 1fr))` }}>
             {c.cells.map((cell, i) => {
               const text = [cell.reports ? `${cell.reports} ${cell.reports === 1 ? 'report' : 'reports'}` : null, ...cell.actions.map((a) => `${a.name} (${a.outcome})`)].filter(Boolean).join(' · ')
+              const mine = cell.ids.filter((id) => live.has(id))
+              const opened = linked && !!link.open && mine.includes(link.open)
+              const act = cell.actions.length > 0 && <Act color={color} />
+              const look = { background: TONE[Math.min(cell.reports, 3)] }
+              const title = text ? `${cell.date} · ${text}` : undefined
+              if (!linked || !(mine.length || (cell.actions.length && !cell.reports))) return <span key={i} className={`grid place-items-center rounded-[3px] ${followed && cell.reports ? 'opacity-40' : ''}`} style={look} title={title}>{act}</span>
+              const faded = !!followed && cell.reports > 0 && !mine.some((id) => followed.has(id))
               return (
-                <span key={i} className="grid place-items-center rounded-[3px]" style={{ background: TONE[Math.min(cell.reports, 3)] }} title={text ? `${cell.date} · ${text}` : undefined}>
-                  {cell.actions.length > 0 && <Act color={color} />}
-                </span>
+                <button
+                  key={i}
+                  type="button"
+                  className={`grid cursor-pointer place-items-center rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring ${opened || pinned === i ? 'ring-2 ring-(--neutral-100)' : 'hover:ring-1 hover:ring-(--neutral-300)'} ${faded ? 'opacity-40' : ''}`}
+                  style={look}
+                  title={title}
+                  aria-label={title}
+                  aria-pressed={mine.length ? opened : pinned === i}
+                  onPointerEnter={() => setPointed(i)}
+                  onPointerLeave={() => setPointed(null)}
+                  onFocus={() => setPointed(i)}
+                  onBlur={() => setPointed(null)}
+                  onKeyDown={(e) => e.key === 'Escape' && setPin(null)}
+                  onClick={() => {
+                    if (!mine.length) return setPin(pinned === i ? null : { i, open: link.open })
+                    setPin(null)
+                    pickReport(opened ? link.open! : mine[0])
+                  }}
+                >
+                  {act}
+                </button>
               )
             })}
           </div>

@@ -192,6 +192,8 @@ interface Props {
   selectedProblemId?: string | null
   /** A report of the open recurrence opened in its history (owner, 2026-11-09): its dot gets the ring, the other dots of the recurrence tone down; the camera does not move. */
   openReportId?: string | null
+  /** Reports of the open recurrence to light, its others dimmed (the conversation's calendar, owner 2026-12-01). */
+  previewIds?: string[]
   /** Locality code -> name, for the incident hover card. */
   localityName?: Map<number, string>
   onSelectProblem?: (id: string) => void
@@ -239,7 +241,7 @@ function answerStems(ids: string[], incidents: Incident[], have: Stem[], spots: 
   return [...have, ...hit.filter((i) => !seen.has(i.id)).slice(0, 200).map((i) => stemOf(i))]
 }
 
-export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots = NO_SPOTS, focusCode, zoomTo, onSelect, problems = NO_PROBLEMS, selectedProblemId = null, openReportId = null, localityName, onSelectProblem, onFlightEnd, dotStatusById = NO_DOTS, problemOfIncident, problemIncidentIds = NO_IDS, places = NO_PLACES, solution = null }: Props) {
+export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots = NO_SPOTS, focusCode, zoomTo, onSelect, problems = NO_PROBLEMS, selectedProblemId = null, openReportId = null, previewIds = NO_IDS, localityName, onSelectProblem, onFlightEnd, dotStatusById = NO_DOTS, problemOfIncident, problemIncidentIds = NO_IDS, places = NO_PLACES, solution = null }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const carsRef = useRef<{ id: string; lng: number; lat: number; status: string; kind: 'parking' | 'dumping' }[]>([]) // the 3D cars' places (parking recurrences)
@@ -257,6 +259,8 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   const incidentsRef = useRef(incidents)
   const highlightRef = useRef(highlightIds)
   highlightRef.current = highlightIds
+  const previewRef = useRef(previewIds)
+  previewRef.current = previewIds
   const spotsRef = useRef(spots)
   spotsRef.current = spots
   incidentsRef.current = incidents
@@ -626,7 +630,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
           }
           return withPlaces(looseStem.current ? [...answer, looseStem.current] : answer)
         },
-        dimDot: (d) => !d.id.startsWith('place:') && !!carSelRef.current && d.id !== selectedIdRef.current && d.pid !== carSelRef.current,
+        dimDot: (d) => !d.id.startsWith('place:') && !!carSelRef.current && (previewRef.current.length && d.pid === carSelRef.current ? !previewRef.current.includes(d.id) : d.id !== selectedIdRef.current && d.pid !== carSelRef.current),
         pinCanvas: (category, group, name) => (category.startsWith('place:') ? placePinCanvas(placeIcon(category.slice(6), group as PlaceKind), token('--neutral-900'), token('--neutral-100'), name) : pinCanvas(category, group as keyof typeof GROUPS)),
         dotsZoom: DOTS_ZOOM,
         selectedDot: () => selectedIdRef.current,
@@ -994,9 +998,9 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     map.triggerRepaint()
     map.setLayoutProperty('problem-markers', 'icon-image', problemImage(sel, hoverId))
     map.setLayoutProperty('problem-cars', 'icon-image', problemImage(sel, hoverId))
-    map.setPaintProperty('problem-incident-dots', 'circle-color', (sel ? (openReportId ? ['case', ['==', ['get', 'id'], openReportId], ['get', 'color'], ['get', 'dim']] : ['case', ['get', 'po'], ['get', 'color'], ['get', 'dim']]) : ['get', 'color']) as never)
+    map.setPaintProperty('problem-incident-dots', 'circle-color', (sel ? (previewIds.length ? ['case', ['in', ['get', 'id'], ['literal', previewIds]], ['get', 'color'], ['get', 'dim']] : openReportId ? ['case', ['==', ['get', 'id'], openReportId], ['get', 'color'], ['get', 'dim']] : ['case', ['get', 'po'], ['get', 'color'], ['get', 'dim']]) : ['get', 'color']) as never)
     for (const [id, { el }] of pulses.current) el.style.opacity = sel && id !== sel ? String(KEEP) : ''
-  }, [ready, selectedProblemId, selectedId, openReportId, problems, hoverId, problemOfIncident])
+  }, [ready, selectedProblemId, selectedId, openReportId, previewIds, problems, hoverId, problemOfIncident])
 
   // Test (owner, 2026-10-30): opening an incident flies the camera to it with GSAP, easing the centre and the zoom together; any touch of the map stops it. Closing it flies back to where the map was before (a conscious decision to leave it).
   const home = useRef<{ lng: number; lat: number; zoom: number; bearing: number } | null>(null)

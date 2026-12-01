@@ -43,7 +43,7 @@ export function SolutionCard({ id, facts = DEMO_FACTS, tone = 'bands', name = 'E
     </>
   )
   return (
-    <article className={`divide-y divide-(--neutral-700) overflow-hidden rounded-lg border text-body-sm text-(--neutral-200) ${selected ? 'border-(--neutral-600) bg-(--black)' : 'border-(--neutral-700)'}`}>
+    <article className={`divide-y divide-(--neutral-700) overflow-hidden rounded-lg border text-body-sm text-(--neutral-200) ${selected ? 'border-(--neutral-600) bg-(--black)' : 'border-(--neutral-700) bg-(--neutral-900)'}`}> {/* solid by default, so the panel's dot texture does not show through (owner, 2026-12-01) */}
       {onSelect ? (
         // The open option never changes on hover.
         <button type="button" aria-pressed={selected} aria-expanded={open} onClick={onSelect} className={`flex w-full cursor-pointer flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${selected ? '' : 'hover:bg-(--neutral-800)'}`}>{head}</button>

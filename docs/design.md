@@ -44,7 +44,7 @@
 
 **Stat Cards** follow the map column's width: 2 × 2 under 796 px, four in a row to 1,599, six from 1,600. The cards are 12 px apart and, in a row of four, at least 190 px (owner, 2026-11-30; the threshold was 900).
 
-> **Panel widths (2026-11-28):** map Filters 360 px, Overview and History 320 px each (2026-11-30; 330 and 331 before), Users panel 420 px. Map greys and Resolved blue: [foundations](design-system/foundations.md).
+> **Panel widths (2026-11-28):** map Filters 360 px, History and the AI modules column 360 px each (owner, 2026-12-01; 320 before), the incident’s Overview card 320 px (2026-11-30; 330 and 331 before), Users panel 420 px. Map greys and Resolved blue: [foundations](design-system/foundations.md).
 >
 > **Desktop screens in Figma are always 1880 × 1000 (owner, 2026-11-12).** The platform is mostly used on very large screens, so "desktop" means 1,880 px wide and above, and the other size is tablet (not designed yet; do not touch it until the owner says). Every new or changed desktop screen, frame, mock-up and screen documentation uses 1880 × 1000, never 1440 × 900. Frame names that still say "Desktop 1440" are old names. The code's `desk:` breakpoint (1,440 px) is unchanged for now.
 >
@@ -104,6 +104,8 @@ A new kind of answer that draws on the map must frame what it draws and release 
 The four Stat Card states, then chart options for the agent's answers (the current bars next to shadcn Chart, a BarList and a metric tile, on the same data): open `/#charts` (no sign-in; loaded only when opened).
 
 **Occurrences history rows (owner, 2026-11-07):** three columns: a square tile with the source's initials, the source with its reference below, the date with the 24 h time below; roomy rows with full-width `neutral-600` dividers and a left-aligned date. Chosen in `/#history` (no sign-in), which stays for the other options (`src/components/HistoryGallery.tsx`); the real card is `ProblemTimelineCard.tsx`.
+
+**The calendar drives the map (owner, 2026-12-01):** with its recurrence open, a day with reports is a button. Pointing at it or focusing it lights those reports on the map (the recurrence’s others dim, the camera stays); a click opens its first report like a click on the dot, a second click closes it. A click on an action lights the reports that followed it until the next action (Escape or a second click, or opening a report, ends it). The open report’s day has a 2 px `neutral-100` ring, with no hover change. Without that recurrence open the calendar is a picture.
 
 **Charts in the conversation (owner, 2026-11-15):** every chart or graph in an agent answer (donut, bar list, dot matrix, area, columns, numbered rows) is at most `--chart-max-w` wide, **480 px** (the content column is at most 840 px, since 2026-11-29), left-aligned (the recurrence timeline offered in an answer is the exception: it fills the column, owner 2026-11-30). One wrapper in `AnswerView` (`InvestigatePanel.tsx`) applies it to all of them; the value is a token in `src/index.css`. Figma: its Answer Chart components are 340 px wide, already under the 480 px cap.
 
