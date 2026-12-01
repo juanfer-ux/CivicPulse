@@ -1,3 +1,4 @@
+import { onPickReport, setReportLink, useReportLink } from '@/lib/reportLink'
 import type { PickedSolution } from '@/lib/solutions'
 import { titleCase } from '@/lib/titleCase'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -343,6 +344,11 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     setSelectedId(id)
     if (id) setCollapsed(false)
   }
+  // The calendar in the conversation opens and previews this recurrence's reports (owner, 2026-12-01), see lib/reportLink.ts
+  useEffect(() => setReportLink({ ids: selectedProblemId && !selectedId ? problemIncidentIds : [], open: openReportId }), [selectedProblemId, selectedId, problemIncidentIds, openReportId])
+  useEffect(() => onPickReport(select))
+  useEffect(() => () => setReportLink({ ids: [], open: null, preview: [] }), [])
+  const { preview } = useReportLink()
   const lastClose = useRef(closeCase)
   useEffect(() => {
     if (closeCase === lastClose.current) return
@@ -418,6 +424,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
         problemOfIncident={linked}
         selectedProblemId={selectedProblem?.id ?? null}
         openReportId={openReportId}
+        previewIds={preview}
         localityName={localityName}
         dotStatusById={dotStatusById}
         onSelectProblem={selectProblem}

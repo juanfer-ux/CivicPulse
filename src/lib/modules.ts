@@ -26,7 +26,7 @@ export const homeModules = (kind: 'recurrence' | 'incident', placed: Placed[], f
 export const modulesFor = (kind: 'recurrence' | 'incident') => (Object.keys(MODULES) as ModuleType[]).filter((t) => MODULES[t].about === 'any' || kind === 'recurrence')
 
 export const COLUMN_W = 360 // px: a column's width
-export const HISTORY_W = 320 // the same as the Overview card since 2026-11-30 (331 before); px: the right column while a recurrence is open (Figma History). The map controls and the X sit beside it (`--case-right` in index.css)
+export const HISTORY_W = 360 // owner, 2026-12-01, as the Filters panel (320 since 2026-11-30, 331 before); px: the right column while a recurrence is open (Figma History), and the AI modules column beside it. The map controls and the X sit beside it (`--case-right` in index.css)
 export const DOCK_GAP = 12
 export const OVERVIEW_W = 320 // (330 until 2026-11-30) px: the incident's Overview card, and the left docking column
 /** With the AI modules open the map gets at least this much (owner, 2026-11-28): room for the two buttons, both columns and the left docking column. The agent panel narrows to leave it. */

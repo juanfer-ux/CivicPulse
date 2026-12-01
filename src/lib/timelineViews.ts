@@ -32,7 +32,7 @@ export function timelineData(detail: ProblemDetailData, label: (code: string) =>
   const reports = detail.links
     .flatMap((l) => {
       const i = incidents.get(l.incident_id)
-      return i ? [{ ...when(i.occurred_at), reference: i.reference, plate: l.occurrence_id ? plates.get(l.occurrence_id) : undefined }] : []
+      return i ? [{ ...when(i.occurred_at), id: i.id, reference: i.reference, plate: l.occurrence_id ? plates.get(l.occurrence_id) : undefined }] : []
     })
     .sort((a, b) => a.at - b.at)
   const actions = detail.interventions
@@ -68,12 +68,21 @@ export function calendar(reports: Report[], actions: Action[]) {
   const first = Math.min(...days)
   const monday = first - ((new Date(first).getUTCDay() + 6) % 7) * DAY
   const weeks = Math.floor((Math.max(...days) - monday) / (7 * DAY)) + 1
+  /** The reports that followed an action, until the next one (the actions come in time order). */
+  const followedBy = (a: Action) => {
+    const next = actions[actions.indexOf(a) + 1]?.at ?? Infinity
+    return reports.filter((r) => r.at > a.at && r.at <= next).map((r) => r.id)
+  }
   const cells = Array.from({ length: weeks * 7 }, (_, i) => {
     const t = monday + i * DAY
+    const that = reports.filter((r) => utc(r.day) === t)
+    const done = actions.filter((a) => utc(a.day) === t)
     return {
       date: new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }),
-      reports: reports.filter((r) => utc(r.day) === t).length,
-      actions: actions.filter((a) => utc(a.day) === t),
+      reports: that.length,
+      ids: that.map((r) => r.id),
+      actions: done,
+      followed: done.flatMap(followedBy),
     }
   })
   const reportDays = byDay(reports)

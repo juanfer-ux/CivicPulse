@@ -16,7 +16,7 @@ export function OverviewChartGallery() {
         {OVERVIEW_DEMO.map((r) => {
           const status = r.status as ProblemStatus
           return (
-            <figure key={r.address} className="flex w-[320px] shrink-0 flex-col gap-3 border-l border-(--neutral-500) bg-(--neutral-900) p-4">
+            <figure key={r.address} className="flex w-[360px] shrink-0 flex-col gap-3 border-l border-(--neutral-500) bg-(--neutral-900) p-4">
               <figcaption className="flex flex-col gap-0.5">
                 <span className="text-subtitle text-(--fg-emphasis)">{r.address}</span>
                 <span className="text-caption text-(--fg-tertiary)">{r.category === 'parking' ? 'Parking' : 'Dumping'} · {PROBLEM_STATUS[status].label}</span>
