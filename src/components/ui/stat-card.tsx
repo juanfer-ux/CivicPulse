@@ -50,7 +50,7 @@ export function StatCard({ label, value, trend, selected, onClick, series }: { l
       </span>
       <span className="flex items-center gap-6 py-1.5"> {/* Figma Data (owner's Figma, 2026-11-30): centered, 24 px between the number column and the graph, 6 px above and under, 6 px under the header; the number with "Reports" 6 px under it, a 40 px graph */}
           <span className="flex flex-1 basis-0 flex-col gap-1.5">
-            <span className="font-display-semi text-stat text-(--fg-emphasis) desk:max-large:text-stat-md xlarge:text-stat-lg">{value}</span> {/* size / line (owner, 2026-11-30): Standard 28/22, Large 32/24, Extra large 36/28; under the desktop sizes 32/24 */}
+            <span className="font-display-semi text-stat text-(--fg-emphasis) desk:max-large:text-stat-md xlarge:text-stat-lg">{value}</span> {/* size / line (owner, 2026-11-30): Standard 24/16, Large 28/20, Extra large 32/24 (2026-12-01); under the desktop sizes 28/20 */}
             <span className="px-px text-caption text-(--fg-secondary)">Reports</span> {/* Figma wraps the label in a frame with 1 px at each side */}
           </span>
           {series && (
