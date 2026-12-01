@@ -1,4 +1,5 @@
-import { useState, type RefObject } from 'react'
+import { useState, type ReactNode, type RefObject } from 'react'
+import { CategoryMatch } from '@/components/CategoryMatch'
 import { ArrowsClockwise, CarSimple, Check, CircleHalf, Clock, PaperPlaneTilt, Prohibit, Question, Trash, UserCheck, type Icon } from '@phosphor-icons/react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { MediaGallery } from '@/components/MediaGallery'
@@ -80,13 +81,13 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           {() => <div className="flex flex-col gap-5 bg-(--black) px-5 pt-4 pb-5"> {/* Figma Opened Report (2026-11-28, latest): the photo, then the facts only (no description, no media note), Source first, a line between rows */}
             <MediaGallery incidentId={i.id} carousel />
             <dl className="flex flex-col gap-5 p-1 text-meta">
-              {[
+              {([
                 ['Source', source],
                 ['Vehicle', label(i.vehicle_type)],
                 ['Validation', label(i.validation_status)],
-                ['AI', `${i.ai_classification} (${Math.round((i.ai_confidence ?? 0) * 100)}% confidence)`],
+                ['Category match', <><CategoryMatch confidence={i.ai_confidence} /> · {i.ai_classification}</>],
                 ...(i.outcome ? [['Outcome', i.outcome]] : []),
-              ].map(([term, value]) => (
+              ] as [string, ReactNode][]).map(([term, value]) => (
                 <div key={term} className="relative flex gap-3 not-first:before:absolute not-first:before:inset-x-0 not-first:before:-top-2.5 not-first:before:border-t not-first:before:border-(--neutral-700)"> {/* Figma: 10 px, the line (no height), 10 px */}
                   <dt className="w-[66px] shrink-0 text-(--fg-tertiary)">{term}</dt>
                   <dd className="min-w-0 flex-1 text-(--fg-primary)">{value}</dd>

@@ -17,6 +17,7 @@ import { MediaGallery } from '@/components/MediaGallery'
 import { CaseActions, CaseHeader, HEADER, IncidentOverview, ProblemDetail } from '@/components/ProblemDetail'
 import { ProblemTimelineCard } from '@/components/ProblemTimelineCard'
 import { Badge } from '@/components/ui/badge'
+import { CategoryMatch } from '@/components/CategoryMatch'
 import { MapTypeChips, NO_FILTERS, type Filters } from '@/components/FilterBar'
 import { FiltersPanel, filterCount } from '@/components/FiltersPanel'
 import { facetCounts, statusHides, type FacetRow } from '@/lib/facets'
@@ -614,9 +615,9 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
           <dd className="text-foreground">{categoryName ?? label(incident.category)}</dd>
           <dt>Vehicle</dt>
           <dd className="text-foreground">{label(incident.vehicle_type)}</dd>
-          <dt>AI</dt>
+          <dt>AI category match</dt>
           <dd className="text-foreground">
-            {incident.ai_classification} ({Math.round((incident.ai_confidence ?? 0) * 100)}% confidence)
+            <CategoryMatch confidence={incident.ai_confidence} /> · {incident.ai_classification}
           </dd>
           <dt>Validation</dt>
           <dd className="text-foreground">{label(incident.validation_status)}</dd>

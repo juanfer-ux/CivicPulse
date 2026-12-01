@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
 import { MediaGallery } from '@/components/MediaGallery'
 import { Badge } from '@/components/ui/badge'
+import { CategoryMatch } from '@/components/CategoryMatch'
 import { IncidentStatusPill } from '@/components/IncidentStatusPill'
 import { groupOf, label, type Incident } from '@/lib/incidents'
 import type { ProblemRow, ProblemEvent } from '@/lib/problems'
@@ -159,7 +160,7 @@ export function OverviewRows({ rows, closed, flush, tight, weight = 'fill' }: { 
 }
 
 /** The four fact tiles of an Overview card, two by two: a number is `big`, words are `body-strong`. `compact` is the recurrence overview (owner's Figma, 2026-11-30): the number 18 / 20, 4 px under its label, 10 × 12 px inside, no side padding around the grid. */
-function OverviewTiles({ tiles, compact }: { tiles: { label: string; value: string; big?: boolean; note?: string }[]; compact?: boolean }) {
+function OverviewTiles({ tiles, compact }: { tiles: { label: string; value: ReactNode; big?: boolean; note?: string }[]; compact?: boolean }) {
   const big = compact ? 'font-display-semi text-[18px] leading-5 tracking-[-0.02em] [font-weight:600]' : 'font-display-semi text-stat text-[24px]! leading-7!'
   return (
     <dl className={`grid grid-cols-2 gap-1 ${compact ? 'py-1' : 'p-1'}`}>
@@ -208,7 +209,7 @@ export function IncidentOverview({ incident, localityName }: { incident: Inciden
           { Icon: VEHICLE_ICON[incident.vehicle_type] ?? SteeringWheel, label: 'Vehicle', value: label(incident.vehicle_type) },
         ]} />
         <OverviewTiles tiles={[
-          { label: 'AI confidence', value: incident.ai_confidence == null ? '-' : `${Math.round(incident.ai_confidence * 100)} %`, big: true, note: incident.ai_classification ?? undefined },
+          { label: 'AI category match', value: <CategoryMatch confidence={incident.ai_confidence} />, note: incident.ai_classification ?? undefined },
           { label: 'Validation', value: label(incident.validation_status) },
         ]} />
       </div>

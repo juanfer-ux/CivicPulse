@@ -19,7 +19,7 @@ const useAgentWidth = () => useState<number | null>(null)
 export default function App() {
   const [agentW, setAgentW] = useAgentWidth()
   const [vw, setVw] = useState(window.innerWidth)
-  const [sidebarW, setSidebarW] = useState(0) // the sidebar's width right now (0 collapsed): the agent panel leaves the map at least 45 % of the viewport
+  const [sidebarW, setSidebarW] = useState(0) // the sidebar's width right now (0 collapsed): the agent panel leaves the map at least half the viewport
   useEffect(() => {
     const on = () => {
       setVw(window.innerWidth)

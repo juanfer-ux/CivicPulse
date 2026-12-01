@@ -583,7 +583,7 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
   })
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-sidebar-collapsed', collapsed) // the agent panel's rail shows only while this is set
-    document.documentElement.style.setProperty('--sidebar-now', `${collapsed ? 0 : width}px`) // read by App: the agent panel's maximum leaves the map 45 % of the viewport
+    document.documentElement.style.setProperty('--sidebar-now', `${collapsed ? 0 : width}px`) // read by App: the agent panel's maximum leaves the map half the viewport
     window.dispatchEvent(new Event('sidebar-now'))
   }, [collapsed, width])
   // At any width (owner, 2026-11-23; before, 1,600 px or below with the agent panel open): opening the filters collapses an expanded sidebar, and closing them (or applying) brings it back as it was, only if the filters collapsed it.

@@ -1,3 +1,4 @@
+import { CategoryMatch } from '@/components/CategoryMatch'
 import { stats } from '@/components/ProblemDetail'
 import type { Incident } from '@/lib/incidents'
 import type { Shape } from '@/lib/modules'
@@ -6,7 +7,7 @@ import type { ProblemRow } from '@/lib/problems'
 const label = (s: string) => s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
 /** An incident's own numbers, all read from its row (no new data): the AI's confidence, how long after it happened it was reported, its validation and its status. */
 const incidentStats = (i: Incident) => [
-  { label: 'AI confidence', value: i.ai_confidence == null ? '-' : `${Math.round(i.ai_confidence * 100)} %` },
+  { label: 'AI category match', value: <CategoryMatch confidence={i.ai_confidence} /> },
   { label: 'Reported after', value: `${Math.max(0, Math.round((new Date(i.reported_at).getTime() - new Date(i.occurred_at).getTime()) / 3600000))} h` },
   { label: 'Validation', value: label(i.validation_status) },
   { label: 'Status', value: label(i.status) },

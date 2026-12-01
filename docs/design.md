@@ -34,7 +34,7 @@
 | Stat Card number, size / line | `stat-md` (24 / 16) | `stat` (28 / 20) | `stat-lg` (32 / 24) |
 | Landing headline ("Here’s what’s happening"), size / line | `headline-md` (24 / 22) | `headline` (28 / 24) | `headline-lg` (32 / 28) |
 
-**The panel is never over 45 % of the window** (owner, 2026-11-30: 893 px at 1,624 was “way too wide”), so the map and sidebar always have the other 55 %: 648 at 1,440, 730 at 1,624, 846 at 1,880, 1,100 from about 2,445. The table is the second limit. Under about 2,000 px the maximum is below the 900 px drag minimum, so the handle cannot change the width there.
+**The panel is never over 40 % of the window, and the map keeps at least 50 %** (owner, 2026-12-01; 45 % and 45 % from 2026-11-30, when 893 px at 1,624 was “way too wide”). With the sidebar collapsed: 576 at 1,440, 649 at 1,624, 752 at 1,880, 1,024 at 2,560, 1,250 from 3,125. With the sidebar open the panel and the sidebar share half the window (640 at 1,880 beside 300 px). The panel never goes under 480, even if that leaves the map less than 50 % (1,440 with the sidebar open). The table above is the second limit. Under about 2,250 px the maximum is below the 900 px drag minimum, so the handle cannot change the width there.
 
 **The sidebar starts collapsed** on every load (owner, 2026-11-30; expanded before).
 
