@@ -1,0 +1,136 @@
+import { useMemo } from 'react'
+import { Warning } from '@phosphor-icons/react'
+import { Plate } from '@/components/Plate'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { label } from '@/lib/incidents'
+import type { ProblemDetailData } from '@/lib/problems'
+import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
+import { tickLabel, type Timeline } from '@/lib/timeline'
+import { PEAKS, byDay, calendar, timeSummary, timelineData, type Action, type Report, type TimelineView } from '@/lib/timelineViews'
+
+/** The three views of a recurrence's history (owner, 2026-11-30, picked from `/#timeline-options`), in the answer charts' cobalt shades; plates as History draws them, actions as the recurrence's triangle in its status color. The caller puts one in the chart box and says what it shows (`timelineTalk`). */
+
+const Act = ({ color, title }: { color: string; title?: string }) => (
+  <span title={title} className="grid place-items-center">
+    <Warning weight="fill" className="size-4" style={{ color }} aria-hidden />
+  </span>
+)
+const actionText = (a: Action) => `${a.date} · ${a.name} · ${a.agency} · Outcome: ${a.outcome}`
+
+/** Where a moment sits across a plot, in %. */
+const across = (tl: Timeline) => (t: number) => ((t - tl.domain[0]) / (tl.domain[1] - tl.domain[0])) * 100
+/** The actions under a plot, then the dates; indented like the plot above. */
+function Under({ tl, actions, color }: { tl: Timeline; actions: Action[]; color: string }) {
+  const x = across(tl)
+  return (
+    <div className="mr-6 ml-24">
+      <div className="relative h-5">
+        {actions.map((a) => <span key={a.id} className="absolute -translate-x-1/2" style={{ left: `${x(a.at)}%` }}><Act color={color} title={actionText(a)} /></span>)}
+      </div>
+      <div className="relative h-5 text-body-sm text-(--fg-secondary)" aria-hidden>
+        {tl.ticks.map((t) => <span key={t} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${x(t)}%` }}>{tickLabel(t, tl.mode, tl.withYear)}</span>)}
+      </div>
+    </div>
+  )
+}
+const ActionLines = ({ tl, actions, color }: { tl: Timeline; actions: Action[]; color: string }) => actions.map((a) => <span key={a.id} className="absolute inset-y-0 border-l border-dashed opacity-60" style={{ left: `${across(tl)(a.at)}%`, borderColor: color }} aria-hidden />)
+
+type Props = { tl: Timeline; reports: Report[]; actions: Action[]; color: string }
+
+/** One row per vehicle, one mark per day it was reported. */
+function Vehicles({ tl, reports, actions, color }: Props) {
+  const x = across(tl)
+  if (!tl.vehicles.length) return <p className="text-meta text-muted-foreground">No plates are recorded for this recurrence.</p>
+  return (
+    <div className="flex flex-col gap-3">
+      <ScrollArea viewportClassName="max-h-[320px] [&>div]:!block">
+        <div className="relative flex flex-col">
+          <div className="pointer-events-none absolute inset-y-0 right-6 left-24"><ActionLines tl={tl} actions={actions} color={color} /></div>
+          {tl.vehicles.map((v) => (
+            <div key={v.plate} className="flex h-7 items-center gap-3 rounded-sm hover:bg-(--neutral-800)">
+              <span className="w-[84px] shrink-0"><Plate p={v.plate} /></span>
+              <span className="relative mr-6 h-full flex-1 after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-(--neutral-700)">
+                {byDay(reports.filter((r) => r.plate === v.plate)).map((day) => {
+                  const text = `${v.plate} · ${day[0].date} · ${day.map((r) => r.clock).join(', ')}`
+                  return <span key={day[0].day} role="img" aria-label={text} title={text} className="absolute top-1/2 z-10 flex h-4 min-w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-(--cobalt-200) px-1 text-caption-sm-strong text-(--neutral-900)" style={{ left: `${x(day[0].at)}%` }}>{day.length}</span>
+                })}
+              </span>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+      <Under tl={tl} actions={actions} color={color} />
+    </div>
+  )
+}
+
+/** The date across, the time of day down. */
+function TimeOfDay({ tl, reports, actions, color }: Props) {
+  const x = across(tl)
+  const summary = timeSummary(reports)
+  const lo = Math.max(0, Math.floor(Math.min(24, ...reports.map((r) => r.hour))) - 1)
+  const hi = Math.min(24, Math.ceil(Math.max(0, ...reports.map((r) => r.hour))) + 1)
+  const y = (h: number) => ((h - lo) / (hi - lo || 1)) * 100
+  const step = hi - lo > 12 ? 4 : 2
+  const hours = Array.from({ length: 25 }, (_, h) => h).filter((h) => h % step === 0 && h > lo && h < hi)
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="mr-6 flex gap-3" role="img" aria-label={summary.text}>
+        <div className="relative h-56 w-[84px] shrink-0 text-body-sm text-(--fg-secondary)" aria-hidden>
+          {hours.map((h) => <span key={h} className="absolute right-0 -translate-y-1/2" style={{ top: `${y(h)}%` }}>{h}:00</span>)}
+        </div>
+        <div className="relative h-56 flex-1 overflow-hidden">
+          {hours.map((h) => <span key={h} className="absolute inset-x-0 border-t border-(--neutral-700)" style={{ top: `${y(h)}%` }} aria-hidden />)}
+          {summary.peaked && PEAKS.filter((p) => p.to > lo && p.from < hi).map((p) => (
+            <span key={p.name} className="absolute inset-x-0 rounded-sm bg-(--cobalt-400)/15" style={{ top: `${y(Math.max(lo, p.from))}%`, height: `${y(Math.min(hi, p.to)) - y(Math.max(lo, p.from))}%` }}>
+              <span className="absolute top-1 right-2 text-caption text-(--fg-secondary)">{p.name}</span>
+            </span>
+          ))}
+          <ActionLines tl={tl} actions={actions} color={color} />
+          {reports.map((r) => <span key={r.reference} className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--cobalt-200) ring-2 ring-(--neutral-900)" style={{ left: `${x(r.at)}%`, top: `${y(r.hour)}%` }} title={`${r.reference}${r.plate ? ` · ${r.plate}` : ''} · ${r.date}, ${r.clock}`} />)}
+        </div>
+      </div>
+      <Under tl={tl} actions={actions} color={color} />
+    </div>
+  )
+}
+
+const TONE = ['var(--neutral-800)', 'var(--cobalt-500)', 'var(--cobalt-300)', 'var(--cobalt-200)']
+/** A calendar, one column a week; a long history scrolls sideways. */
+function Weeks({ reports, actions, color }: Props) {
+  const c = calendar(reports, actions)
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-3">
+        <div className="grid grid-rows-[repeat(7,20px)] gap-1 text-caption text-(--fg-tertiary)" aria-hidden>
+          {['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((d, i) => <span key={i} className="flex items-center">{d}</span>)}
+        </div>
+        <ScrollArea horizontal className="min-w-0 flex-1" viewportClassName="[&>div]:!block">
+          <div role="img" aria-label={c.text} className="grid grid-flow-col grid-rows-[repeat(7,20px)] gap-1" style={{ gridTemplateColumns: `repeat(${c.weeks}, minmax(14px, 1fr))` }}>
+            {c.cells.map((cell, i) => {
+              const text = [cell.reports ? `${cell.reports} ${cell.reports === 1 ? 'report' : 'reports'}` : null, ...cell.actions.map((a) => `${a.name} (${a.outcome})`)].filter(Boolean).join(' · ')
+              return (
+                <span key={i} className="grid place-items-center rounded-[3px]" style={{ background: TONE[Math.min(cell.reports, 3)] }} title={text ? `${cell.date} · ${text}` : undefined}>
+                  {cell.actions.length > 0 && <Act color={color} />}
+                </span>
+              )
+            })}
+          </div>
+        </ScrollArea>
+      </div>
+      <ul className="flex items-center gap-4 text-meta text-muted-foreground">
+        {[1, 2, 3].map((n) => <li key={n} className="flex items-center gap-2"><span className="size-3 rounded-[3px]" style={{ background: TONE[n] }} />{n === 3 ? '3 or more reports' : n === 1 ? '1 report' : '2 reports'}</li>)}
+        <li className="flex items-center gap-2"><Act color={color} />Action</li>
+      </ul>
+    </div>
+  )
+}
+
+const VIEWS = { vehicles: Vehicles, time: TimeOfDay, calendar: Weeks }
+
+export function TimelineViewChart({ detail, status, view }: { detail: ProblemDetailData; status: ProblemStatus; view: TimelineView }) {
+  const data = useMemo(() => timelineData(detail, label), [detail])
+  const View = VIEWS[view]
+  if (!data.reports.length) return <p className="text-meta text-muted-foreground">No history yet.</p>
+  return <View {...data} color={`var(${PROBLEM_STATUS[status].token})`} />
+}

@@ -5,7 +5,8 @@ import { Card } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { HistoryColumn } from '@/components/HistoryColumn'
 import { ProblemTimeline } from '@/components/ProblemTimeline'
-import { HEADER } from '@/components/ProblemDetail'
+import { HEADER, HistoryOverview } from '@/components/ProblemDetail'
+import { TrendSection } from '@/components/TrendSection'
 import type { ProblemDetailData, ProblemRow } from '@/lib/problems'
 
 /**
@@ -38,8 +39,12 @@ export function ProblemTimelineCard({ problem, detail, onSelectIncident, openRep
     </Card>
     )}
     <PortalTo target={inSlot ? rightSlot : null}>
-    <Card role="region" aria-label="History" data-float={M3 && !inSlot ? 'right' : undefined} className={`gap-4 overflow-hidden bg-card/95 py-0 ${inSlot ? 'desk:pointer-events-auto desk:h-full desk:w-full' : M3 ? 'desk:absolute desk:bottom-(--map-pad) desk:right-(--col-right) desk:top-[calc(var(--map-pad)+var(--banner-offset,0px))] desk:z-20 desk:w-[331px]' : 'desk:h-full desk:w-[calc((100%-0.75rem)*0.4)] desk:shrink-0'} ${M3 ? `desk:rounded-none desk:border-0 ${inSlot ? '' : 'desk:border-l desk:border-l-(--neutral-500)'} desk:bg-(--neutral-900) desk:gap-0 py-0` : 'desk:rounded-lg desk:border desk:border-(--neutral-900) desk:bg-(--neutral-800) p-4'}`}> {/* Figma History (owner 2026-11-25): node 1418:7408 now: 331 px (326 until 2026-11-28), `neutral-900`, a 1 px `neutral-500` line at the left, no padding of its own, so the list reaches the bottom (32 px until 2026-11-28), the search row and the list bring their own spacing; each part sets its own side space, so the scrollbar sits on the edge */}
-    <HistoryColumn key={problem.id} onHide={onHide} category={problem.category} status={problem.status} detail={detail} openReportId={openReportId} onSelectIncident={onSelectIncident} focus={focus} viewport={list} />
+    <Card role="region" aria-label="History" data-float={M3 && !inSlot ? 'right' : undefined} className={`gap-4 overflow-hidden bg-card/95 py-0 ${inSlot ? 'desk:pointer-events-auto desk:h-full desk:w-full' : M3 ? 'desk:absolute desk:bottom-(--map-pad) desk:right-(--col-right) desk:top-[calc(var(--map-pad)+var(--banner-offset,0px))] desk:z-20 desk:w-[320px]' : 'desk:h-full desk:w-[calc((100%-0.75rem)*0.4)] desk:shrink-0'} ${M3 ? `desk:rounded-none desk:border-0 ${inSlot ? '' : 'desk:border-l desk:border-l-(--neutral-500)'} desk:bg-(--neutral-900) desk:gap-0 py-0` : 'desk:rounded-lg desk:border desk:border-(--neutral-900) desk:bg-(--neutral-800) p-4'}`}> {/* Figma History (owner 2026-11-25): node 1418:7408 now: 320 px, like the Overview card (owner, 2026-11-30; 331, and 326 until 2026-11-28), `neutral-900`, a 1 px `neutral-500` line at the left, no padding of its own, so the list reaches the bottom (32 px until 2026-11-28), the search row and the list bring their own spacing; each part sets its own side space, so the scrollbar sits on the edge */}
+    <HistoryColumn key={problem.id} onHide={onHide}
+      above={[
+        { id: 'overview', title: 'Overview', icon: 'history', body: <HistoryOverview problem={problem} newest={detail?.incidents.at(-1)} event={detail?.events.filter((e) => e.kind === 'resolved' || e.kind === 'reopened').sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)} /> },
+        { id: 'trend', title: 'Trend', icon: 'chart', body: <TrendSection detail={detail} status={problem.status} /> },
+      ]} category={problem.category} status={problem.status} detail={detail} openReportId={openReportId} onSelectIncident={onSelectIncident} focus={focus} viewport={list} />
     </Card>
     </PortalTo>
     </div>

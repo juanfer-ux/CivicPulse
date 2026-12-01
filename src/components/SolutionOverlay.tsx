@@ -9,9 +9,9 @@ import { token } from '@/lib/tokens'
 const ICONS = { 'no-parking': Prohibit, posts: Barricade, patrol: PoliceCar, 'car-park': LetterCircleP }
 // eslint-disable-next-line react-refresh/only-export-components
 export const LOOKS = {
-  neutral: { name: 'Soft neutral', kerb: '--neutral-200', post: '--neutral-200', link: '--neutral-200', fill: '--neutral-900', ink: '--neutral-100' },
-  cobalt: { name: 'Cobalt = proposed', kerb: '--cobalt-200', post: '--cobalt-200', link: '--cobalt-200', fill: '--cobalt-400', ink: '--neutral-100' },
-  street: { name: 'Street colors', kerb: '--yellow-300', post: '--neutral-100', link: '--cobalt-200', fill: '--neutral-900', ink: '--neutral-100' },
+  neutral: { name: 'Soft neutral', kerb: '--neutral-200', post: '--neutral-200', link: '--neutral-200' },
+  cobalt: { name: 'Cobalt = proposed', kerb: '--cobalt-200', post: '--cobalt-200', link: '--cobalt-200' },
+  street: { name: 'Street colors', kerb: '--yellow-300', post: '--neutral-100', link: '--cobalt-200' },
 }
 export type Look = keyof typeof LOOKS
 export type Motion = 'order' | 'flow' | 'still'
@@ -86,14 +86,13 @@ export function SolutionOverlay({ map, id, look = 'neutral', motion = 'flow', la
     }
   }, [map, id, look, motion, both, run])
 
-  const c = LOOKS[look]
   return pins.map(({ el, pin }, i) => {
     const Icon = ICONS[pin.icon]
     return createPortal(
       <div key={`${id}-${run}-${motion}`} className={`pointer-events-none flex flex-col items-center ${motion === 'still' ? '' : 'sx-pop'}`} style={{ animationDelay: `${0.4 + i * 0.25}s` }}>
         {labels && pin.label && <span className="mb-1 rounded-sm bg-(--black) px-1.5 py-0.5 text-caption-medium whitespace-nowrap text-(--neutral-100)">{pin.label}</span>}
-        <span className="grid size-[30px] place-items-center rounded-[2px]" style={{ background: `var(${pin.icon === 'car-park' ? '--blue-700' : c.fill})` }}> {/* a car park's square is `blue-700` in every look (owner, 2026-11-30) */}<Icon weight="fill" size={16} color={`var(${c.ink})`} /></span>
-        <span className={`w-px bg-(--neutral-200) opacity-60 ${pin.icon === 'patrol' ? 'h-14' : 'h-4'}`} />
+        <span className="grid size-[30px] place-items-center rounded-[8px] bg-(--black) text-(--brand-primary)"><Icon weight="fill" size={16} /></span> {/* one look for every kind (owner's Figma Solution Marker, 2026-11-30, latest): `black`, 8 px corners, `brand-primary` icon, `neutral-100` stem */}
+        <span className={`w-px bg-(--neutral-100) ${pin.icon === 'patrol' ? 'h-14' : 'h-4'}`} />
       </div>,
       el,
       `${i}`,

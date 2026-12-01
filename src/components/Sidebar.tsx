@@ -26,7 +26,7 @@ export type SidebarIncident = { id: string; title: string; category?: string; ad
 export type ChatItems = { title: string; ids: string[] }[]
 /** What is open on the map (a click there or in this menu): its row is the highlighted one. */
 export type SidebarSelection = { kind: 'recurrence' | 'incident'; id: string }
-type Chats = { agentOff?: boolean; onToggleAgent?: () => void; chats: Chat[]; activeId: number; exploring?: boolean; onPick: (id: number) => void; onNew: () => void; cases: Chat[]; onNewCase: () => void; chatItems?: ChatItems; pinnedIds?: Set<string>; ongoingIds?: string[]; recurrences?: SidebarRecurrence[]; incidents?: SidebarIncident[]; onOpenRecurrence?: (id: string) => void; onOpenIncident?: (id: string) => void; selected?: SidebarSelection | null }
+type Chats = { chats: Chat[]; activeId: number; exploring?: boolean; onPick: (id: number) => void; onNew: () => void; cases: Chat[]; onNewCase: () => void; chatItems?: ChatItems; pinnedIds?: Set<string>; ongoingIds?: string[]; recurrences?: SidebarRecurrence[]; incidents?: SidebarIncident[]; onOpenRecurrence?: (id: string) => void; onOpenIncident?: (id: string) => void; selected?: SidebarSelection | null }
 
 /** The Recurrences list keeps the demo's three recurrences (owner, 2026-11-23: opening another one on the map used to push the yellow Monitoring row out, because the list shows the three most recently updated): the three newest of `pinnedIds`, always, plus the recurrence that is open when it is not one of them. Without `pinnedIds` the list is the three most recently updated, as before. */
 export function shownRecurrences<T extends { id: string | number; updated?: number }>(items: T[], pinned: Set<string> | undefined, openId: string | null, ongoing: string[] = []): T[] {
@@ -332,7 +332,7 @@ function SidebarResizer({ width, onChange }: { width: number; onChange: (px: num
 }
 
 const COLLAPSED_W = 0 // collapsed, the sidebar disappears (owner, 2026-11-17): the agent panel's header shows the logo and the expand button instead; it was a 60 px rail (56 and 64 before)
-/** The sidebar always starts expanded (owner, 2026-11-19; it started collapsed from 2026-11-16, and before that collapsed under 1,800 px or by what was saved in this browser). Dropping under 1,800 px while open collapses it, and growing back to 1,800 px or more opens it again (owner, 2026-11-23), but only if the resize collapsed it; the toggle stays the person's own choice. */
+/** The sidebar always starts collapsed (owner, 2026-11-30; it started expanded from 2026-11-19, collapsed from 2026-11-16, and before that followed the width or what was saved in this browser). Dropping under 1,800 px while open collapses it, and growing back to 1,800 px or more opens it again (owner, 2026-11-23), but only if the resize collapsed it; the toggle stays the person's own choice. */
 const NARROW = `(max-width: ${LARGE - 0.02}px)`
 
 /** The logo. The expand button is not here any more: collapsed, it is in the agent panel's title row, left of "Explore" (owner, 2026-11-17; before, the logo mark swapped for it on hover). */
@@ -440,10 +440,10 @@ function Menu_({ collapsed, chats, activeId, exploring, onPick, onNew, cases, on
                 <div className="flex flex-col gap-0.5 px-1">
                 {/* Explore takes you to the agent's landing (owner, 2026-11-05): a fresh empty investigation, and the map clears the last answer. An empty one already open is reused, so clicking it twice adds nothing. */}
                 <Button variant="ghost" aria-current={act.kind === 'explore' ? 'page' : undefined} className={`h-11 w-full rounded-md justify-start gap-1.5 px-[5px] text-body-sm-medium text-(--fg-primary) ${act.kind === 'explore' ? 'bg-(--neutral-900) hover:bg-(--neutral-900)' : 'hover:bg-(--neutral-600)'}`} onClick={pickRow({ kind: 'explore' }, onNew)}>
-                  <span className="grid size-6 shrink-0 place-items-center" aria-hidden><StarFour weight="regular" className="size-[18.3px] text-(--neutral-200)" /></span>
+                  <span className="grid size-6 shrink-0 place-items-center" aria-hidden><StarFour weight="regular" className="size-5 text-(--neutral-200)" /></span>
                   New investigation
                 </Button>
-                {/* Cases (owner's Figma, 2026-11-30): where the case reports of recurrences will live; nowhere to go yet, so it does nothing and says so. Open folder icon (owner's choice; Figma still draws the star). */}
+                {/* Cases (owner's Figma, 2026-11-30): where the case reports of recurrences will live; nowhere to go yet, so it does nothing and says so. Open folder icon (owner's choice). Both rows' icons are 20 px (owner, 2026-11-30; the star was 18.3). */}
                 <Button variant="ghost" aria-disabled="true" title="Cases: not built yet" className="h-11 w-full cursor-default rounded-md justify-start gap-1.5 px-[5px] text-body-sm-medium text-(--fg-primary) hover:bg-transparent">
                   <span className="grid size-6 shrink-0 place-items-center" aria-hidden><FolderOpen weight="regular" className="size-5 text-(--neutral-200)" /></span>
                   Cases
@@ -512,10 +512,10 @@ function Menu_({ collapsed, chats, activeId, exploring, onPick, onNew, cases, on
 }
 
 export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // initialCollapsed only lets the tests choose
-  const [collapsed, setCollapsed] = useState(props.initialCollapsed ?? false)
+  const [collapsed, setCollapsed] = useState(props.initialCollapsed ?? true)
   const [open, setOpen] = useState(false)
 
-  // Peek (owner, 2026-11-30): pointing at the collapsed logo shows the whole sidebar over the agent panel, without moving anything; leaving it puts it away. `floating` stays on until it has slid out.
+  // Peek (owner, 2026-11-30): pointing at the collapsed logo shows the whole sidebar over the agent panel, without moving anything, always 300 px wide (owner, the same day; it had the window's width, 260 to 320); leaving it puts it away. `floating` stays on until it has slid out.
   const [peek, setPeek] = useState(false)
   const [floating, setFloating] = useState(false)
   const leaving = useRef<number | undefined>(undefined)
@@ -530,11 +530,11 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   }, [peek])
-  const shown = collapsed && !peek ? COLLAPSED_W : null // null: the sidebar's own width
+  const shown = collapsed && !peek ? COLLAPSED_W : null // null: the menu's width, `menuW`
 
   // Resizing the window (owner, 2026-11-23): dropping under 1,800 px collapses an open sidebar, and growing back to 1,800 px or more opens it again at its own width, but only if the resize collapsed it; one the person collapsed (or expanded) themselves stays as they left it.
-  const live = useRef({ collapsed, agentOff: props.agentOff })
-  live.current = { collapsed, agentOff: props.agentOff }
+  const live = useRef({ collapsed })
+  live.current = { collapsed }
   const auto = useRef(false)
   useEffect(() => {
     const mq = window.matchMedia?.(NARROW) // jsdom (the tests) has no matchMedia
@@ -564,12 +564,13 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [])
+  const menuW = collapsed && floating ? SIDEBAR_DEFAULT : width // over the panel it is 300; docked it has its own width
   const aside = useRef<HTMLElement>(null)
   const shownWidth = useRef(-1) // the width on the last render: where a collapse or expand starts from (a drag changes it without animating)
   // Collapse and expand: a GSAP tween of the width, 0.32 s (owner, 2026-11-08: a little slower than the 0.2 s before), the same opening and closing; the content is clipped while it runs.
   useLayoutEffect(() => {
     const el = aside.current
-    const to = shown ?? width
+    const to = shown ?? menuW
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches // jsdom (the tests) has no matchMedia
     if (still && !peek) setFloating(false)
     if (el && shownWidth.current >= 0 && shownWidth.current !== to && !still) {
@@ -578,7 +579,7 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
     }
   }, [collapsed, peek]) // eslint-disable-line react-hooks/exhaustive-deps -- only the toggle and the peek animate, not a drag of the width
   useLayoutEffect(() => {
-    shownWidth.current = shown ?? width
+    shownWidth.current = shown ?? menuW
   })
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-sidebar-collapsed', collapsed) // the agent panel's rail shows only while this is set
@@ -629,8 +630,9 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
   const toggle = () => {
     auto.current = false // a choice of the person's, so a later resize leaves it alone
     byRow.current = false // and closing the case does too
+    if (collapsed && floating) setWidth(SIDEBAR_DEFAULT) // pinned from over the panel, it stays the 300 the person is looking at
     drop()
-    setCollapsed(!collapsed) // the width is kept, so expanding opens it as it was (owner, 2026-11-26; before, always at the minimum)
+    setCollapsed(!collapsed) // otherwise the width is kept, so expanding opens it as it was (owner, 2026-11-26; before, always at the minimum)
   }
   // Opening a recurrence, an incident or an investigation from its list collapses the sidebar, at every size (owner, 2026-11-30). Neither a resize nor closing the filters brings it back; closing that recurrence or incident does, if it was open (`byRow`, owner 2026-11-30).
   const byRow = useRef(false)
@@ -660,7 +662,7 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
   const rail =
     collapsed && railSlot
       ? createPortal(
-          <Button variant="ghost" className="group h-full w-14 rounded-none border-0 bg-(--black) p-0 hover:bg-(--black)" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* Figma Header's logo box (owner, 2026-11-30): 56 x 56, `black`, the 32 px mark; the only line is the header row's own, under it. Before: 70 x 68, 40 px mark, lines at the right and under it. */}
+          <Button variant="ghost" className="group h-full w-14 rounded-none border-0 bg-(--black) p-0 hover:bg-(--black)" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* Figma Header's logo box (owner, 2026-11-30): 56 x 56, `black` (`neutral-800` for part of that day), the 32 px mark; the only line is the header row's own, under it. Before: 70 x 68, 40 px mark, lines at the right and under it. */}
             <img src={mark} alt="" width={32} height={32} className="shrink-0 group-hover:hidden group-focus-visible:hidden" />
             <SidebarSimple weight="regular" className="hidden size-5 -scale-x-100 group-hover:block group-focus-visible:block" aria-hidden />
           </Button>,
@@ -671,9 +673,9 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
     <>
       {rail}
       {/* Desktop: a column on the left; collapsed, it is 0 wide and its rail is inside the agent panel. */}
-      <aside ref={aside} style={{ width: shown ?? width }} inert={shown !== null} onPointerEnter={collapsed ? stay : undefined} onPointerLeave={collapsed ? hideSoon : undefined} className={`z-40 hidden shrink-0 overflow-hidden desk:block bg-(--neutral-800) ${collapsed && floating ? 'fixed inset-y-0 left-0 z-50 shadow-2xl' : 'relative'} ${shown !== null && !floating ? '' : 'border-r-[0.5px] border-r-(--neutral-500)'}`}> {/* Figma Sidebar (owner, 2026-11-25): a 0.5 px `neutral-500` line at its right edge (`neutral-400` for a few minutes); none while collapsed (width 0) */}
+      <aside ref={aside} style={{ width: shown ?? menuW }} inert={shown !== null} onPointerEnter={collapsed ? stay : undefined} onPointerLeave={collapsed ? hideSoon : undefined} className={`z-40 hidden shrink-0 overflow-hidden desk:block bg-(--neutral-800) ${collapsed && floating ? 'fixed inset-y-0 left-0 z-50 shadow-2xl' : 'relative'} ${shown !== null && !floating ? '' : 'border-r-[0.5px] border-r-(--neutral-500)'}`}> {/* Figma Sidebar (owner, 2026-11-25): a 0.5 px `neutral-500` line at its right edge (`neutral-400` for a few minutes); none while collapsed (width 0) */}
         {!collapsed && <SidebarResizer width={width} onChange={changeWidth} />}
-        <div className="h-full" style={{ width }}> {/* the menu stays mounted at its own width and the aside clips it, so collapsing and expanding are the same slide, one the reverse of the other (owner, 2026-11-17); a collapsed one is inert */}
+        <div className="h-full" style={{ width: menuW }}> {/* the menu stays mounted at its own width and the aside clips it, so collapsing and expanding are the same slide, one the reverse of the other (owner, 2026-11-17); a collapsed one is inert */}
           <Menu_ {...props} collapsed={false} floating={collapsed} onToggle={toggle} onRowOpen={collapseForRow} />
         </div>
       </aside>

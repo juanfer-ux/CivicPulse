@@ -23,6 +23,8 @@ export interface CarLayerOptions {
   pinCanvas: (category: string, group: string, name?: string) => Promise<HTMLCanvasElement> // the marker shown above a stem
   dimDot: (d: { id: string; pid?: string }) => boolean // a stem toned down while another incident or recurrence is open // the report dots of the recurrences, each gets a stem (owner, 2026-11-15)
   selectedDot: () => string | null // the tapped report: its stem draws in front of the other stems
+  tags: () => { id: string; lng: number; lat: number; text: string }[] // small labels on the ground (a connector's distance); the cars and blocks in front of one hide it
+  tagCanvas: (text: string) => HTMLCanvasElement
   dotsZoom: number // the zoom from which every recurrence's dots show; the open recurrence's show at any zoom
   statusColor: (status: string) => string // the status color of the warning, for the line below it
 }
@@ -94,6 +96,7 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
     stripDown.setAttribute('color', new BufferAttribute(rgba, 4))
   }
   const dotStems = new Map<string, Group>()
+  const tagGroups = new Map<string, Group>()
   const stemMats = new Map<string, MeshBasicMaterial>()
   const stemDims = new Map<string, MeshBasicMaterial>()
   const stemDim = (color: string) => {
@@ -120,7 +123,7 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
   let map: MapLibreMap
   let renderer: WebGLRenderer
   const scene = new Scene()
-  const behind = new Scene() // drawn first: the report dots' stems, so a car is always on top of them (owner, 2026-11-15)
+  const behind = new Scene() // drawn first: the report dots' stems, so a car is always on top of them (owner, 2026-11-15); their markers go in `scene`, on top of every car (owner, 2026-11-30)
   const camera = new PerspectiveCamera()
   const dimOf = new Map<Material, Material>() // each material's toned-down twin
   /** What one kind of recurrence is made of: its model (centered, on the ground, in its own units) and its shadows. */
@@ -324,7 +327,7 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
       const parkingT = templates.parking
       const dotList = parkingT ? o.dots().filter((d) => d.open || map.getZoom() >= o.dotsZoom) : []
       const dotIds = new Set(dotList.map((d) => d.id))
-      for (const [id, st] of dotStems) if (!dotIds.has(id)) { behind.remove(st); dotStems.delete(id) }
+      for (const [id, st] of dotStems) if (!dotIds.has(id)) { behind.remove(st); if (st.userData.top) scene.remove(st.userData.top as Group); dotStems.delete(id) }
       const dotPos: Vector3[] = []
       for (const d of dotList) {
         let st = dotStems.get(d.id)
@@ -352,10 +355,14 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
             // the answer's incidents show their marker above the stem, already open (owner, 2026-11-15)
             const sprite = new Sprite(new SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false }))
             sprite.name = 'pin'
-            sprite.renderOrder = 13
+            sprite.renderOrder = 9.5 // over the cars and their shadows, under a recurrence's floating warning (10)
             sprite.frustumCulled = false
             sprite.visible = false
-            st.add(sprite)
+            // its own group in the cars' scene, following the stem's matrix: drawn in `behind`, a car painted over it (bug, owner 2026-11-30)
+            const top = new Group().add(sprite)
+            top.matrixAutoUpdate = false
+            st.userData.top = top
+            scene.add(top)
             void o.pinCanvas(d.pin.category, d.pin.group, d.pin.name).then((cv) => {
               sprite.userData = { w: Number(cv.dataset.w) || 30, h: Number(cv.dataset.h) || 30 } // screen px; a place's marker is bigger, with its name on top
               const t = new CanvasTexture(cv)
@@ -383,8 +390,11 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
         strip.position.set(0, boxH, 0)
         strip.scale.set(2, h, 1)
         st.userData.h = h
-        const pin = st.getObjectByName('pin')
-        if (pin) {
+        const top = st.userData.top as Group | undefined
+        const pin = top?.children[0]
+        if (top && pin) {
+          top.matrix.copy(st.matrix)
+          top.matrixWorldNeedsUpdate = true
           const { w = 30, h: tall = 30 } = pin.userData as { w?: number; h?: number }
           // A place's marker never draws smaller than designed, so a far name stays readable (owner, 2026-11-28); perspective still enlarges the near ones.
           const k = d.box ? Math.max(1, -new Vector3(mc.x, mc.y, 0).applyMatrix4(view).z / middleDepth) : 1
@@ -399,10 +409,38 @@ export function createCarLayer(o: CarLayerOptions): CustomLayerInterface & { bad
         }
         dotPos.push(new Vector3(mc.x, mc.y, 0))
       }
+      // The distances on the connector lines (owner, 2026-11-30): real things in the scene, so a car or a block in front of one hides it, depending on the angle (they were DOM labels, always on top). Same size on screen at any depth.
+      const tagList = parkingT ? o.tags() : []
+      const tagKeys = new Set(tagList.map((t) => `${t.id}|${t.text}`))
+      for (const [key, g] of tagGroups) if (!tagKeys.has(key)) { scene.remove(g); tagGroups.delete(key) }
+      for (const tag of tagList) {
+        const key = `${tag.id}|${tag.text}`
+        let g = tagGroups.get(key)
+        if (!g) {
+          const cv = o.tagCanvas(tag.text)
+          const texture = new CanvasTexture(cv)
+          texture.colorSpace = SRGBColorSpace
+          const sprite = new Sprite(new SpriteMaterial({ map: texture, transparent: true, depthWrite: false }))
+          sprite.renderOrder = 9.2 // under the place markers
+          sprite.frustumCulled = false
+          sprite.userData = { w: Number(cv.dataset.w), h: Number(cv.dataset.h) }
+          g = new Group().add(sprite)
+          g.matrixAutoUpdate = false
+          scene.add(g)
+          tagGroups.set(key, g)
+        }
+        const mc = MercatorCoordinate.fromLngLat([tag.lng, tag.lat], 0)
+        const u = (40075016.686 * Math.cos((tag.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom()) * mc.meterInMercatorCoordinateUnits()
+        g.matrix.copy(view).multiply(new Matrix4().makeTranslation(mc.x, mc.y, 0)).multiply(new Matrix4().makeScale(u, -u, u)).multiply(tilt)
+        g.matrixWorldNeedsUpdate = true
+        const k = -new Vector3(mc.x, mc.y, 0).applyMatrix4(view).z / middleDepth
+        const { w, h } = g.children[0].userData as { w: number; h: number }
+        g.children[0].scale.set(w * k, h * k, 1)
+      }
       // The map's depth range is huge compared with a car, so the car's own panels fought each other (white speckles). Tighten near and far around the cars on screen, which gives the depth buffer far more resolution.
       let near = Infinity
       let far = 0
-      for (const c of [...want, ...dotList.map((d) => ({ id: '', lng: d.lng, lat: d.lat }))]) {
+      for (const c of [...want, ...[...dotList, ...tagList].map((d) => ({ id: '', lng: d.lng, lat: d.lat }))]) {
         // only the cars on screen count: one behind the camera or far off to the side used to stretch the range, which brought the speckles back at high zoom
         const mc = MercatorCoordinate.fromLngLat([c.lng, c.lat], 0)
         const p = new Vector3(mc.x, mc.y, 0)

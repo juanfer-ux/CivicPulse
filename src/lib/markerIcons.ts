@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { Car, Trash } from '@phosphor-icons/react'
-import { GROUPS, PROBLEM_STATUS, type Group } from '@/lib/statusColors'
+import { GROUPS, PROBLEM_STATUS, markerInk, type Group } from '@/lib/statusColors'
 import { BADGE_STEPS, PLAIN_PX, PROBLEM_CIRCLE_PX, PROBLEM_FAR, RING_EXTRA, carHeight, problemSizes, triangleOffset } from '@/lib/markerSizes'
 import { KEEP, mix, token } from '@/lib/tokens'
 import { wrapWords } from '@/lib/places'
@@ -65,11 +65,8 @@ export function addSelectedRing(map: { addImage: AddImage }) {
   })
 }
 
-/** The car seen from above and parked at 45 degrees, the icon of a Pending parking incident (owner's Figma, 2026-11-13: Incident Marker, status=pending, icon-24 and icon-30; an 18 x 18 vector in `neutral-900`, 14 px in the 24 px circle and 18 px in the 30 px one, so the Phosphor icon's size plus 2). The other statuses and the dumping markers keep the Phosphor icons. */
-const CAR_DIAGONAL = new Path2D('M1.2795 2.8658L0.000362611 5.11816L0.345374 6.4034L2.89284 8.96749C2.40548 9.69028 2.10279 10.0822 2.59695 10.3474L3.26905 9.34371L10.8445 16.9767L12.2033 17.1821C13.8843 15.7811 15.7814 13.884 17.1784 12.207L16.9731 10.8482L9.34407 3.26868L10.3316 2.61279C10.0698 2.12209 9.67806 2.41769 8.97132 2.89593L6.40377 0.345009L5.11853 -2.89129e-06L2.86616 1.27913C2.81306 1.32454 1.3249 2.8127 1.2795 2.8658ZM15.3178 11.5156L13.5519 9.9625C12.0518 11.4626 11.4755 12.0389 9.96287 13.5516L11.516 15.3174C13.1717 13.6617 13.6621 13.1713 15.3178 11.5156ZM9.86135 5.56877L9.0608 3.86893C7.95418 4.35622 7.23773 4.56336 6.37841 5.51116C5.4094 6.48017 6.48075 5.40882 5.51152 6.37804C4.56394 7.23715 4.35253 7.95787 3.86887 9.06086L5.56871 9.86141C6.04422 8.68502 8.67787 6.04444 9.86135 5.56877ZM9.82981 4.53091L10.2828 5.67125L13.5747 9.14269L13.7789 8.79081L13.4186 8.10396L9.82981 4.53091ZM4.53149 9.82923L5.66757 10.2865L9.139 13.5784L8.79118 13.7785L8.10432 13.4183L4.53149 9.82923Z')
-
-async function badge(Icon: (typeof ICONS)[keyof typeof ICONS], fill: string, ink: string, outline: string, square: number, iconPx: number, diagonal = false) {
-  const icon = diagonal ? null : await drawIcon(Icon, ink, iconPx * PR)
+async function badge(Icon: (typeof ICONS)[keyof typeof ICONS], fill: string, ink: string, outline: string, square: number, iconPx: number) {
+  const icon = await drawIcon(Icon, ink, iconPx * PR)
   const side = square * PR
   const b = square * OUTLINE * PR
   const c = document.createElement('canvas')
@@ -83,21 +80,14 @@ async function badge(Icon: (typeof ICONS)[keyof typeof ICONS], fill: string, ink
   g.stroke()
   g.fillStyle = fill
   g.fill()
-  if (icon) g.drawImage(icon, (side - iconPx * PR) / 2, (side - iconPx * PR) / 2, iconPx * PR, iconPx * PR)
-  else {
-    const k = ((iconPx + 2) * PR) / 18 // the drawing's 18 units to its size on screen
-    g.translate(side / 2 - 9 * k, side / 2 - 9 * k)
-    g.scale(k, k)
-    g.fillStyle = ink
-    g.fill(CAR_DIAGONAL, 'evenodd')
-  }
+  g.drawImage(icon, (side - iconPx * PR) / 2, (side - iconPx * PR) / 2, iconPx * PR, iconPx * PR)
   return g.getImageData(0, 0, side, side)
 }
 
 /** One incident marker (the pin with the category's icon) as a canvas, for the 3D layer's floating pins (owner, 2026-11-15): 30 px at screen size, drawn at 2x. */
 export async function pinCanvas(category: string, group: Group) {
   const Icon = ICONS[iconCategory(category) as keyof typeof ICONS]
-  const ink = token(group === 'approved' ? '--neutral-100' : '--neutral-900')
+  const ink = token(markerInk(iconCategory(category), group))
   const data = await badge(Icon, token(GROUPS[group].token), ink, token('--map-dot-outline'), 30, 16)
   const c = document.createElement('canvas')
   c.width = data.width
@@ -135,18 +125,37 @@ export async function placePinCanvas(Icon: typeof Car, fill: string, ink: string
   return c
 }
 
-/** Adds every badge to the map. Icon ink is dark, except on Approved (a mid blue) where it is light. */
+/** A connector's distance ("7 m") as a picture, for the 3D layer: caption-medium in `ink` on a `fill` box with 4 px corners (the DOM label it replaced, owner 2026-11-30). */
+export function distanceCanvas(text: string, fill: string, ink: string) {
+  const c = document.createElement('canvas')
+  const g = c.getContext('2d')!
+  const font = `500 ${12 * PR}px ${getComputedStyle(document.body).fontFamily}`
+  g.font = font
+  c.width = Math.ceil(g.measureText(text).width + 12 * PR) // resizing clears the context's settings
+  c.height = 21 * PR
+  g.fillStyle = fill
+  g.beginPath()
+  g.roundRect(0, 0, c.width, c.height, 4 * PR)
+  g.fill()
+  Object.assign(g, { font, textAlign: 'center', textBaseline: 'middle', fillStyle: ink })
+  g.fillText(text, c.width / 2, c.height / 2)
+  c.dataset.w = String(c.width / PR)
+  c.dataset.h = String(c.height / PR)
+  return c
+}
+
+/** Adds every badge to the map. The icon's color goes by category and status (`markerInk`). */
 export async function addBadges(map: { addImage: AddImage }) {
   const outline = token('--map-dot-outline')
   await Promise.all(
     Object.entries(ICONS).flatMap(([category, Icon]) =>
       (Object.keys(GROUPS) as Group[]).flatMap((group) => {
-        const ink = token(group === 'approved' ? '--neutral-100' : '--neutral-900')
+        const ink = token(markerInk(category, group))
         const fill = token(GROUPS[group].token)
         const land = token('--map-background')
         // The same marker toned down toward the land color: it keeps its hue, so the status is still readable.
         return BADGE_STEPS.flatMap((st, step) =>
-          [false, true].map(async (dim) => put(map, badgeId(category, group, dim, step), await badge(Icon, dim ? mix(fill, land, KEEP) : fill, dim ? mix(ink, land, KEEP) : ink, outline, st.square, st.icon, category === 'parking' && group === 'pending' && st.icon >= 12))),
+          [false, true].map(async (dim) => put(map, badgeId(category, group, dim, step), await badge(Icon, dim ? mix(fill, land, KEEP) : fill, dim ? mix(ink, land, KEEP) : ink, outline, st.square, st.icon))),
         )
       }),
     ),

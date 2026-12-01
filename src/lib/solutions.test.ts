@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { CHECKS, DEMO_FACTS, caseDraft, caseFromRow, caseRow, OPTIONS, SPOT, between, canDraft, distM, drawing, drawingPoints, every, factsOf, fit, lengthM, offsetPath, pointAt, type Pt } from './solutions'
+import { CHECKS, DEMO_FACTS, caseDraft, OPTIONS, SPOT, between, canDraft, distM, drawing, drawingPoints, every, factsOf, fit, lengthM, offsetPath, pointAt, type Pt } from './solutions'
 
 // A straight street running east, about 111 m long.
 const east: Pt[] = [[-74.071, 4.598], [-74.07, 4.598]]
@@ -63,12 +63,6 @@ describe('what the options are explained with', () => {
     expect(c.recurrence).toBe('This problem keeps coming back: it has returned 9 times (10 occurrences, 14 reports between 16 Sept and 25 Nov). It was reported again after the last action, a tow.')
     expect(c.problem).toContain('14 reports; 14 around lunch or early evening; 3 say there is no sign')
     expect(c.evidence[1]).toBe('On record: a warning, a fine and a tow; reports came back afterwards')
-  })
-  it('stores a case and reads it back unchanged', () => {
-    const c = caseDraft(2, DEMO_FACTS, { address: 'Cl 12B #3-30', reference: 'PR-00097', occurrences: 10, returns: 9, from: at(74), to: at(4) })
-    const row = caseRow('p1', 2, DEMO_FACTS, { locality_code: 17, category: 'parking', address: 'Cl 12B #3-30', reference: 'PR-00097', occurrences: 10, returns: 9, from: at(74), to: at(4), incidentIds: ['i1'] }, { ...c, to: 'Someone else' })
-    expect(row.evidence.problem_id).toBe('p1')
-    expect(caseFromRow(row)).toEqual({ ...c, to: 'Someone else' })
   })
   it('says what is missing instead of inventing it', () => {
     const none = factsOf([{ description: 'A car is parked.', occurred_at: at(1, '08:00') }], [], [])

@@ -14,6 +14,7 @@
 /* The desktop layout (sidebar, floating panels) starts here; narrower windows get the mobile layout. */
 @theme {
   --breakpoint-desk: 90rem; /* 1440 px */
+  --breakpoint-xlarge: 160rem; /* 2560 px, the Extra large tier (XLARGE) */
   --breakpoint-large: 112.5rem; /* 1800 px, the Large tier (lib/breakpoints.ts): `desk:max-large:` is the Standard laptop tier */
 
   /* Text styles: size / line height from the CivicPulse Figma file (Foundations · Typography). Letter-spacing is one universal 0.02em on every element (about 0.26 px at 13 px), small enough not to blur; Figma's fixed 0.2 and 0.3 px did blur letters on screens without a Retina display. Weights are ours: 550 headings and numbers, 450 actions and labels, 380 reading text (Manrope variable). */
@@ -22,10 +23,18 @@
   --text-display-lg--font-weight: calc(200 + var(--display-weight-offset));
   --text-display-lg--line-height: 56px;
   --text-display-lg--letter-spacing: 0;
-  --text-display-md: 32px; /* the greeting (owner's Figma, 2026-11-27): 32 / 28, 2 % (38 and 1 % since 2026-11-23) */
-  --text-display-md--font-weight: calc(400 + var(--display-weight-offset));
-  --text-display-md--line-height: 28px;
-  --text-display-md--letter-spacing: 0.02em;
+  --text-headline-lg: 32px; /* the agent panel headline (owner, 2026-11-30), size / line: Extra large 32 / 28 (and under the desktop sizes), Large headline 28 / 24, Standard headline-md 24 / 22. Was display-md, 32 / 28 */
+  --text-headline-lg--font-weight: calc(400 + var(--display-weight-offset));
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--letter-spacing: 0.02em;
+  --text-headline: 28px;
+  --text-headline--font-weight: calc(400 + var(--display-weight-offset));
+  --text-headline--line-height: 24px;
+  --text-headline--letter-spacing: 0.02em;
+  --text-headline-md: 24px;
+  --text-headline-md--font-weight: calc(400 + var(--display-weight-offset));
+  --text-headline-md--line-height: 22px;
+  --text-headline-md--letter-spacing: 0.02em;
   --text-display: 24px; /* Figma 2026-11-05: 24 (it was 20) */
   --text-display--font-weight: calc(400 + var(--display-weight-offset));
   --text-display--line-height: 42px;
@@ -44,11 +53,15 @@
   --text-display-xs-strong--letter-spacing: 0.02em;
   --text-stat: 32px; /* Figma stat (2026-11-30: 32 px; 2026-11-23, later: 36 px, line 28; earlier that day 38 px, line 32; before 40 px; before: 40 px, line 30, SemiExpanded SemiBold, tracking -2 %; before, 2026-11-17: 32 px, line 28, it was 28; before: Zalando Sans SemiExpanded SemiBold 28 / 28, tracking -2 % (it was 24 / 24, 42 / 32 and 40 / 32 before) */
   --text-stat--font-weight: calc(600 + var(--stat-weight-offset));
-  --text-stat--line-height: 28px;
+  --text-stat--line-height: 24px;
   --text-stat--letter-spacing: -0.02em;
+  --text-stat-lg: 36px; /* Figma stat-lg (owner, 2026-11-30): the stat on Extra large (from 2,560), 28 px line; Large uses stat 32 / 24, Standard stat-md 28 / 22 */
+  --text-stat-lg--font-weight: calc(600 + var(--stat-weight-offset));
+  --text-stat-lg--line-height: 28px;
+  --text-stat-lg--letter-spacing: -0.02em;
   --text-stat-md: 28px; /* Figma stat-md (owner, 2026-11-30; 24 first, the same day): the stat on a Standard laptop (1,440 to 1,799); the same line, weight and spacing as stat */
   --text-stat-md--font-weight: calc(600 + var(--stat-weight-offset));
-  --text-stat-md--line-height: 28px;
+  --text-stat-md--line-height: 22px;
   --text-stat-md--letter-spacing: -0.02em;
   --text-heading: 20px;
   --text-heading--font-weight: calc(600 + var(--weight-offset));
@@ -81,7 +94,7 @@
   /* Figma label-regular (new, 2026-11-02): the label size in Regular, for trend text and inline labels. */
   --text-label-regular: var(--fs-label);
   --text-label-regular--font-weight: calc(400 + var(--weight-offset));
-  --text-label-regular--line-height: var(--lh-label);
+  --text-label-regular--line-height: 24px; /* Figma label-regular is 14 / 24; the label's own line went to 20 on desktop and this one does not follow it */
   --text-label-regular--letter-spacing: 0.02em;
   /* Button text (Figma: button and button-sm): same size as label, and one step down for small buttons. */
   --text-button: var(--fs-label);
@@ -147,21 +160,29 @@
   --text-caption-sm--letter-spacing: 0.18em; /* Figma 2026-11-27, latest */
   --text-caption-sm-medium: 11px;
   --text-caption-sm-medium--font-weight: calc(500 + var(--weight-offset));
-  --text-caption-sm-medium--line-height: 16px;
-  --text-caption-sm-medium--letter-spacing: 0.18em; /* Figma 2026-11-27, latest */
+  --text-caption-sm-medium--line-height: 15px;
+  --text-caption-sm-medium--letter-spacing: 0.12em; /* Figma 2026-11-30: 11 / 15, 12 % (11 / 16, 18 % before) */
   --text-caption-sm-strong: 11px;
-  --text-caption-sm-strong--font-weight: calc(600 + var(--weight-offset));
-  --text-caption-sm-strong--line-height: 16px;
-  --text-caption-sm-strong--letter-spacing: 0.18em; /* Figma 2026-11-27, latest */
-  --text-section-label: 11px; /* the small uppercase title above a group of sidebar items (Figma section-label, 2026-10-28): Bold 11 / 16, spacing 18 %; the same on every screen size */
+  --text-caption-sm-strong--font-weight: calc(800 + var(--weight-offset));
+  --text-caption-sm-strong--line-height: 15px;
+  --text-caption-sm-strong--letter-spacing: 0.12em; /* Figma 2026-11-30, latest: ExtraBold 11 / 15, 12 % (14 % earlier that day; SemiBold 11 / 16, 18 % before) */
+  --text-section-label: 11px; /* the small uppercase title above a group of sidebar items (Figma section-label, 2026-10-28): Bold 11 / 15, spacing 12 %; the same on every screen size */
   --text-section-label--font-weight: calc(700 + var(--weight-offset));
-  --text-section-label--line-height: 16px;
-  --text-section-label--letter-spacing: 0.18em;
+  --text-section-label--line-height: 15px; /* Figma 2026-11-30: 15 and 12 % (16 and 18 % before) */
+  --text-section-label--letter-spacing: 0.12em;
 }
 
 /* Sizes from Figma's Device collection: Mobile values by default (windows under 1,440 px), Desktop values from 1,440 px. */
 /* The widest the content of the agent panel and its message box may be, on the landing and in a conversation, at every window size (owner, 2026-11-29; 720 / 760 / 800 by window before). The panel's own limits are in `AgentResizer.tsx`. */
 /* The pieces of the three-options answer and its markers rise in one after another (owner, 2026-11-29). */
+/* A module was just added (owner, 2026-11-30): the AI modules button blinks three cobalt rings, its star pops and throws small sparks, once. Subtle, but hard to miss. */
+.ai-ring { position: absolute; inset: -1px; pointer-events: none; border: 1px solid var(--cobalt-200); border-radius: inherit; animation: ai-ring .9s ease-out 3 both; }
+@keyframes ai-ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cobalt-300) 75%, transparent), inset 0 0 12px color-mix(in srgb, var(--cobalt-400) 65%, transparent); } to { box-shadow: 0 0 0 10px transparent, inset 0 0 12px transparent; opacity: 0; } }
+.ai-spark { position: absolute; left: 20px; top: 50%; width: 4px; height: 4px; margin: -2px; pointer-events: none; background: var(--cobalt-100); box-shadow: 0 0 6px var(--cobalt-300); rotate: 45deg; opacity: 0; animation: ai-spark .85s ease-out; }
+@keyframes ai-spark { 0% { translate: 0 0; scale: 1.3; opacity: 1; } 100% { translate: var(--x) var(--y); scale: .3; opacity: 0; } }
+.ai-star { animation: ai-star 1.4s ease-in-out 2; }
+@keyframes ai-star { 25%, 55% { color: var(--cobalt-100); scale: 1.35; rotate: 25deg; } }
+@media (prefers-reduced-motion: reduce) { .ai-ring { animation: ai-hold 3s both; } @keyframes ai-hold { 0%, 80% { opacity: 1; } to { opacity: 0; } } .ai-spark, .ai-star { animation: none; } }
 .sx-pop { animation: sx-pop .35s ease-out both; }
 @keyframes sx-pop { from { opacity: 0; translate: 0 8px } }
 @media (prefers-reduced-motion: reduce) { .sx-pop { animation: none } }
@@ -264,8 +285,8 @@
   --page-pad: 12px; /* THE layout rule (owner, 2026-11-06): 12 px around the page and around everything that floats on the map (stat cards, filters, chips, detail panels). Change it here once. */
   --sidebar-gap: 0px; /* the only exception: the space between the sidebar and the agent panel */
   --map-pad: 20px; /* the inside padding of the map area (owner, 2026-11-06): page-pad + 4 px, between the map's edges and the stat cards, filters, banner, chips, detail and history cards */
-  --group-gap: 32px; /* the space between the panels group (sidebar + agent panel) and what floats on the map (stat cards, filters, chips, detail panels) */
-  --agent-header-h: 56px; /* height of the agent panel's title row, landing and conversation (owner's Figma Header, 2026-11-30; 68, then 52 the same day) */
+  --group-gap: 20px; /* the space between the panels group (sidebar + agent panel) and what floats on the map (stat cards, filters, chips, detail panels): the map area's 20 px padding, as at the other sides (owner, 2026-11-30; 32 before) */
+  --agent-header-h: 56px; /* height of the agent panel's title row (owner's Figma Header, 2026-11-30; 68, then 52 the same day) */
   --border-width: 0.5px; /* every border and divider; same name as the Figma variable */
   /* The whole palette is these 58 colors, named by what they are (family and lightness), not by where they are used. Same names and values as the Figma Colors collection. */
   /* Neutrals: always 100–900, listed 900 (darkest) down to 100 (lightest) */
@@ -336,7 +357,7 @@
   --yellow-300: #FFF398;
   --yellow-200: #FEF7C3;
   --yellow-100: #FEFBE4;
-  --plate-yellow: #C3AB3E; /* the license plate badge in the history column (owner's Figma, 2026-11-26; #ACA034 before); Figma variable `yellow/plate-yellow` */
+  --plate-yellow: #A19100; /* Figma variable `yellow/plate-yellow`; the app's plate tag stopped using it on 2026-11-30 (Plate_Numer is a black tag), the Figma chart plates still do */
   /* Green scale (owner's ask, 2026-11-17; Figma green-900 to green-100): the red scale's saturation and lightness at hue 140, same idea as the neutrals; not used on screen yet. */
   --green-900: #08170D;
   --green-800: #1E3E29;
@@ -376,7 +397,7 @@
   /* Map colors (Figma Map collection, each an alias of a base color): the map reads these, not the UI names above, so it can be recolored without touching badges, errors or focus rings. */
   --map-pending: var(--yellow-400);
   --map-reviewing: var(--orange-400);
-  --map-approved: var(--blue-400);
+  --map-approved: #3FA7E4; /* owner's Figma Incident Marker, 2026-11-30: a lighter blue carried directly on the markers (blue-400 before). Figma `map/approved` carries the same value, not an alias */
   --map-rejected: var(--red-400);
   /* Persistent-problem status colors (decision 0030; Figma Map collection): their own set, not the incident status colors. Aliases of palette colors, so no color was added. */
   --map-problem-active: var(--red-300); /* owner, 2026-11-01: every problem status uses a 300 step (the marker's own inner outline uses the 600 step, PROBLEM_STATUS.outline) */
@@ -442,8 +463,8 @@
 .map-col:has([data-col='left'][data-float]) { --dock-lr: 132px; }
 @media (min-width: 90rem) { .map-col:has([data-col='bottom'][data-float]) .map-zoom { bottom: calc(var(--dock-b) + 12px); } }
 .map-col { --case-right: 12px; } /* from the right edge to the X and the map controls of an open case */
-.map-col[data-rcol] { --case-right: calc(331px + 12px); } /* ... past the right column when there is one */
-.map-col[data-rcol='2'] { --case-right: calc(662px + 12px); } /* History and the AI modules side by side */
+.map-col[data-rcol] { --case-right: calc(320px + 12px); } /* ... past the right column when there is one */
+.map-col[data-rcol='2'] { --case-right: calc(640px + 12px); } /* History and the AI modules side by side */
 .map-col[data-rp] { --map-pad: 0px; --map-max: 100000px; --group-gap: 0px; } /* a recurrence is open (owner's Figma Map · Recurrence selected, 2026-11-23): the header and the right column touch the map area's top, left, right and bottom edges, no padding and no maximum width (owner, 2026-11-23: they fill the map area at any window size) */
 
 @utility gradient-border {

@@ -94,6 +94,8 @@ export interface ProblemEvent {
   created_at: string
   to?: string // a sent case: who it went to
 }
+/** A case sent from the conversation (simulated): it lives only in the browser. */
+export type SentEvent = ProblemEvent & { problemId: string }
 export interface ProblemDetailData {
   occurrences: OccurrenceRow[]
   links: LinkRow[]
@@ -106,13 +108,12 @@ export interface ProblemDetailData {
 
 /** Everything the problem panel shows. RLS limits every query to what the user may see. */
 export async function fetchProblemDetail(problemId: string): Promise<ProblemDetailData> {
-  const [occ, links, ivs, events, platforms, cases] = await Promise.all([
+  const [occ, links, ivs, events, platforms] = await Promise.all([
     supabase.from('occurrence_stats').select('occurrence_id, subject_key, ended_at, ended_reason, reports_n, first_report_at, last_report_at, boundary_uncertain').eq('problem_id', problemId).order('first_report_at'),
     supabase.from('incident_current_link').select('incident_id, occurrence_id, state, score').eq('problem_id', problemId).in('state', ['confirmed', 'proposed']),
     supabase.from('interventions').select('id, action_type, agency, performed_at, description, intervention_results(id, outcome)').eq('problem_id', problemId).order('performed_at'),
     supabase.from('problem_events').select('kind, created_at').eq('problem_id', problemId).in('kind', ['resolved', 'reopened']).order('created_at'),
     supabase.from('source_platforms').select('code, name'),
-    supabase.from('recommendations').select('evidence, decisions(decision, decided_at)').eq('evidence->>problem_id', problemId).eq('status', 'approved'), // sent cases (docs/ai-agent.md); not part of the problems layer, so a failure only leaves them out
   ])
   for (const r of [occ, links, ivs, events, platforms]) if (r.error) throw r.error
   const linkRows = (links.data ?? []) as LinkRow[]
@@ -136,10 +137,7 @@ export async function fetchProblemDetail(problemId: string): Promise<ProblemDeta
       const results = (v.intervention_results ?? []) as { id: number; outcome: string }[]
       return { id: v.id, action_type: v.action_type, agency: v.agency, performed_at: v.performed_at, description: sentenceCase(String(v.description ?? '')), outcome: results.sort((a, b) => b.id - a.id)[0]?.outcome ?? null }
     }) as InterventionRow[],
-    events: [
-      ...((events.data ?? []) as ProblemEvent[]),
-      ...((cases.data ?? []) as { evidence: { to?: string }; decisions: { decision: string; decided_at: string }[] }[]).flatMap((c) => c.decisions.filter((d) => d.decision === 'approved').map((d) => ({ kind: 'case_sent', created_at: d.decided_at, to: c.evidence.to }))),
-    ],
+    events: (events.data ?? []) as ProblemEvent[],
   }
 }
 

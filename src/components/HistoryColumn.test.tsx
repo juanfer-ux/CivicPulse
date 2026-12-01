@@ -39,6 +39,27 @@ describe('HistoryColumn', () => {
     await waitFor(() => expect(screen.queryByText('Vehicle')).toBeNull())
     vi.unstubAllGlobals()
   })
+  const withOverview = (openReportId: string | null = null) => <HistoryColumn above={[{ id: 'overview', title: 'Overview', icon: 'history', body: <p>The overview</p> }]} category="parking" status="resolved" detail={detail} openReportId={openReportId} onSelectIncident={() => {}} focus={null} viewport={{ current: null }} />
+  it('on desktop makes History the last section, with its search and reports, and opens it for a report', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true })) // desktop, and reduced motion
+    const { rerender } = render(withOverview())
+    expect(screen.getByText('The overview').compareDocumentPosition(screen.getByRole('searchbox')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Overview', 'History'])
+    fireEvent.click(screen.getByRole('button', { name: 'History' }))
+    await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull())
+    rerender(withOverview('i1')) // a report picked on the map
+    expect(screen.getByText('PRK-0001')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'History' })).toHaveAttribute('aria-expanded', 'true')
+    vi.unstubAllGlobals()
+  })
+  it('on a phone keeps one title over the list, without the sections', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    render(withOverview())
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['History'])
+    expect(screen.queryByText('The overview')).toBeNull()
+    expect(screen.getAllByRole('searchbox')).toHaveLength(1)
+    vi.unstubAllGlobals()
+  })
   it('searches by reference or source', () => {
     show()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'simur' } })

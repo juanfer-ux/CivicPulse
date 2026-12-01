@@ -4,7 +4,6 @@ import { CaseCard, type CaseState } from '@/components/CaseCard'
 import { Composer } from '@/components/Composer'
 import { Pick } from '@/components/ConnectorGallery'
 import { Question } from '@/components/InvestigatePanel'
-import { RecurrenceDetailHeader } from '@/components/RecurrenceDetailHeader'
 import { SolutionsAnswer } from '@/components/SolutionsAnswer'
 import { SolutionMap } from '@/components/SolutionsGallery'
 import { Button } from '@/components/ui/button'
@@ -44,11 +43,10 @@ export function CaseGallery() {
       <div className="flex min-h-0 flex-1 overflow-hidden rounded-lg border border-(--neutral-700)">
         <section aria-label="Agent" className="flex w-[700px] shrink-0 flex-col border-r border-(--neutral-700) bg-(--neutral-900)">
           <h2 className="truncate px-4 py-3 text-label text-(--fg-emphasis)">Cl 12B #3-30</h2>
-          <RecurrenceDetailHeader category="Obstructive Parking" reference={PLACE.reference} locality="La Candelaria" status="active" />
           <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
-            <div key={run} className="mx-auto flex w-full max-w-[calc(var(--agent-content-w)+80px)] flex-col gap-6 px-10 py-12 text-body">
+            <div key={run} className="mx-auto flex w-full max-w-[calc(var(--agent-content-w)+80px)] flex-col gap-6 px-[72px] py-12 text-body">
               <Question text="Do you have any recommendations for solving this for good?" />
-              <SolutionsAnswer text="This recurrence could be stopped in three ways. Tap one to see it on the map." facts={DEMO_FACTS} picked={picked} onPick={setPicked}
+              <SolutionsAnswer text="This recurrence has come back after everything tried so far, so here are three ideas that could stop it for good. Open any one and I will draw it on the map." facts={DEMO_FACTS} picked={picked} onPick={setPicked}
                 footer={(id) => (step === 'none' || id !== made ? <Button size="sm" onClick={() => (setMade(id), setStep('preparing'))}>Create case</Button> : <span className="flex items-center gap-2 text-body-sm text-(--neutral-300)"><Check className="size-4" aria-hidden />Case below</span>)} />
               {step !== 'none' && (
                 <div ref={box} className="flex scroll-my-4 flex-col gap-3">
@@ -56,7 +54,7 @@ export function CaseGallery() {
                     <p className="flex items-center gap-2 text-body-sm text-(--neutral-300)" role="status"><CircleNotch className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />Preparing the case</p>
                   ) : (
                     <>
-                      <p className="sx-pop text-(--fg-secondary)">This recurrence has a case ready for your review. Nothing is sent until you approve it.</p>
+                      <p className="sx-pop text-(--fg-secondary)">This recurrence’s case is ready for you to look over. Nothing goes out until you approve it.</p>
                       <CaseCard key={made} draft={caseDraft(made, DEMO_FACTS, PLACE)} state={step} onState={onState} />
                     </>
                   )}

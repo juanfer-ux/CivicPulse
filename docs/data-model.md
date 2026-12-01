@@ -42,7 +42,7 @@ erDiagram
 | ✔️ `decisions` | Approve or reject, **append-only** | Who, when, explanation. A trigger updates the recommendation status. |
 | 📜 `audit_events` | Who did what | Written **only by triggers or the escalation function**; users cannot forge entries. User management logs `user_role_changed`, `user_activation_changed`, `locality_access_granted/revoked`, `category_access_granted/revoked`, and `user_invited` (written by the invite function). |
 
-Since 2026-11-29 the conversation writes both tables ([decision 0051](decisions/0051-case-from-a-solution.md)): a case's `evidence` holds `problem_id`, the option, the recipient, the counts and the incident ids; History reads approved ones as sent.
+No screen writes these tables: the case in the conversation stores nothing since 2026-11-30 ([decision 0051](decisions/0051-case-from-a-solution.md)). Rows written before keep `problem_id`, the option and the counts in `evidence`; the app does not read them.
 
 ### 🚨 `incidents` columns, grouped
 - **Identity:** `id`, `reference` (CP-00001 parking, CD-00001 dumping), `title`, `description`, `category`.
@@ -68,6 +68,7 @@ Since 2026-11-29 the conversation writes both tables ([decision 0051](decisions/
 - `supabase/seed/synthetic_illegal_dumping.sql`: 150 **illegal dumping** incidents, concentrated in the south (Ciudad Bolívar, Usme, Bosa, Kennedy, Tunjuelito), mostly at night, with recurring hotspots, placed on streets the same way.
 - Both include placeholder media rows and are re-runnable; each deletes only its own category.
 - `supabase/seed/recent_trends.sql` (**run on 2026-11-30**: 120 added, 842 reports shown): adds synthetic reports in the last 30 days to the six busiest localities so their trends differ (+40, -5, -30, +35, +5, -30 %), tagged `trend_demo_v1`; run after the others, re-runnable, undone by deleting that tag.
+- `supabase/seed/hide_approved_more.sql` (**run on 2026-11-30**): hides another 54 approved reports (15 % of 362), all older than 60 days and outside recurrences: **788 shown, 308 approved**. Show them again by deleting the hidden rows with reason `demo: another 15 % of approved`.
 - `supabase/seed/trim_recurrences.sql`: **run after the other seeds** (owner, 2026-11-29). Permanently removes seven active recurrences with their 78 reports, and 10 % of the resolved reports that belong to no recurrence. Left in the shared database: **6 active, 3 monitoring, 1 resolved** recurrences and 779 reports (64 resolved). Run on 2026-11-29; a second run does nothing.
 - `supabase/seed/hide_approved.sql`: after the migration above, **hides** 57 reports (15 % of the 379 approved ones, none in a recurrence). Run on 2026-11-29: the platform shows **722 reports, 322 approved**. Show them again: `delete from public.hidden_incidents where reason = 'demo: 15 % of approved';`
 

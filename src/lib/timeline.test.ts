@@ -35,7 +35,7 @@ describe('buildTimeline', () => {
 
   it('says what each mark is', () => {
     const text = (id: string) => tl.points.find((p) => p.id === id)!.text
-    expect(text('o-o2')).toBe('Occurrence 2 · 8 Sept · 4 Reports')
+    expect(text('o-o2')).toMatch(/^Occurrence 2 · 8 Sept, \d\d:\d\d · 4 Reports · Then: Tow \(Not recorded yet\)$/)
     expect(text('r-i2')).toMatch(/^PRK-0063 · Salvajes en la Via · 8 Sept, \d\d:\d\d$/)
     expect(text('r-i3')).toMatch(/^PRK-0095 · Unknown source · .* · Needs review$/)
     expect(text('v-v2')).toBe('12 Sept · Tow · Movilidad · Outcome: Not recorded yet')
@@ -54,6 +54,22 @@ describe('buildTimeline', () => {
     expect(tl.mode).toBe('day')
     expect(tl.ticks).toHaveLength(5)
   })
+})
+
+describe('vehicles', () => {
+  const plated = (plates: string[]) => buildTimeline({ ...sample, occurrences: sample.occurrences.map((o, i) => ({ ...o, subject_key: plates[i] ?? null })) }, label)
+  it('says when every vehicle was reported on one day only', () => {
+    const tl = plated(['FIC-211', 'FIC-212', 'FIC-213'])
+    expect(tl.summary).toBe('3 vehicles, none reported on more than one day.')
+    expect(tl.vehicles.map((v) => v.plate)).toEqual(['FIC 211', 'FIC 212', 'FIC 213'])
+    expect(tl.points.find((p) => p.id === 'r-i1')!.plate).toBe('FIC 211')
+    expect(tl.points.find((p) => p.id === 'o-o2')!.text).toContain('· FIC 212 ·')
+  })
+  it('names the vehicle that keeps coming back, and counts occurrences without a plate', () => {
+    expect(plated(['FIC-211', 'FIC-211']).summary).toBe('The same vehicle, FIC 211, on 2 days. 1 occurrence has no plate.')
+    expect(plated(['FIC-211', 'FIC-212', 'FIC-211']).summary).toBe('1 of 2 vehicles reported on more than one day; FIC 211 on 2 days.')
+  })
+  it('says nothing without plates (dumping)', () => expect(buildTimeline(sample, label).summary).toBeNull())
 })
 
 describe('many occurrences', () => {

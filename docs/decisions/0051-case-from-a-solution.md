@@ -14,3 +14,6 @@ The agent now drafts three solutions for a recurrence. The demo story ends with 
 - Brings back approve and reject on screen (part of 0009). Escalation and a list of cases are still not built.
 - Both tables are append-only: showing the flow again needs `supabase/seed/narrow_street_reset_case.sql`, run by the owner.
 - If the case is written but its decision fails, a proposed row stays behind; retrying the same case reuses it.
+
+## Update 2026-11-30 (owner): the prototype stores nothing
+A refresh, or going to another conversation, must put the demo case back to not sent. The app no longer writes or reads case rows: the two bullets above about reusing the tables, the reset script and the retry are replaced. The case lives in the open conversation, History shows “Case Sent” from the browser only, and `lib/cases.ts` is gone (it is in git history if cases are stored again). Rows written before stay in the database, unread; no database change.

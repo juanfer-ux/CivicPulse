@@ -16,21 +16,23 @@ export const MODULES: Record<ModuleType, { title: string; areas: Area[]; about: 
 
 /** The right sidebar's two columns: History, and AI modules beside it when its button opens it (owner, 2026-11-28). */
 export type PanelId = 'history' | 'modules'
+/** The icon before a sidebar title: a column's, or `chart` for the History column's "Trend". */
+export type HeaderIcon = PanelId | 'chart'
 export const PANEL_TITLE: Record<PanelId, string> = { history: 'History', modules: 'AI modules' }
-/** The modules that live in the sidebar: the case's modules, minus those dragged out to the left or the bottom of the map. */
-export const homeModules = (kind: 'recurrence' | 'incident', placed: Placed[], follow: boolean, openId: string | null) => modulesFor(kind).filter((t) => !placed.some((p) => p.type === t && p.area !== 'right' && isVisible(p, follow, openId)))
+/** The modules that live in the sidebar: the case's modules, minus those dragged out to the left or the bottom of the map. The timeline is there only once added from an answer (owner, 2026-11-30). */
+export const homeModules = (kind: 'recurrence' | 'incident', placed: Placed[], follow: boolean, openId: string | null, saved: ModuleType[]) => modulesFor(kind).filter((t) => (t === 'numbers' || saved.includes(t)) && !placed.some((p) => p.type === t && p.area !== 'right' && isVisible(p, follow, openId)))
 
 /** The modules the open case offers: a recurrence gets both, an incident only the numbers. */
 export const modulesFor = (kind: 'recurrence' | 'incident') => (Object.keys(MODULES) as ModuleType[]).filter((t) => MODULES[t].about === 'any' || kind === 'recurrence')
 
 export const COLUMN_W = 360 // px: a column's width
-export const HISTORY_W = 331 // px: the right column while a recurrence is open (Figma History). The map controls and the X sit beside it (`--case-right` in index.css)
+export const HISTORY_W = 320 // the same as the Overview card since 2026-11-30 (331 before); px: the right column while a recurrence is open (Figma History). The map controls and the X sit beside it (`--case-right` in index.css)
 export const DOCK_GAP = 12
-export const OVERVIEW_W = 330 // px: the Overview card; the left docking column is its column
-/** With the AI modules beside History, the map needs room for the Overview card (12 + 330), the two buttons at the top (about 170) and the two columns, 12 px apart (owner, 2026-11-28): the agent panel narrows to leave it. */
+export const OVERVIEW_W = 320 // (330 until 2026-11-30) px: the incident's Overview card, and the left docking column
+/** With the AI modules open the map gets at least this much (owner, 2026-11-28): room for the two buttons, both columns and the left docking column. The agent panel narrows to leave it. */
 export const MODULES_MAP_W = 1200
-/** An open recurrence keeps the Overview card, the two top buttons and History on one line (owner, 2026-11-28): the map needs at least this much, 12 px apart, so the agent panel narrows where it is short. */
-export const CASE_MAP_W = 12 + OVERVIEW_W + 12 + 170 + 12 + HISTORY_W
+/** An open recurrence keeps the two top buttons beside History on one line (owner, 2026-11-28; the floating Overview card left that line on 2026-11-30): the map needs at least this much, 12 px apart, so the agent panel narrows where it is short. */
+export const CASE_MAP_W = 12 + 170 + 12 + HISTORY_W
 export const AGENT_ROOMY = 680 // under this the agent panel is cramped, so the sidebar steps aside too
 export const modulesNeedSidebar = (viewportW: number, sidebarW: number) => viewportW - sidebarW - MODULES_MAP_W < AGENT_ROOMY
 export const COLUMN_NATURAL_H = 270 // px: a module's height in a column before anything has to shrink
@@ -65,18 +67,6 @@ export const place = (list: Placed[], area: Area, type: ModuleType, target: stri
   const next = [...list.filter((p) => p.type !== type), { area, type, target, pos }]
   const inArea = next.filter((p) => p.area === area)
   return inArea.length > MAX_PER_AREA ? next.filter((p) => p !== inArea[0]) : next
-}
-
-/** Reads a saved layout (browser-only, per user: decision 0049); anything unreadable or no longer valid is dropped, so an old save can never break the screen. */
-export const parseLayout = (raw: string | null): { placed: Placed[]; follow: boolean } => {
-  try {
-    const d = JSON.parse(raw ?? '')
-    const ok = (p: Placed) => p && p.type in MODULES && fitsArea(p.type, p.area) && typeof p.pos === 'number' && (p.target === null || typeof p.target === 'string')
-    const placed: Placed[] = (Array.isArray(d.placed) ? d.placed : []).filter(ok).filter((p: Placed, i: number, a: Placed[]) => a.findIndex((q) => q.type === p.type) === i)
-    return { placed, follow: d.follow !== false }
-  } catch {
-    return { placed: [], follow: true }
-  }
 }
 
 /** What shows: with `follow` every placed module shows the open case; without it a module shows only while the case it was placed on is open. */

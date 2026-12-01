@@ -1,3 +1,4 @@
+import { markerInk, type Group } from '@/lib/statusColors'
 import { describe, expect, it, vi } from 'vitest'
 import { BADGE_STEPS, PLAIN_PX, PROBLEM_CIRCLE_BY_ZOOM, PROBLEM_CIRCLE_PX, PROBLEM_SIZE, PROBLEM_SWITCH_ZOOMS, RING_EXTRA, carHeight, triangleOffset, bodyCore, bodyRadius, hitsProblemMarker, problemSizes, zoomForCircle } from '@/lib/markerSizes'
 
@@ -95,5 +96,13 @@ describe('tap room between recurrences and incidents', () => {
     expect(bodyCore(size, true)).toBeLessThan(bodyRadius(size, true))
     expect(hitsProblemMarker(0, 0, size, true)).toBe(true)
     expect(hitsProblemMarker(-(bodyRadius(size) - 1), 0, size, true)).toBe(false) // where the circle used to catch the tap
+  })
+})
+
+// The icon's color on an incident marker (owner's Figma, 2026-11-30).
+describe('incident marker ink', () => {
+  it('is the status color’s darkest step on parking, neutral on dumping, indigo on Approved for both', () => {
+    expect(['pending', 'reviewing', 'approved', 'rejected'].map((g) => markerInk('parking', g as Group))).toEqual(['--yellow-900', '--orange-900', '--indigo-900', '--red-900'])
+    expect(['pending', 'approved'].map((g) => markerInk('illegal_dumping', g as Group))).toEqual(['--neutral-900', '--indigo-900'])
   })
 })

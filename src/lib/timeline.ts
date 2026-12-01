@@ -19,10 +19,23 @@ export interface TimelinePoint {
   occurrenceId?: string
   interventionId?: string
   proposed?: boolean
+  /** The vehicle of the occurrence it belongs to, as History shows it ("FIC 211"); dumping has none. */
+  plate?: string
+}
+
+/** One vehicle of the recurrence: on how many different days (Bogotá) it was reported. */
+export interface Vehicle {
+  plate: string
+  days: number
+  firstDay: string
 }
 
 export interface Timeline {
   points: TimelinePoint[]
+  /** In order of first appearance. */
+  vehicles: Vehicle[]
+  /** The line over the chart: does one vehicle keep coming back, or is it a different one each time? Null without plates. */
+  summary: string | null
   lanes: { lane: Lane; y: number; label: string }[]
   /** The time axis: the data's range with a little room on each side, and where the tick labels go. */
   domain: [number, number]
@@ -39,6 +52,19 @@ const PX_PER_OCCURRENCE = 36
 const AXIS_PX = 40 // the margins around the plot
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const day = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+const bogotaDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Bogota' })
+
+/** Says only what the plates say: a plate is a vehicle, never a person. */
+export function vehicleSummary(vehicles: Vehicle[], unknown: number): string | null {
+  if (!vehicles.length) return null
+  const n = vehicles.length
+  const back = vehicles.filter((v) => v.days > 1).sort((a, b) => b.days - a.days)
+  const head = !back.length
+    ? n === 1 ? `1 vehicle, ${vehicles[0].plate}, reported on one day.` : `${n} vehicles, none reported on more than one day.`
+    : n === 1 ? `The same vehicle, ${back[0].plate}, on ${back[0].days} days.`
+    : `${back.length} of ${n} vehicles reported on more than one day; ${back[0].plate} on ${back[0].days} days.`
+  return unknown ? `${head} ${unknown} ${unknown === 1 ? 'occurrence has' : 'occurrences have'} no plate.` : head
+}
 
 /** The label under a tick. */
 export function tickLabel(t: number, mode: 'month' | 'day', withYear: boolean) {
@@ -54,17 +80,44 @@ export function buildTimeline(detail: ProblemDetailData, label: (code: string) =
   const occN = new Map(detail.occurrences.map((o, i) => [o.occurrence_id, i + 1]))
   const raw: Omit<TimelinePoint, 'y'>[] = []
 
+  const plateOf = new Map(detail.occurrences.map((o) => [o.occurrence_id, o.subject_key?.replace('-', ' ')]))
+  const linksOf = (id: string) => detail.links.filter((l) => l.occurrence_id === id).map((l) => incidents.get(l.incident_id)).filter((i) => !!i)
+  const starts = detail.occurrences.flatMap((o) => (o.first_report_at ? [Date.parse(o.first_report_at)] : [])).sort((a, b) => a - b)
+  const days = new Map<string, Set<string>>()
+  const firsts = new Map<string, number>()
   for (const o of detail.occurrences) {
     if (!o.first_report_at) continue
     const t = Date.parse(o.first_report_at)
-    raw.push({ id: `o-${o.occurrence_id}`, lane: 'occurrence', t, size: Math.max(1, o.reports_n), occurrenceId: o.occurrence_id, text: `Occurrence ${occN.get(o.occurrence_id)} · ${day(t)} · ${o.reports_n} ${o.reports_n === 1 ? 'Report' : 'Reports'}` })
+    const reports = linksOf(o.occurrence_id)
+    const plate = plateOf.get(o.occurrence_id)
+    if (plate) {
+      const set = days.get(plate) ?? days.set(plate, new Set()).get(plate)!
+      for (const at of [o.first_report_at, ...reports.map((i) => i.occurred_at)]) set.add(bogotaDay(at))
+      firsts.set(plate, Math.min(t, firsts.get(plate) ?? t))
+    }
+    // the first action after this occurrence and before the next one
+    const next = starts.find((s) => s > t) ?? Infinity
+    const end = Date.parse(o.last_report_at ?? o.first_report_at)
+    const after = detail.interventions.filter((v) => Date.parse(v.performed_at) >= end && Date.parse(v.performed_at) < next).sort((a, b) => Date.parse(a.performed_at) - Date.parse(b.performed_at))[0]
+    const vehicle = reports.find((i) => i.vehicle_type)?.vehicle_type
+    const text = [
+      `Occurrence ${occN.get(o.occurrence_id)}`,
+      when(o.first_report_at),
+      plate,
+      plate && vehicle ? label(vehicle) : null,
+      `${o.reports_n} ${o.reports_n === 1 ? 'Report' : 'Reports'}`,
+      after ? `Then: ${label(after.action_type)} (${after.outcome ? label(after.outcome) : 'Not recorded yet'})` : null,
+    ].filter(Boolean).join(' · ')
+    raw.push({ id: `o-${o.occurrence_id}`, lane: 'occurrence', t, size: Math.max(1, o.reports_n), occurrenceId: o.occurrence_id, plate, text })
   }
   for (const l of detail.links) {
     const i = incidents.get(l.incident_id)
     if (!i) continue
     const proposed = l.state === 'proposed'
-    raw.push({ id: `r-${l.incident_id}`, lane: 'report', t: Date.parse(i.occurred_at), size: 1, incidentId: l.incident_id, occurrenceId: l.occurrence_id ?? undefined, proposed, text: `${i.reference} · ${detail.sources[l.incident_id] ?? 'Unknown source'} · ${when(i.occurred_at)}${proposed ? ' · Needs review' : ''}` })
+    raw.push({ id: `r-${l.incident_id}`, lane: 'report', t: Date.parse(i.occurred_at), size: 1, incidentId: l.incident_id, occurrenceId: l.occurrence_id ?? undefined, plate: l.occurrence_id ? plateOf.get(l.occurrence_id) : undefined, proposed, text: `${i.reference} · ${detail.sources[l.incident_id] ?? 'Unknown source'} · ${when(i.occurred_at)}${proposed ? ' · Needs review' : ''}` })
   }
+  const vehicles: Vehicle[] = [...days].map(([plate, set]) => ({ plate, days: set.size, firstDay: day(firsts.get(plate)!) })).sort((a, b) => firsts.get(a.plate)! - firsts.get(b.plate)!)
+  const summary = vehicleSummary(vehicles, detail.occurrences.filter((o) => o.first_report_at && !o.subject_key).length)
   for (const v of detail.interventions) {
     const t = Date.parse(v.performed_at)
     raw.push({ id: `v-${v.id}`, lane: 'intervention', t, size: 1, interventionId: v.id, text: `${day(t)} · ${label(v.action_type)} · ${v.agency} · Outcome: ${v.outcome ? label(v.outcome) : 'Not recorded yet'}` })
@@ -101,5 +154,5 @@ export function buildTimeline(detail: ProblemDetailData, label: (code: string) =
   }
 
   const occurrences = points.filter((p) => p.lane === 'occurrence').length
-  return { points, lanes, domain, ticks, mode, withYear, minWidth: AXIS_PX + Math.max(occurrences, 1) * PX_PER_OCCURRENCE }
+  return { points, vehicles, summary, lanes, domain, ticks, mode, withYear, minWidth: AXIS_PX + Math.max(occurrences, 1) * PX_PER_OCCURRENCE }
 }

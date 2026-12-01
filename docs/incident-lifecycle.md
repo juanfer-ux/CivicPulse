@@ -36,7 +36,7 @@ stateDiagram-v2
 > 🔶 These are the **intended** transitions. The database lists the values but does **not** enforce the order yet.
 
 ## 💡 Recommendation status
-> 🖥️ The recommendation screens were removed on 2026-10-18 ([decision 0009](decisions/0009-recommendations-screens-removed.md)). Since 2026-11-29 a **case** in the conversation proposes and decides one ([decision 0051](decisions/0051-case-from-a-solution.md)); there is still no list of them and no escalation screen.
+> 🖥️ The recommendation screens were removed on 2026-10-18 ([decision 0009](decisions/0009-recommendations-screens-removed.md)). The **case** in the conversation is a simulation that stores nothing since 2026-11-30 ([decision 0051](decisions/0051-case-from-a-solution.md)); there is no screen that writes recommendations.
 ```mermaid
 stateDiagram-v2
   [*] --> proposed

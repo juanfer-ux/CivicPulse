@@ -1,7 +1,8 @@
 import type { PickedSolution } from '@/lib/solutions'
 import { titleCase } from '@/lib/titleCase'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { CaretDown, CaretUp, ChatCircleDots, SlidersHorizontal, Sparkle, X } from '@phosphor-icons/react'
+import { CaretDown, CaretUp, ChatCircleDots, SlidersHorizontal, X } from '@phosphor-icons/react'
+import { CaseSentNotice } from '@/components/CaseSentNotice'
 import { ModuleDock } from '@/components/modules/ModuleDock'
 import { useModules } from '@/components/modules/ModulesProvider'
 import { pushOf } from '@/lib/modules'
@@ -35,7 +36,7 @@ import { PlacesCard } from '@/components/PlacesCard'
 import { fetchRecurrencePlaces } from '@/lib/placesDb'
 import { RING_M, type Place } from '@/lib/places'
 import type { PlacesShown } from '@/lib/agent'
-import { fetchLinkedIncidentIds, fetchProblemDetail, fetchProblems, type ProblemDetailData, type ProblemRow } from '@/lib/problems'
+import { fetchLinkedIncidentIds, fetchProblemDetail, fetchProblems, type ProblemDetailData, type ProblemRow, type SentEvent } from '@/lib/problems'
 import { PROBLEM_STATUSES, type ProblemStatus } from '@/lib/statusColors'
 import type { SidebarIncident, SidebarRecurrence, SidebarSelection } from '@/components/Sidebar'
 import { useRestoreFocus } from '@/lib/useRestoreFocus'
@@ -69,8 +70,6 @@ interface Props {
   focus?: { kind: 'recurrence' | 'incident'; id: string; n: number } | null // the sidebar asked for a row: the map flies to it and its panel opens, as after a click on the map (owner, 2026-11-06)
   onSelection?: (s: SidebarSelection | null) => void // what is open on the map, so the sidebar highlights its row
   onRows?: (rows: { recurrences: SidebarRecurrence[]; incidents: SidebarIncident[] }) => void // the real rows for the sidebar lists
-  agentOff: boolean // the agent panel is collapsed to a 44 px rail
-  onAgentOff: (off: boolean) => void
   onInspect: (open: boolean) => void // an incident is open: App makes room for its panel and collapses the sidebar
   children?: ReactNode
 }
@@ -79,7 +78,7 @@ interface Props {
 const FILTERS_PUSH = true
 const FILTERS_W = 360 // the Filters panel's width (owner, 2026-11-27; 420 before); FiltersPanel.tsx draws the same
 
-export function Dashboard({ clearFor = null, solution = null, placesFor: askedPlaces = null, highlightIds, areas, spots, focusCode, zoomTo, onZoomLocality, onClearHighlight, closeCase, tab, onTab, onInspect, agentOff, onAgentOff, focus, onRows, onSelection, children }: Props) {
+export function Dashboard({ clearFor = null, solution = null, placesFor: askedPlaces = null, highlightIds, areas, spots, focusCode, zoomTo, onZoomLocality, onClearHighlight, closeCase, tab, onTab, onInspect, focus, onRows, onSelection, children }: Props) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [now] = useState(() => Date.now())
@@ -109,9 +108,9 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     fetchProblems().then(setProblems, () => setProblems([]))
     fetchLinkedIncidentIds().then(setLinked, () => setLinked(new Map()))
   }, [])
-  const [casesSent, setCasesSent] = useState(0) // a case sent from the conversation: History reads it again
+  const [sentCase, setSentCase] = useState<SentEvent | null>(null) // a case sent from the open conversation (simulated, not stored): History shows it
   useEffect(() => {
-    const sent = () => setCasesSent((n) => n + 1)
+    const sent = (e: Event) => setSentCase((e as CustomEvent<SentEvent | null>).detail)
     window.addEventListener('civic:case', sent)
     return () => window.removeEventListener('civic:case', sent)
   }, [])
@@ -125,7 +124,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     return () => {
       live = false
     }
-  }, [selectedProblemId, casesSent])
+  }, [selectedProblemId])
 
   // The conversation takes over the map: when an answer rings incidents, filters are cleared so nothing it points at is hidden.
   useEffect(() => {
@@ -222,7 +221,10 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   }, [data, answerIds, chatMode, linked, problems, typeIncidents, typeProblems, filters, now])
 
   const selectedProblem = showProblems ? (problemsFiltered.find((p) => p.id === selectedProblemId) ?? null) : null
-  const problemDetail = detail && detail.id === selectedProblemId ? detail.data : null
+  const problemDetail = useMemo(() => {
+    const d = detail && detail.id === selectedProblemId ? detail.data : null
+    return d && sentCase?.problemId === selectedProblemId ? { ...d, events: [...d.events, sentCase] } : d
+  }, [detail, selectedProblemId, sentCase])
   // Experiment (`?places=1`, owner, 2026-11-20): the stored OpenStreetMap places around the open recurrence, as marks on the map and a small card.
   const [places, setPlaces] = useState<{ id: string; list: Place[] | 'error' } | null>(null)
   const placesOn = new URLSearchParams(location.search).get('places') === '1'
@@ -290,7 +292,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   const open = !!selected || !!panelProblem
   // The open panel (incident or recurrence). It leaves the screen the moment it closes (owner, 2026-11-26): the 350 ms hold for the old slide-out left the numbers card stuck on the map.
   const item = useMemo(() => (selected ? { kind: 'incident' as const, incident: selected } : panelProblem ? { kind: 'problem' as const, problem: panelProblem, detail: problemDetail } : null), [selected, panelProblem, problemDetail])
-  // From the cause question on, and while a solution is drawn, the map is cleared (owner, 2026-11-29): the menu sidebar, the Overview card, History and the AI modules step aside, until the recurrence is left. The Overview, History and AI modules buttons bring each back.
+  // From the cause question on, and while a solution is drawn, the map is cleared (owner, 2026-11-29): the menu sidebar, History and the AI modules step aside, until the recurrence is left. The History and AI modules buttons bring them back.
   const mapClear = item?.kind === 'problem' && (clearFor === item.problem.id || solution?.problemId === item.problem.id)
   const closedModules = useRef(false)
   useEffect(() => {
@@ -303,15 +305,16 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       if (!modules.sidebarOpen) modules.toggleSidebar()
     }
   }, [mapClear]) // eslint-disable-line react-hooks/exhaustive-deps -- only the change of mode moves them; what the person opens afterwards stays
-  const [kept, setKept] = useState({ overview: false, history: false })
+  const [keptHistory, setKeptHistory] = useState(false)
   useEffect(() => {
-    if (!mapClear) setKept({ overview: false, history: false }) // eslint-disable-line react-hooks/set-state-in-effect
+    if (!mapClear) setKeptHistory(false) // eslint-disable-line react-hooks/set-state-in-effect
   }, [mapClear])
-  const toggle = (panel: 'overview' | 'history') => setKept((k) => ({ ...k, [panel]: !k[panel] }))
-  const tuckOverview = mapClear && !kept.overview
-  const tuckHistory = mapClear && !kept.history
+  const toggleHistory = () => setKeptHistory((k) => !k)
+  const tuckHistory = mapClear && !keptHistory
+  // What the right sidebar is for: a recurrence's is there from the tap on (the camera frames around it while it flies), its panel only after the flight; an incident's with its panel. Everything that places that sidebar reads this, or the column sits inset until the panel arrives (owner's bug, 2026-11-30).
+  const dockKind = item?.kind === 'incident' ? ('incident' as const) : selectedProblem ? ('recurrence' as const) : null
   // An open case has its right sidebar (History and Modules; owner, 2026-11-29): the X and the map controls sit beside it. With modules off (/?modules=0) only a recurrence has one.
-  const rightCols = (item?.kind === 'problem' && !tuckHistory ? 1 : 0) + (item && modules.on && modules.sidebarOpen ? 1 : 0) // History, and the AI modules when open
+  const rightCols = (dockKind === 'recurrence' && !tuckHistory ? 1 : 0) + (dockKind && modules.on && modules.sidebarOpen ? 1 : 0) // History, and the AI modules when open
   useEffect(() => {
     const t = setTimeout(() => onInspect(open), open && !selected ? 0 : SIDEBAR_DELAY_MS)
     return () => clearTimeout(t)
@@ -404,7 +407,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
 
 
   return (
-    <div className="contents map-col" data-history={item?.kind === 'problem' && HEADER !== '3' ? '' : undefined} data-rp={item && HEADER === '3' ? '' : undefined} data-rcol={rightCols || undefined} style={{ '--map-base': mapBase, '--map-left': mapBase, '--dock-w': `${dockW + filtersPush}px`, '--filters-push': `${filtersPush}px`, '--stat-row-h': statCols === 2 ? '276px' : '132px' /* two rows of Stat Cards, 12 px apart (16 until 2026-11-30): 2 x 132 + 16 */, '--dock-l': `${dockL}px`, '--banner-offset': chatMode ? 'calc(var(--answer-banner-h) + var(--page-pad))' : '0px' } as CSSProperties}>
+    <div className="contents map-col" data-history={item?.kind === 'problem' && HEADER !== '3' ? '' : undefined} data-rp={dockKind && HEADER === '3' ? '' : undefined} data-rcol={rightCols || undefined} style={{ '--map-base': mapBase, '--map-left': mapBase, '--dock-w': `${dockW + filtersPush}px`, '--filters-push': `${filtersPush}px`, '--stat-row-h': statCols === 2 ? '276px' : '132px' /* two rows of Stat Cards, 12 px apart (16 until 2026-11-30): 2 x 132 + 16 */, '--dock-l': `${dockL}px`, '--banner-offset': chatMode ? 'calc(var(--answer-banner-h) + var(--page-pad))' : '0px' } as CSSProperties}>
       <h1 className="sr-only">Civic Pulse incident map and investigations</h1>
       <IncidentMap
         incidents={mapIncidents}
@@ -524,14 +527,8 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
         className={`${tab !== 'explore' ? 'flex' : 'hidden md:max-desk:flex'} desk:transition-[width] desk:duration-300 min-h-0 flex-1 flex-col desk:pointer-events-none desk:absolute desk:top-0 desk:bottom-0 desk:left-0 desk:z-30 desk:flex desk:w-(--agent-w) desk:flex-none desk:pl-(--sidebar-gap)`}
       >
         {/* Outer container: no padding outside the panel any more (owner, 2026-11-15; it had the 12 px float padding since 2026-11-06): the sidebar and the agent panel touch the window's top, bottom and left edges. */}
-        <div data-float="left" data-agent-panel className="relative flex min-h-0 flex-1 flex-col gap-3 desk:pointer-events-auto desk:backdrop-blur-[32px] desk:border-r-[0.5px] desk:border-r-(--neutral-500) desk:bg-(--neutral-900) desk:p-0">
-          {agentOff ? (
-            <button type="button" aria-label="Open agent" title="Open agent" onClick={() => onAgentOff(false)} className="hidden h-full w-full flex-col items-center gap-3 py-4 text-(--fg-secondary) hover:text-(--fg-primary) desk:flex">
-              <Sparkle className="size-4" />
-              <span className="text-caption [writing-mode:vertical-rl]">Ask the agent</span>
-            </button>
-          ) : null /* the collapse button is in the agent panel's title row (InvestigatePanel) */}
-          <div className={agentOff ? 'contents desk:hidden' : 'contents'}>{children}</div>
+        <div data-float="left" data-agent-panel className="relative flex min-h-0 flex-1 flex-col gap-3 desk:pointer-events-auto desk:backdrop-blur-[32px] desk:border-r desk:border-r-(--neutral-500) desk:bg-(--neutral-900) desk:p-0">
+          {children}
         </div>
       </div>
       {/* The incident detail (owner, 2026-10-30, test): its own panel on the map, to the right of the agent panel, like one more sidebar. On phones it stays in the bottom sheet. */}
@@ -547,23 +544,23 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
         item && (
           <>
             <ProblemDetail
-              newest={item.detail?.incidents.at(-1)} // oldest first, so the last is the newest report
               key={item.problem.id}
               problem={item.problem}
               localityName={localityName.get(item.problem.locality_code)}
               categoryName={data?.categories.find((c) => c.code === item.problem.category)?.name}
-              event={item.detail?.events.filter((e) => e.kind === 'resolved' || e.kind === 'reopened').sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)}
               onClose={() => selectProblem(null)}
-              tucked={tuckOverview}
-              onToggle={mapClear ? () => toggle('overview') : undefined}
-              onShowHistory={tuckHistory ? () => toggle('history') : undefined}
+              onShowHistory={tuckHistory ? toggleHistory : undefined}
             />
-            {!tuckHistory && <ProblemTimelineCard onHide={mapClear ? () => toggle('history') : undefined} key={`h-${item.problem.id}`} problem={item.problem} detail={item.detail} onSelectIncident={select} openReportId={openReportId} />}
+            {!tuckHistory && <ProblemTimelineCard onHide={mapClear ? toggleHistory : undefined} key={`h-${item.problem.id}`} problem={item.problem} detail={item.detail} onSelectIncident={select} openReportId={openReportId} />}
           </>
         )
       )}
       </div>
-      <ModuleDock hideHistory={tuckHistory} problems={problems} openProblemId={item?.kind === 'incident' ? item.incident.id : selectedProblem?.id ?? null} openIncident={item?.kind === 'incident' ? item.incident : null} openDetail={problemDetail} openKind={item?.kind === 'incident' ? 'incident' : selectedProblem ? 'recurrence' : null} />
+      {/* Always there, so a screen reader hears the notice when it arrives. */}
+      <div role="status" className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) right-[calc(var(--col-right)+var(--case-right,0px))] z-30 flex justify-center px-4">
+        {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} onShowHistory={tuckHistory ? toggleHistory : undefined} />}
+      </div>
+      <ModuleDock hideHistory={tuckHistory} problems={problems} openProblemId={item?.kind === 'incident' ? item.incident.id : selectedProblem?.id ?? null} openIncident={item?.kind === 'incident' ? item.incident : null} openDetail={problemDetail} openKind={dockKind} />
     </div>
   )
 }
@@ -580,7 +577,7 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
       role="region"
       data-float="left"
       aria-label="Incident details"
-      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[330px] desk:[anchor-name:--overview] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): on the same top line as the buttons (owner, 2026-11-28) */
+      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[320px] desk:[anchor-name:--overview] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): on the same top line as the buttons (owner, 2026-11-28) */
     >
       <div className="hidden desk:block"><IncidentOverview incident={incident} localityName={localityName} /></div>
       <div className="desk:hidden">

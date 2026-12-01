@@ -4,17 +4,17 @@ import { SolutionCard } from '@/components/SolutionCard'
 import { Alert } from '@/components/ui/alert'
 import { AI_NOTE, IDS, THINKING, THINK_MS, type Facts, type SolutionId } from '@/lib/solutions'
 
-/** The steps while the options are drafted: one at a time until the answer arrives (`done`: all ticked). */
-export function ThinkingSteps({ done = false }: { done?: boolean }) {
+/** The steps while an answer is made (the three options by default): one at a time until it arrives (`done`: all ticked). */
+export function ThinkingSteps({ done = false, steps = THINKING }: { done?: boolean; steps?: string[] }) {
   const [step, setStep] = useState(0)
   useEffect(() => {
-    if (done || step >= THINKING.length - 1) return // the last step keeps turning until the answer is there
+    if (done || step >= steps.length - 1) return // the last step keeps turning until the answer is there
     const timer = window.setTimeout(() => setStep(step + 1), THINK_MS)
     return () => window.clearTimeout(timer)
-  }, [done, step])
+  }, [done, step, steps.length])
   return (
     <ul className="flex flex-col gap-2 text-body-sm text-(--neutral-300)" aria-live="polite">
-      {THINKING.slice(0, done ? THINKING.length : step + 1).map((label, i) => (
+      {steps.slice(0, done ? steps.length : step + 1).map((label, i) => (
         <li key={label} className={`flex items-center gap-2 ${done ? '' : 'sx-pop'}`}>
           {done || i < step ? <Check className="size-4" aria-hidden /> : <CircleNotch className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
           {label}
