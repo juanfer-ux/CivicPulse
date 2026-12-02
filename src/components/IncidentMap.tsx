@@ -3,7 +3,7 @@ import { drawingPoints, type SolutionId } from '@/lib/solutions'
 import { SolutionOverlay } from '@/components/SolutionOverlay'
 import { placeIcon } from '@/lib/placeIcons'
 import { DASH_FRAMES, DASH_FRAME_MS, connectorLines } from '@/lib/connectors'
-import { frontOf, frameAround } from '@/lib/camera'
+import { frontOf, frameCentered } from '@/lib/camera'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import { gsap } from 'gsap'
@@ -54,12 +54,13 @@ const freePadding = (map: maplibregl.Map) => {
 /** Re-reads the panel width: it can change (dragged) without the map's own size changing. */
 const setFree = (map: maplibregl.Map) => map.setPadding(map.getContainer().clientWidth > 700 ? freePadding(map) : { top: 100, bottom: 60, left: 0, right: 0 })
 const fitPadding = () => ({ top: 40, bottom: 40, left: 40, right: 40 })
-/** The view that shows the open recurrence at the center of the free area with every place of an answer around it, as close as they allow, turning the map if that brings it closer (owner's rule, 2026-11-28). */
+/** The view that shows the open recurrence and every place of an answer centered together in the free area, as close as they allow, turning the map if that brings it closer (owner's rule, 2026-11-28). */
 type Point = { lng: number; lat: number }
 const placesView = (map: maplibregl.Map, spot: Point, places: Point[], padding: ReturnType<typeof freePadding>) => {
   const { clientWidth, clientHeight } = map.getContainer()
   const offsets = places.map((p) => offsetM(spot, p))
-  return frameAround(offsets, { bearing: map.getBearing(), pitch: map.getPitch(), lat: spot.lat }, { width: clientWidth - padding.left - padding.right, height: clientHeight - padding.top - padding.bottom, canvasHeight: clientHeight })
+  const { east, north, bearing, zoom } = frameCentered(offsets, { bearing: map.getBearing(), pitch: map.getPitch(), lat: spot.lat }, { width: clientWidth - padding.left - padding.right, height: clientHeight - padding.top - padding.bottom, canvasHeight: clientHeight })
+  return { center: [spot.lng + east / (111320 * Math.cos((spot.lat * Math.PI) / 180)), spot.lat + north / 111320] as [number, number], bearing, zoom } // the middle of the recurrence and the places, not the recurrence (owner, 2026-12-02)
 }
 /** Metres from `a` to `b`, east and north. */
 const offsetM = (a: { lng: number; lat: number }, b: { lng: number; lat: number }) => ({ east: (b.lng - a.lng) * 111320 * Math.cos((a.lat * Math.PI) / 180), north: (b.lat - a.lat) * 111320 })
@@ -807,7 +808,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   const framePlaces = (map: maplibregl.Map, spot: { lng: number; lat: number }, list: Point[]) => {
     const padding = freePadding(map)
     focusRef.current = { lng: spot.lng, lat: spot.lat, places: list }
-    map.easeTo({ center: [spot.lng, spot.lat], ...placesView(map, spot, list, padding), padding, duration: reducedMotion() ? 0 : 900 })
+    map.easeTo({ ...placesView(map, spot, list, padding), padding, duration: reducedMotion() ? 0 : 900 })
   }
 
   // Framing rule (owner, 2026-11-28): drawing places turns and zooms the map so all of them fit around the recurrence, inside the free area; hiding them goes back to the view before.
@@ -838,15 +839,21 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       if (e.originalEvent) focusRef.current = null // the person moved the map: it stays where they put it
     }
     map.on('movestart', release)
-    const timer = window.setInterval(() => {
+    const recenter = (duration: number, always = false) => {
       const held = focusRef.current
-      if (!held || flyingRef.current || map.isMoving() || map.getContainer().clientWidth <= 700) return
+      if (map.getContainer().clientWidth <= 700) return
+      if (!held) return always ? setFree(map) : undefined // no case held: the padding alone moves what is shown (owner, 2026-12-02: the agent panel's width pushes the map)
+      if (flyingRef.current || (!always && map.isMoving())) return
       const padding = freePadding(map)
       const now = map.getPadding()
       if ((['top', 'bottom', 'left', 'right'] as const).every((s) => Math.abs((now[s] ?? 0) - padding[s]) < 2)) return
-      map.easeTo({ center: [held.lng, held.lat], ...(held.places ? placesView(map, held, held.places, padding) : {}), padding, duration: reducedMotion() ? 0 : 400 })
-    }, 300)
+      map.easeTo({ center: [held.lng, held.lat], ...(held.places ? placesView(map, held, held.places, padding) : {}), padding, duration: reducedMotion() ? 0 : duration })
+    }
+    const timer = window.setInterval(() => recenter(400), 300)
+    const onAgent = () => recenter(0, true) // the agent panel changes width, by a drag, the window or opening a case: the map follows every frame
+    window.addEventListener('agent-w', onAgent)
     return () => {
+      window.removeEventListener('agent-w', onAgent)
       window.clearInterval(timer)
       map.off('movestart', release)
     }
