@@ -142,10 +142,10 @@ Every other token name (`primary`, `muted`, `accent`, `border`…) is only an al
 | 50 | `yellow-700` | `#6E6301` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
 | 51 | `yellow-600` | `#9D8F19` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
 | 52 | `yellow-500` | `#CDBD40` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 53 | `yellow-400` | `#FFEE6C` | none (map only, `--map-pending`) | Pending dots (same decision) |
-| 54 | `yellow-300` | `#FFF398` | `warning` | Warning border (map list fallback), end of the AI gradient, and the Monitoring recurrence status (`--map-problem-monitoring`); replaces `amber-400` (owner, 2026-11-01) |
-| 55 | `yellow-200` | `#FEF7C3` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 56 | `yellow-100` | `#FEFBE4` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 53 | `yellow-400` | `#FFEC57` | none (map only, `--map-pending`) | Pending dots (same decision) |
+| 54 | `yellow-300` | `#FFEF75` | `warning` | Warning border (map list fallback), end of the AI gradient, and the Monitoring recurrence status (`--map-problem-monitoring`); replaces `amber-400` (owner, 2026-11-01) |
+| 55 | `yellow-200` | `#FDF2A0` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 56 | `yellow-100` | `#FDFAE5` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
 | 57 | `brand-primary` | `#E3E3E7` | none | **Brand primary** (owner, 2026-11-02): the primary button's background. The label and icon on it stay `neutral-900` (15.1:1) |
 | 58 | `brand-secondary` | `#87DBC7` | none | **Brand secondary** (owner, 2026-11-02): the primary button's hover. The label on it stays `neutral-900` (11.9:1) |
 | 59 | `green-900` | `#08170D` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |

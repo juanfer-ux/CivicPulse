@@ -3,22 +3,22 @@ import { CASE_MAP_W, HISTORY_W, MODULES_MAP_W, modulesNeedSidebar } from '@/lib/
 import { AGENT_FLOOR, AGENT_MAX_SHARE, MAP_MIN_SHARE, agentDefaultFor, agentMaxFor } from '@/components/AgentResizer'
 
 describe('agent panel limits', () => {
-  it('is never more than 45 % of the viewport, and under the table of 920 / 1,100 / 1,250', () => {
+  it('is never more than 40 % of the viewport, and under the table of 920 / 1,100 / 1,250', () => {
     for (const w of [1440, 1624, 1880, 2200, 2560, 3384]) expect(agentMaxFor(w)).toBeLessThanOrEqual(w * AGENT_MAX_SHARE)
-    expect(agentMaxFor(1624)).toBe(730) // the owner's window: the map keeps the other 55 %
-    expect(agentMaxFor(1880)).toBe(846)
-    expect(agentMaxFor(2559)).toBe(1100) // the table is the tighter limit
-    expect(agentMaxFor(3384)).toBe(1250)
+    expect(agentMaxFor(1624)).toBe(649) // the owner's window: the map keeps the other 60 %
+    expect(agentMaxFor(1880)).toBe(752)
+    expect(agentMaxFor(2560)).toBe(1024)
+    expect(agentMaxFor(3384)).toBe(1250) // the table is the tighter limit
   })
-  it('never leaves the map under 45 % of the viewport (down to the floor), whatever the 900 minimum says', () => {
-    for (const [w, s] of [[1440, 0], [1440, 300], [1600, 0], [1920, 320], [2560, 320]]) {
+  it('never leaves the map under 50 % of the viewport (down to the floor), whatever the 900 minimum says', () => {
+    for (const [w, s] of [[1440, 0], [1600, 0], [1920, 320], [2560, 320]]) {
       const panel = agentMaxFor(w, s)
       expect(w - s - panel).toBeGreaterThanOrEqual(w * MAP_MIN_SHARE - 1)
     }
-    expect(agentMaxFor(1440, 0)).toBe(648) // 45 % of 1,440, under the table's 920
-    expect(agentMaxFor(1440, 300)).toBe(492) // the sidebar's 300 comes out of the panel
-    expect(agentMaxFor(1440, 320)).toBe(AGENT_FLOOR) // 472 left: the floor holds
-    expect(agentMaxFor(1200, 320)).toBe(AGENT_FLOOR) // 400 left: the floor holds, the sidebar has to give way
+    expect(agentMaxFor(1440, 0)).toBe(576) // 40 % of 1,440, under the table's 920
+    expect(agentMaxFor(1880, 300)).toBe(640) // half the window less the sidebar's 300
+    expect(agentMaxFor(1440, 300)).toBe(AGENT_FLOOR) // 420 left: the floor holds
+    expect(agentMaxFor(1200, 320)).toBe(AGENT_FLOOR) // 280 left: the floor holds, the sidebar has to give way
   })
   it('narrows to leave the map room for the AI modules, only where it is short', () => {
     expect(agentMaxFor(1880, 0, MODULES_MAP_W)).toBe(680) // the sidebar stepped aside

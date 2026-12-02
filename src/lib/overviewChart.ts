@@ -26,7 +26,9 @@ export const afterEach = ({ reports, actions }: Series) => {
   const sorted = [...actions].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
   return sorted.map((a, i) => {
     const next = i + 1 < sorted.length ? Date.parse(sorted[i + 1].at) : Infinity
-    return { ...a, reports: reports.filter((r) => Date.parse(r) > Date.parse(a.at) && Date.parse(r) <= next).length }
+    const after = reports.filter((r) => Date.parse(r) > Date.parse(a.at) && Date.parse(r) <= next)
+    // days from the action to the last report that followed it
+    return { ...a, reports: after.length, days: after.length ? Math.max(...after.map(dayOf)) - dayOf(a.at) : 0 }
   })
 }
 

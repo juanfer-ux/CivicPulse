@@ -353,11 +353,11 @@
   --yellow-700: #6E6301;
   --yellow-600: #9D8F19;
   --yellow-500: #CDBD40;
-  --yellow-400: #FFEE6C;
-  --yellow-300: #FFF398;
-  --yellow-200: #FEF7C3;
-  --yellow-100: #FEFBE4;
-  --plate-yellow: #A19100; /* Figma variable `yellow/plate-yellow`; the app's plate tag stopped using it on 2026-11-30 (Plate_Numer is a black tag), the Figma chart plates still do */
+  --yellow-400: #FFEC57; /* Figma 2026-12-02 (#FFEE6C before) */
+  --yellow-300: #FFEF75; /* Figma 2026-12-02 (#FFF398 before) */
+  --yellow-200: #FDF2A0; /* Figma 2026-12-02 (#FEF7C3 before) */
+  --yellow-100: #FDFAE5; /* Figma 2026-12-02 (#FEFBE4 before) */
+  --plate-yellow: #B8A70F; /* Figma variable `yellow/plate-yellow`; the app's plate tag stopped using it on 2026-11-30 (Plate_Numer is a black tag), the Figma chart plates still do */
   /* Green scale (owner's ask, 2026-11-17; Figma green-900 to green-100): the red scale's saturation and lightness at hue 140, same idea as the neutrals; not used on screen yet. */
   --green-900: #08170D;
   --green-800: #1E3E29;

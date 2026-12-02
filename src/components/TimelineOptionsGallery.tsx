@@ -6,7 +6,6 @@ import { ACTIONS, DAY, DEMO_DETAIL, END, REPORTS } from '@/lib/demoTimeline'
 
 /** Gallery `/#timeline-options` (owner, 2026-11-30): ways to show a recurrence's history, in the answer charts' box, cobalt shades, plate tags and status triangle. C to E are the app's own views (picked the same day); B is only here. F, the story in words, was removed: the History column already tells it. Data: the narrow-street demo (supabase/seed/narrow_street_demo.sql), counted back from 29 Nov 2026. */
 const date = (ago: number) => new Date(END - ago * DAY).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'America/Bogota' })
-const FROM = 77
 const RED = 'var(--map-problem-active)'
 
 const Act = () => (
@@ -17,13 +16,13 @@ const Act = () => (
 
 /** B: the history cut at each action, to read whether it worked. */
 function Chapters() {
-  const bounds = [FROM, ...ACTIONS.map((a) => a.ago), -1]
+  const bounds = [-Infinity, ...ACTIONS.map((a) => a.at), Infinity] // by time: an action is the same day as the last report before it
   return (
     <div className="flex flex-col gap-3">
       <p className="text-body-sm-medium text-foreground">Reported again after all 3 actions; 5 reports since the tow.</p>
       <ol className="flex items-stretch gap-2">
         {bounds.slice(0, -1).map((from, i) => {
-          const own = REPORTS.filter((r) => r.ago <= from && r.ago > bounds[i + 1])
+          const own = REPORTS.filter((r) => r.at > from && r.at <= bounds[i + 1])
           const act = ACTIONS[i]
           return (
             <Fragment key={from}>

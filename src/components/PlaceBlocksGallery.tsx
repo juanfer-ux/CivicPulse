@@ -23,7 +23,7 @@ const EDGES = [
   { name: 'C · dark, strong', color: '#050505', opacity: 0.7, note: 'the map now (picked)' },
   { name: 'D · light neutral', color: '#737381', opacity: 0.6, note: 'neutral-300' },
   { name: 'E · lighter neutral', color: '#B5B5C0', opacity: 0.5, note: 'a highlight' },
-  { name: 'F · the kind color', color: '#FFF398', opacity: 0.6, note: 'yellow here; each place its own' },
+  { name: 'F · the kind color', color: '#FFEF75', opacity: 0.6, note: 'yellow here; each place its own' },
   { name: 'G · tint of the block', color: '#8A8A9A', opacity: 0.55, note: 'base + 40 % white' },
 ]
 const MAP = '#1b1b22'

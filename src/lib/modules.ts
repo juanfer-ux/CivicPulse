@@ -18,7 +18,7 @@ export const MODULES: Record<ModuleType, { title: string; areas: Area[]; about: 
 export type PanelId = 'history' | 'modules'
 /** The icon before a sidebar title: a column's, or `chart` for the History column's "Trend". */
 export type HeaderIcon = PanelId | 'chart'
-export const PANEL_TITLE: Record<PanelId, string> = { history: 'History', modules: 'AI modules' }
+export const PANEL_TITLE: Record<PanelId, string> = { history: 'History', modules: 'AI Modules' }
 /** The modules that live in the sidebar: the case's modules, minus those dragged out to the left or the bottom of the map. The timeline is there only once added from an answer (owner, 2026-11-30). */
 export const homeModules = (kind: 'recurrence' | 'incident', placed: Placed[], follow: boolean, openId: string | null, saved: ModuleType[]) => modulesFor(kind).filter((t) => (t === 'numbers' || saved.includes(t)) && !placed.some((p) => p.type === t && p.area !== 'right' && isVisible(p, follow, openId)))
 
@@ -80,4 +80,4 @@ export const dockedIn = (kind: 'recurrence' | 'incident' | null, list: Placed[],
 export const pushOf = (list: Placed[], area: 'left' | 'right', follow: boolean, openId: string | null, recurrenceOpen: boolean) => (!recurrenceOpen && inArea(list, area, follow, openId).length ? COLUMN_PUSH : 0)
 
 /** Modules are on for everyone (owner, 2026-11-09); /?modules=0 turns them off for a look at the page without them. */
-export const MODULES_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('modules') !== '0'
+export const MODULES_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('modules') === '1' // off for now (owner, 2026-12-02): /?modules=1 brings the AI modules back; before, they were on unless /?modules=0

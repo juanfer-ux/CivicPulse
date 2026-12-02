@@ -36,7 +36,7 @@ AA needs **4.5 : 1** for normal text and **3 : 1** for large text and interface 
 | `sidebar` on `brand-secondary` `#87DBC7` | 11.7 | Text on the primary button's hover |
 | `sidebar` on `primary` `#C1C1C8` | 10.5 | Text on a `primary` fill (the default Badge; the primary button has its own color now) (rule: text on a light fill uses the `sidebar` color) |
 | `sidebar` on `destructive` `#EE8688` | 7.5 | Dangerous buttons and badges now use dark `sidebar` text (light text on it was 1.7 and failed 4.5) |
-| `yellow-400` `#FFEE6C` on page / on card | 13.8 / 12.2 | Pending dots |
+| `yellow-400` `#FFEC57` on page / on card | about 13.5 / 12 | Pending dots (the values were 13.8 / 12.2 with the old `#FFEE6C`, owner changed the yellows 2026-12-02; not re-measured, about 2 % lower) |
 | `orange-400` `#FF9F50` on page / on card | 8.1 / 7.1 | Reviewing dots |
 | `blue-400` `#3F76E4` on page / on card | 4.4 / 3.9 | Approved dots (graphics only). Passes the 3:1 that WCAG 1.4.11 asks of graphics (owner, 2026-11-27; it was 2.5 / 2.2 with the old blue) |
 | `red-400` `#EE8688` on page / on card | 6.6 / 5.8 | Rejected dots |
