@@ -83,7 +83,7 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
         const after = drag && drag.to === others.length && others.at(-1) === s.id
         return (
           <div key={s.id} data-section={s.id} className={`relative border-b border-(--neutral-600) ${drag?.id === s.id ? 'opacity-50' : ''} ${before ? `${LINE} before:top-0` : ''} ${after ? `${LINE} before:bottom-0` : ''}`}>
-            <div className={`sticky top-0 z-10 ${open ? 'border-b border-(--neutral-600)' : ''}`}>
+            <div className={`sticky top-0 z-10 h-10 [&>*]:h-full ${open ? 'border-b border-(--neutral-600)' : ''}`}> {/* Figma (2026-12-02): the header's line is INCLUDED in its 40 px, so an open header is 39 px plus the 1 px line */}
               <ToolsWindowHeader
                 title={s.title}
                 onHide={i === 0 ? onHide : undefined}
