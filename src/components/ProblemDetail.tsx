@@ -8,10 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
 import { MediaGallery } from '@/components/MediaGallery'
-import { Badge } from '@/components/ui/badge'
 import { CategoryMatch } from '@/components/CategoryMatch'
-import { IncidentStatusPill } from '@/components/IncidentStatusPill'
-import { groupOf, label, type Incident } from '@/lib/incidents'
+import { label, type Incident } from '@/lib/incidents'
 import type { ProblemRow, ProblemEvent } from '@/lib/problems'
 import { useDesk } from '@/lib/useDesk'
 import { useRestoreFocus } from '@/lib/useRestoreFocus'
@@ -159,14 +157,39 @@ export function OverviewRows({ rows, closed, flush, tight, weight = 'fill' }: { 
   )
 }
 
+/** The dated rows of an Overview (owner's Figma 2026-12-01, recurrence and incident): each a `neutral-800` tile, a solid icon, the label and the value at the right, with no lines between. `strong` is the recurrence's semibold value; `gap` is 4 px there and 8 on the incident. */
+function OverviewTileRows({ rows, strong, gap }: { rows: { Icon: Icon; label: string; value: ReactNode }[]; strong?: boolean; gap: 'gap-1' | 'gap-2' }) {
+  return (
+    <div className={`flex flex-col ${gap}`}>
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-center gap-3 rounded-sm bg-(--neutral-800) px-3 py-4">
+          <r.Icon weight="fill" className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
+          <span className="flex-1 text-body-sm text-(--fg-secondary)">{r.label}</span>
+          <span className={`whitespace-nowrap text-(--fg-primary) ${strong ? 'text-body-sm-strong' : 'text-body-sm-medium'}`}>{r.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The words an Overview opens with: a small title ("What reports say", both overviews since 2026-12-01) over the report's description. */
+function OverviewSaid({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 py-3">
+      <p className="text-body-strong text-(--fg-secondary)">{title}</p>
+      <p className="text-body-sm text-(--fg-primary)">{text}</p>
+    </div>
+  )
+}
+
 /** The four fact tiles of an Overview card, two by two: a number is `big`, words are `body-strong`. `compact` is the recurrence overview (owner's Figma, 2026-11-30): the number 18 / 20, 4 px under its label, 10 × 12 px inside, no side padding around the grid. */
-function OverviewTiles({ tiles, compact }: { tiles: { label: string; value: ReactNode; big?: boolean; note?: string }[]; compact?: boolean }) {
+function OverviewTiles({ tiles, compact, medium }: { tiles: { label: string; value: ReactNode; big?: boolean; note?: string }[]; compact?: boolean; medium?: boolean /* the recurrence's labels are Medium, the incident's Light (Figma 2026-12-01) */ }) {
   const big = compact ? 'font-display-semi text-[18px] leading-5 tracking-[-0.02em] [font-weight:600]' : 'font-display-semi text-stat text-[24px]! leading-7!'
   return (
-    <dl className={`grid grid-cols-2 gap-1 ${compact ? 'py-1' : 'p-1'}`}>
+    <dl className={`grid grid-cols-2 gap-1 ${compact ? 'py-3' : 'p-1'}`}>
       {tiles.map((x) => (
         <div key={x.label} className={`flex flex-col rounded-sm bg-(--neutral-700) ${compact ? 'gap-1 px-3 py-2.5' : 'gap-3 px-4 py-3'}`}>
-          <dt className="text-body-sm text-(--fg-secondary)">{x.label}</dt>
+          <dt className={`${medium ? 'text-body-sm-medium' : 'text-body-sm'} text-(--fg-secondary)`}>{x.label}</dt>
           <dd className={x.big ? `${big} text-(--fg-primary)` : 'text-body-strong text-(--fg-primary)'}>{x.value}</dd>
           {x.note && <dd className="-mt-2 text-meta text-(--fg-secondary)">{x.note}</dd>}
         </div>
@@ -180,37 +203,22 @@ const VEHICLE_ICON: Record<string, Icon> = { car: CarProfile, motorcycle: Motorc
 
 const moment = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-/** The summary of an open incident (Figma **Incident Overview**, owner 2026-11-28): the recurrence Overview's style with the incident's facts: three rows (occurred, reported, vehicle) and two tiles (AI confidence, validation). The reference, the AI's classification, uncertainty flags and the outcome are not in the Figma component; they stay so nothing the person needs to judge a report is lost. */
-export function IncidentOverview({ incident, localityName }: { incident: Incident; localityName: string | undefined }) {
+/** The summary of an open incident (Figma **Incident Overview**, owner 2026-12-01, exactly): what the reports say, the photos, three dated rows (occurred, reported, vehicle) and two tiles (AI category match, validation). The address is in the agent panel's header; the Figma has no reference, status pill, outcome, uncertainty flags or AI classification line, so they are not here any more. */
+export function IncidentOverview({ incident }: { incident: Incident }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg bg-(--neutral-900)">
-      <ToolsWindowHeader title="Overview" />
-      <div className="flex flex-col gap-4 p-4"> {/* Figma (owner, 2026-11-28): the address with the status pill 32 px to its right, 16 px to the description */}
-        <div className="flex items-start gap-8">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h4 className="font-display-semi text-display-xs-strong text-(--fg-emphasis)">{incident.location_description}</h4>
-            <p className="text-meta text-(--fg-secondary)">{incident.reference}{localityName ? ` · ${localityName}` : ''}</p>
-          </div>
-          <IncidentStatusPill group={groupOf(incident.status)} />
-        </div>
-        <p className="text-body-sm text-(--fg-primary)">{incident.description}</p>
-        {incident.outcome && <p className="text-body-sm text-(--fg-primary)"><span className="text-(--fg-secondary)">Outcome: </span>{incident.outcome}</p>}
-        {incident.uncertainty_flags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {incident.uncertainty_flags.map((f) => <Badge key={f} variant="outline">{label(f)}</Badge>)}
-          </div>
-        )}
-      </div>
+    <div className="flex flex-col rounded-lg bg-(--neutral-900)">
+      <div className="border-b border-(--neutral-600)"><ToolsWindowHeader title="Overview" /></div>
       <div className="flex flex-col gap-4 p-4">
-        <MediaGallery incidentId={incident.id} cover />
-        <OverviewRows closed rows={[
+        <OverviewSaid title="What reports say" text={incident.description} />
+        <OverviewTileRows gap="gap-2" rows={[
           { Icon: Calendar, label: 'Occurred', value: moment(incident.occurred_at) },
           { Icon: CalendarCheck, label: 'Reported', value: moment(incident.reported_at) },
           { Icon: VEHICLE_ICON[incident.vehicle_type] ?? SteeringWheel, label: 'Vehicle', value: label(incident.vehicle_type) },
         ]} />
-        <OverviewTiles tiles={[
-          { label: 'AI category match', value: <CategoryMatch confidence={incident.ai_confidence} />, note: incident.ai_classification ?? undefined },
-          { label: 'Validation', value: label(incident.validation_status) },
+        <MediaGallery incidentId={incident.id} cover />
+        <OverviewTiles compact tiles={[
+          { label: 'AI category match', value: <CategoryMatch confidence={incident.ai_confidence} gap="gap-2.5" />, big: true },
+          { label: 'Validation', value: label(incident.validation_status), big: true },
         ]} />
       </div>
     </div>
@@ -220,16 +228,16 @@ export function IncidentOverview({ incident, localityName }: { incident: Inciden
 /** The rows an overview shows: the last report, then the latest status event. */
 const overviewRows = (problem: ProblemRow, event?: ProblemEvent) => {
   const last = stats(problem)[4]
-  return [{ Icon: last.Icon, label: last.label, value: last.value }, ...(event ? [{ Icon: event.kind === 'resolved' ? UserCheck : last.Icon, label: event.kind === 'resolved' ? 'Resolved by an operator' : 'Reopened by a new occurrence', value: day(event.created_at) }] : [])] // a person icon when an operator resolved it
+  return [...(event ? [{ Icon: event.kind === 'resolved' ? UserCheck : last.Icon, label: event.kind === 'resolved' ? 'Resolved on' : 'Reopened on', value: day(event.created_at) }] : []), { Icon: last.Icon, label: last.label, value: last.value }] // the status first, as in the Figma
 }
-/** The overview in the History column (owner's Figma **Overview Section**, 2026-11-30; the only one since the floating card went, the same day): the dates, the newest report's description, its photos and the numbers, 16 px apart. No address (owner, the same day): the agent panel's header names it. Desktop only. */
+/** The overview in the History column (owner's Figma **Overview Section**, 2026-11-30; the only one since the floating card went, the same day): the description ("Reports mention"), its photos, the status and last-reported rows and the numbers, 16 px apart (owner's Figma, 2026-12-01). No address (owner, the same day): the agent panel's header names it. Desktop only. */
 export function HistoryOverview({ problem, event, newest }: { problem: ProblemRow; event?: ProblemEvent; newest?: Incident }) {
   return (
     <section aria-label="Recurrence overview" className="hidden flex-col gap-4 p-4 desk:flex">
-      <OverviewRows flush tight rows={overviewRows(problem, event)} />
-      {newest && <p className="py-3 text-body-sm text-(--fg-primary)">{newest.description}</p>}
+      {newest && <OverviewSaid title="What reports say" text={newest.description} />}
+      <OverviewTileRows strong gap="gap-1" rows={overviewRows(problem, event)} />
       {newest && <div className="py-2"><MediaGallery key={newest.id} incidentId={newest.id} cover /></div>}
-      <OverviewTiles compact tiles={stats(problem).slice(0, 4).map((x) => ({ label: x.label, value: x.value, big: true }))} />
+      <OverviewTiles compact medium tiles={stats(problem).slice(0, 4).map((x) => ({ label: x.label, value: x.value, big: true }))} />
     </section>
   )
 }

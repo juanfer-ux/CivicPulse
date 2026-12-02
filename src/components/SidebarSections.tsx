@@ -86,7 +86,6 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
             <div className={`sticky top-0 z-10 ${open ? 'border-b border-(--neutral-600)' : ''}`}>
               <ToolsWindowHeader
                 title={s.title}
-                icon={s.icon}
                 onHide={i === 0 ? onHide : undefined}
                 fold={{ open, toggle: () => fold(s.id) }}
                 move={{

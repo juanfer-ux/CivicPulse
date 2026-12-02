@@ -587,7 +587,7 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
       aria-label="Incident details"
       className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[320px] desk:[anchor-name:--overview] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): on the same top line as the buttons (owner, 2026-11-28) */
     >
-      <div className="hidden desk:block"><IncidentOverview incident={incident} localityName={localityName} /></div>
+      <div className="hidden desk:block"><IncidentOverview incident={incident} /></div>
       <div className="desk:hidden">
       <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose} className="absolute top-5 right-5 z-10 desk:hidden">
         <X />

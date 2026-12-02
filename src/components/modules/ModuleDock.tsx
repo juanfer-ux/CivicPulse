@@ -84,7 +84,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
       {history && <div ref={setRightSlot} className="min-h-0 min-w-0 flex-1 [&>*]:h-full" />}
       {showModules && (
         <section aria-label={PANEL_TITLE.modules} className={`flex min-h-0 min-w-0 flex-1 flex-col ${history ? 'border-l border-(--neutral-600)' : ''}`}>
-          <ToolsWindowHeader title={PANEL_TITLE.modules} icon="modules" />
+          <ToolsWindowHeader title={PANEL_TITLE.modules} />
           <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
             <div className="flex flex-col gap-3 p-4">
               <p className="text-body-sm text-(--fg-secondary)">Based on your previous investigations. Add one and it adapts to whatever you open next.</p>

@@ -166,7 +166,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
 
   return (
     <>
-      {!sectioned && <ToolsWindowHeader title={PANEL_TITLE.history} icon="history" onHide={onHide} />}
+      {!sectioned && <ToolsWindowHeader title={PANEL_TITLE.history} onHide={onHide} />}
       <ScrollArea viewportRef={viewport} className="min-h-0 flex-1" viewportClassName="max-desk:max-h-[40svh] [&>div]:!block">
         {sectioned ? <SidebarSections onHide={onHide} sections={[...above!, { id: 'history', title: PANEL_TITLE.history, icon: 'history', body: history, reveal: openReportId }]} /> : history}
       </ScrollArea>

@@ -8,12 +8,12 @@ const LOOK: Record<Match, { Icon: Icon; color: string }> = {
 }
 
 /** "Likely / Possibly / Unsure" with a solid icon (it only informs; the word carries the meaning, the color helps): how sure the AI is about the category it picked (owner, 2026-12-01). */
-export function CategoryMatch({ confidence }: { confidence: number | null }) {
+export function CategoryMatch({ confidence, gap = 'gap-1.5' }: { confidence: number | null; gap?: string }) {
   const match = matchOf(confidence)
   if (!match) return <>-</>
   const { Icon, color } = LOOK[match]
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className={`inline-flex items-center ${gap}`}>
       <Icon weight="fill" size={16} style={{ color }} aria-hidden />
       {MATCH_LABEL[match]}
     </span>
