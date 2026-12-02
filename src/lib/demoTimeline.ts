@@ -16,10 +16,10 @@ export const REPORTS = (
   const [h, m] = time.split(':').map(Number)
   return { ago, time, vehicle, plate, hour: h + m / 60, at: Date.UTC(2026, 10, 29 - ago, h + 5, m) } // Bogotá is UTC-5
 })
-// each action is on the same day as the last report it follows, some hours later (owner, 2026-12-02), Bogotá time
+// each action is on the same day as the last report it follows, some hours later and in daylight, to 20:00 (owner, 2026-12-02), Bogotá time; the 52-days-ago reports end at 20:10, so the fine is the next morning
 export const ACTIONS = [
   { ago: 74, time: '15:10', name: 'Warning', outcome: 'No effect' },
-  { ago: 52, time: '21:30', name: 'Fine', outcome: 'Partial' },
+  { ago: 51, time: '08:20', name: 'Fine', outcome: 'Partial' },
   { ago: 31, time: '15:45', name: 'Tow', outcome: 'Cleared' },
 ].map((a) => ({ ...a, at: Date.UTC(2026, 10, 29 - a.ago, Number(a.time.slice(0, 2)) + 5, Number(a.time.slice(3))) }))
 const PLATES = [...new Set(REPORTS.map((r) => r.plate))]

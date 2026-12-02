@@ -58,9 +58,9 @@ begin
   for r in select i.id, i.occurred_at from _r t join public.incidents i on i.id = t.id order by i.occurred_at loop
     for v in select * from (values
         (1, 74, time '15:10', 'warning', 'Verbal warning to drivers on the block', 'no_effect'),
-        (2, 52, time '21:30', 'fine', 'Fines issued; the cars moved on', 'partial'),
+        (2, 51, time '08:20', 'fine', 'Fines issued; the cars moved on', 'partial'),
         (3, 31, time '15:45', 'tow', 'Vehicle towed from the street', 'cleared')) as a(k, days_ago, at_time, action_type, descr, outcome)
-      -- the action is on the SAME DAY as the last report of the occurrence it follows (owner, 2026-12-02), some hours later
+      -- the action is on the SAME DAY as the last report of the occurrence it follows (owner, 2026-12-02), some hours later and in daylight (to 20:00); the 52-days-ago report ends at 20:10, so its fine is the next morning
       where not (a.k = any(done)) and (((now() at time zone 'America/Bogota')::date - a.days_ago) + a.at_time) at time zone 'America/Bogota' <= r.occurred_at order by a.days_ago desc
     loop
       select l.problem_id into pid from public.incident_current_link l join _r t on t.id = l.incident_id where l.problem_id is not null limit 1;

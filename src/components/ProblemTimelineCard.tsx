@@ -6,7 +6,6 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { HistoryColumn } from '@/components/HistoryColumn'
 import { ProblemTimeline } from '@/components/ProblemTimeline'
 import { HEADER, HistoryOverview } from '@/components/ProblemDetail'
-import { TrendSection } from '@/components/TrendSection'
 import type { ProblemDetailData, ProblemRow } from '@/lib/problems'
 
 /**
@@ -43,7 +42,7 @@ export function ProblemTimelineCard({ problem, detail, onSelectIncident, openRep
     <HistoryColumn key={problem.id} onHide={onHide}
       above={[
         { id: 'overview', title: 'Overview', icon: 'history', body: <HistoryOverview problem={problem} newest={detail?.incidents.at(-1)} event={detail?.events.filter((e) => e.kind === 'resolved' || e.kind === 'reopened').sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)} /> },
-        { id: 'trend', title: 'Trend', icon: 'chart', body: <TrendSection detail={detail} status={problem.status} /> },
+        // Trend is off for now (owner, 2026-12-02): `TrendSection.tsx` is kept, put `{ id: 'trend', title: 'Trend', icon: 'chart', body: <TrendSection detail={detail} status={problem.status} /> }` back here
       ]} category={problem.category} status={problem.status} detail={detail} openReportId={openReportId} onSelectIncident={onSelectIncident} focus={focus} viewport={list} />
     </Card>
     </PortalTo>

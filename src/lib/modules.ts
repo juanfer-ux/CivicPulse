@@ -80,4 +80,4 @@ export const dockedIn = (kind: 'recurrence' | 'incident' | null, list: Placed[],
 export const pushOf = (list: Placed[], area: 'left' | 'right', follow: boolean, openId: string | null, recurrenceOpen: boolean) => (!recurrenceOpen && inArea(list, area, follow, openId).length ? COLUMN_PUSH : 0)
 
 /** Modules are on for everyone (owner, 2026-11-09); /?modules=0 turns them off for a look at the page without them. */
-export const MODULES_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('modules') !== '0'
+export const MODULES_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('modules') === '1' // off for now (owner, 2026-12-02): /?modules=1 brings the AI modules back; before, they were on unless /?modules=0
