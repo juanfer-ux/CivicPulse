@@ -12,7 +12,7 @@ const Act = ({ color }: { color: string }) => <Warning weight="fill" className="
 export function TrendSection({ detail, status }: { detail: ProblemDetailData | null; status: ProblemStatus }) {
   const [today] = useState(() => new Date().toISOString())
   return (
-    <div className="p-4">
+    <div className="bg-(--neutral-900) p-4"> {/* Figma Trend Section (2026-12-02, latest): the body is `neutral-900` again and the actions table box is `neutral-800` (the other way round for a moment) */}
       {detail ? <RunningTotal series={seriesOf(detail, label)} color={`var(${PROBLEM_STATUS[status].token})`} today={today} /> : <p className="text-meta text-muted-foreground">Loading…</p>}
     </div>
   )
@@ -36,11 +36,11 @@ export function RunningTotal({ series, color, today }: { series: Series; color: 
         {series.reports.length > 0 && <Chart series={series} color={color} today={today} />}
       </div>
       {actions.length > 0 && (
-        <div className="overflow-hidden rounded-md border border-(--neutral-700)"> {/* Figma 2026-12-01: the table is one box, its header on `black` */}
+        <div className="overflow-hidden rounded-md border border-(--neutral-700) bg-(--neutral-800)"> {/* Figma 2026-12-01: the table is one box, its header on `black` */}
           <div className="flex justify-between bg-(--black) px-3 py-2.5 text-caption text-(--fg-secondary)"><span>Action</span><span>Reports</span></div>
           <ul aria-label="Actions" className="flex flex-col gap-1.5 py-1.5">
             {actions.map((a, i) => (
-              <li key={a.at} className={`flex items-center gap-1 bg-(--neutral-900) p-2 ${i ? 'border-t border-(--neutral-700)' : ''}`}>
+              <li key={a.at} className={`flex items-center gap-1 p-2 ${i ? 'border-t border-(--neutral-700)' : ''}`}>
                 <span className="flex items-start self-stretch px-1 py-0.5"><Act color={color} /></span> {/* Figma: the mark is at the top of the row */}
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-body-sm text-(--fg-secondary)">{a.name}</span>

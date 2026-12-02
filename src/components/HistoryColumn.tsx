@@ -66,7 +66,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
     const source = detail?.sources[i.id] ?? 'Unknown source'
     const open = openReportId === i.id
     return (
-      <li key={i.id} data-report={i.id} className={`desk:scroll-mt-[41px] ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
+      <li key={i.id} data-report={i.id} className={`not-last:border-b not-last:border-(--neutral-700) desk:scroll-mt-[41px] ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
         <button type="button" aria-expanded={open} onClick={() => onSelectIncident(i.id)} className={`flex w-full items-start gap-2 py-4 pr-4 pl-3 text-left focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--neutral-300) ${open ? 'bg-(--black)' : 'hover:bg-(--neutral-700) focus-visible:bg-(--neutral-700)'}`}>
           <span className="flex h-[41px] w-5 shrink-0 justify-center pt-2" aria-hidden>
             <span className="size-2 rounded-full" style={{ background: `var(${PROBLEM_STATUS[status].token})` }} /> {/* the same color as the report's dot on the map: the recurrence's status (owner, 2026-11-25) */}
@@ -105,9 +105,9 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
   }
 
   const history = (
-    <>
+    <div className="bg-(--neutral-800)"> {/* Figma History (2026-12-02, newest): the list sits on `neutral-800`; the cards and the search are `neutral-900` */}
       <div className="px-4 pt-4"> {/* Figma History (2026-12-02, newest): the search is the first thing of the padded list, 16 px from the top and 16 above the first card (it was in its own 24 px band); no line, no sort button */}
-        <Input type="search" aria-label="Search the history" placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 w-full border-[0.5px] border-(--neutral-400) bg-(--neutral-800) text-body-sm" />
+        <Input type="search" aria-label="Search the history" placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 w-full border-[0.5px] border-(--neutral-400) bg-(--neutral-900) text-body-sm" />
       </div>
       <div className="flex flex-col">
         {detail && groups.length === 0 && <p className="px-4 text-muted-foreground">No history yet.</p>}
@@ -123,7 +123,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) // the latest on top
           return (
             <section key={id} data-step={`o-${id}`} className={`flex flex-col gap-2.5${focus === `o-${id}` ? RING : ''}`}> {/* Figma (2026-12-02): each occurrence is a card (`neutral-700` line, 6 px corners, `neutral-800` fill) holding its header and its reports; what was done about it is inside the card, under its header (2026-12-02, later) */}
-              <div className="overflow-hidden rounded-md border border-(--neutral-700) bg-(--neutral-800)">
+              <div className="overflow-hidden rounded-md border border-(--neutral-700) bg-(--neutral-900)">
                 {/* Figma Occurrence Selector (2026-12-02): `black`, 10 px all round, 8 px between, the date in `fg-emphasis` */}
                 <h4 className="flex shrink-0 items-center gap-2 bg-(--black) p-2.5 text-body-medium text-(--fg-emphasis)">
                   <OccurrenceIcon weight="duotone" className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
@@ -137,18 +137,16 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
                 {notices.map((n) => {
                   const v = NOTICE[n.kind] ?? NOTICE.unknown
                   return (
-                    <div key={n.step} data-step={n.step} className={`flex flex-col gap-2 border-b bg-(--neutral-900) p-4 ${v.line}${focus === n.step ? RING : ''}`}> {/* Figma History Notification (owner, 2026-12-02): one flat block inside the occurrence card, under its header: 16 px all round, 8 between the title row and the body row, a 1 px line in the status color (the 700 step, owner's Figma 2026-12-02 newest; 600 before) under it, `neutral-900` fill, no box (the owner's Figma History, occurrence 1) */}
-                      <div className="flex items-center gap-2">
-                        <v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden />
-                        <p className={`min-w-0 flex-1 text-body-sm-medium ${v.text}`}>{v.title}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div key={n.step} data-step={n.step} className={`flex items-start gap-4 border-b bg-(--neutral-900) py-3 pr-4 pl-3 ${v.line}${focus === n.step ? RING : ''}`}> {/* Figma History Notification (owner, 2026-12-02, newest): one row inside the occurrence card, 12 / 16 / 12 / 12 px, 16 px between the content and the date, a 1 px line in the status color (the 700 step) under it; no box */}
+                      <div className="flex min-w-0 flex-1 items-center gap-2"> {/* Notification Content */}
+                        <span className="flex items-start self-stretch p-0.5"><v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden /></span> {/* Icon: 2 px around, at the top */}
+                        <div className="flex min-w-0 flex-1 flex-col"> {/* Text Content: the title over the description, no gap */}
+                          <p className={`text-body-sm-medium ${v.text}`}>{v.title}</p>
                           {n.note && <p className="text-caption text-(--fg-secondary)">{n.note}</p>}
-                          {n.who && <p className="flex items-center gap-2 text-caption text-(--fg-secondary)"><Avatar name={n.who} />{n.who}</p>} {/* Figma "Resolved by operator" (2026-12-02, later): the title says who, so the body is only a 32 px avatar and the name, 8 px apart; no "By an operator" line */}
+                          {n.who && <p className="flex items-center gap-2 text-caption text-(--fg-secondary)"><Avatar name={n.who} />{n.who}</p>} {/* "Resolved by operator": the title says who, so the description is the avatar and the name */}
                         </div>
-                        {when(n.at, 'text-caption')} {/* no box; the time is `caption` like a report row, 6 px at the sides (owner's Figma, 2026-12-02) */}
                       </div>
+                      {when(n.at, 'text-caption')} {/* Date: the time is `caption` like a report row, 6 px at the sides */}
                     </div>
                   )
                 })}
@@ -165,7 +163,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 
   return (
