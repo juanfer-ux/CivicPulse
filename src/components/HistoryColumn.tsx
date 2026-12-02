@@ -21,14 +21,14 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'n
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) // 24 h, no AM or PM (owner, 2026-11-07)
 /** Figma **History Notification** (2026-11-28): one variant per intervention outcome and per status event. Green is only for a cleared road, so it never claims a success that did not happen. */
 const NOTICE: Record<string, { title: string; Icon: Icon; icon: string; text: string; line: string }> = {
-  cleared: { title: 'Road Cleared', Icon: Check, icon: 'text-(--green-300)', text: 'text-(--green-500)', line: 'border-(--green-600)' },
-  partial: { title: 'Partially Cleared', Icon: CircleHalf, icon: 'text-(--yellow-300)', text: 'text-(--yellow-500)', line: 'border-(--yellow-600)' },
-  no_effect: { title: 'No Effect', Icon: Prohibit, icon: 'text-(--red-300)', text: 'text-(--red-500)', line: 'border-(--red-600)' },
-  unknown: { title: 'Outcome Unknown', Icon: Question, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-400)' },
-  not_recorded: { title: 'Outcome Not Recorded', Icon: Clock, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-400)' },
-  resolved: { title: 'Marked Resolved', Icon: UserCheck, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-600)' }, // blue-500 is 3:1 on black, too faint
-  reopened: { title: 'Reopened', Icon: ArrowsClockwise, icon: 'text-(--orange-300)', text: 'text-(--orange-500)', line: 'border-(--orange-600)' },
-  case_sent: { title: 'Case Sent', Icon: PaperPlaneTilt, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-600)' }, // sent to the authority (simulated); nothing was done on the street yet
+  cleared: { title: 'Road Cleared', Icon: Check, icon: 'text-(--green-300)', text: 'text-(--green-500)', line: 'border-(--green-700)' },
+  partial: { title: 'Partially Cleared', Icon: CircleHalf, icon: 'text-(--yellow-300)', text: 'text-(--yellow-500)', line: 'border-(--yellow-700)' },
+  no_effect: { title: 'No Effect', Icon: Prohibit, icon: 'text-(--red-300)', text: 'text-(--red-500)', line: 'border-(--red-700)' },
+  unknown: { title: 'Outcome Unknown', Icon: Question, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-500)' },
+  not_recorded: { title: 'Outcome Not Recorded', Icon: Clock, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-500)' },
+  resolved: { title: 'Resolved by operator', Icon: UserCheck, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-700)' }, // blue-500 is 3:1 on black, too faint
+  reopened: { title: 'Reopened', Icon: ArrowsClockwise, icon: 'text-(--orange-300)', text: 'text-(--orange-500)', line: 'border-(--orange-700)' },
+  case_sent: { title: 'Case Sent', Icon: PaperPlaneTilt, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-700)' }, // sent to the authority (simulated); nothing was done on the street yet
 }
 /** The events do not say who resolved a recurrence (no screen writes it, decision 0051), so the notice shows a made-up operator, the same one for the same moment (owner, 2026-12-02; synthetic names). */
 const OPERATORS = ['Camila Rojas', 'Andrés Pardo', 'Laura Mendoza', 'Julián Cárdenas', 'Natalia Ríos', 'Mateo Salazar']
@@ -106,7 +106,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
 
   const history = (
     <>
-      <div className="px-4 py-6"> {/* Figma Search and Filter (2026-12-02): the search alone, the full width, 24 px above and below (12 before), no line, no sort button */}
+      <div className="px-4 pt-4"> {/* Figma History (2026-12-02, newest): the search is the first thing of the padded list, 16 px from the top and 16 above the first card (it was in its own 24 px band); no line, no sort button */}
         <Input type="search" aria-label="Search the history" placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 w-full border-[0.5px] border-(--neutral-400) bg-(--neutral-800) text-body-sm" />
       </div>
       <div className="flex flex-col">
@@ -119,7 +119,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           const OccurrenceIcon = category === 'parking' ? CarSimple : Trash
           const notices = [
             ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', who: undefined as string | undefined, note: `${v.description} · ${v.agency.replace(/^Secretaría Distrital de /, '')}`, at: v.performed_at })),
-            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? 'By an operator' : 'By a new occurrence', at: e.created_at })),
+            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? '' : 'By a new occurrence', at: e.created_at })),
           ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) // the latest on top
           return (
             <section key={id} data-step={`o-${id}`} className={`flex flex-col gap-2.5${focus === `o-${id}` ? RING : ''}`}> {/* Figma (2026-12-02): each occurrence is a card (`neutral-700` line, 6 px corners, `neutral-800` fill) holding its header and its reports; what was done about it is inside the card, under its header (2026-12-02, later) */}
@@ -137,15 +137,15 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
                 {notices.map((n) => {
                   const v = NOTICE[n.kind] ?? NOTICE.unknown
                   return (
-                    <div key={n.step} data-step={n.step} className={`flex flex-col gap-2 border-b bg-(--neutral-900) p-4 ${v.line}${focus === n.step ? RING : ''}`}> {/* Figma History Notification (owner, 2026-12-02): one flat block inside the occurrence card, under its header: 16 px all round, 8 between the title row and the body row, a 1 px line in the status color (the 600 step) under it, `neutral-900` fill, no box (the owner's Figma History, occurrence 1) */}
+                    <div key={n.step} data-step={n.step} className={`flex flex-col gap-2 border-b bg-(--neutral-900) p-4 ${v.line}${focus === n.step ? RING : ''}`}> {/* Figma History Notification (owner, 2026-12-02): one flat block inside the occurrence card, under its header: 16 px all round, 8 between the title row and the body row, a 1 px line in the status color (the 700 step, owner's Figma 2026-12-02 newest; 600 before) under it, `neutral-900` fill, no box (the owner's Figma History, occurrence 1) */}
                       <div className="flex items-center gap-2">
                         <v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden />
                         <p className={`min-w-0 flex-1 text-body-sm-medium ${v.text}`}>{v.title}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
-                          <p className="text-caption text-(--fg-secondary)">{n.note}</p>
-                          {n.who && <p className="flex items-center gap-1 text-caption text-(--fg-tertiary)"><Avatar name={n.who} size="sm" />{n.who}</p>} {/* Figma Marked Resolved (2026-12-02): a 24 px avatar and the name (`fg-tertiary`, 4 px apart) under "By an operator" */}
+                          {n.note && <p className="text-caption text-(--fg-secondary)">{n.note}</p>}
+                          {n.who && <p className="flex items-center gap-2 text-caption text-(--fg-secondary)"><Avatar name={n.who} />{n.who}</p>} {/* Figma "Resolved by operator" (2026-12-02, later): the title says who, so the body is only a 32 px avatar and the name, 8 px apart; no "By an operator" line */}
                         </div>
                         {when(n.at, 'text-caption')} {/* no box; the time is `caption` like a report row, 6 px at the sides (owner's Figma, 2026-12-02) */}
                       </div>

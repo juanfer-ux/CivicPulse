@@ -74,7 +74,7 @@ describe('HistoryColumn', () => {
       events: [{ kind: 'resolved', created_at: '2026-08-16T10:00:00' }, { kind: 'reopened', created_at: '2026-08-17T10:00:00' }],
     } as unknown as ProblemDetailData
     render(<HistoryColumn category="parking" status="resolved" detail={all} openReportId={null} onSelectIncident={() => {}} focus={null} viewport={{ current: null }} />)
-    for (const title of ['Partially Cleared', 'No Effect', 'Outcome Unknown', 'Outcome Not Recorded', 'Marked Resolved', 'Reopened']) expect(screen.getByText(title)).toBeInTheDocument()
+    for (const title of ['Partially Cleared', 'No Effect', 'Outcome Unknown', 'Outcome Not Recorded', 'Resolved by operator', 'Reopened']) expect(screen.getByText(title)).toBeInTheDocument()
     expect(screen.getAllByText('Road Cleared')).toHaveLength(1)
   })
 })
