@@ -62,7 +62,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
     const source = detail?.sources[i.id] ?? 'Unknown source'
     const open = openReportId === i.id
     return (
-      <li key={i.id} data-report={i.id} className={`desk:scroll-mt-10 ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
+      <li key={i.id} data-report={i.id} className={`desk:scroll-mt-[41px] ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
         <button type="button" aria-expanded={open} onClick={() => onSelectIncident(i.id)} className={`flex w-full items-start gap-2 py-4 pr-4 pl-3 text-left focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--neutral-300) ${open ? 'bg-(--black)' : 'hover:bg-(--neutral-700) focus-visible:bg-(--neutral-700)'}`}>
           <span className="flex h-[41px] w-5 shrink-0 justify-center pt-2" aria-hidden>
             <span className="size-2 rounded-full" style={{ background: `var(${PROBLEM_STATUS[status].token})` }} /> {/* the same color as the report's dot on the map: the recurrence's status (owner, 2026-11-25) */}
@@ -76,8 +76,8 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           </span>
           {when(i.occurred_at, 'text-caption')}
         </button>
-        {/* a report opened from the map (or from its row) scrolls into view once it is open */}
-        <Collapse open={open} onOpened={(el) => el.parentElement?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })}>
+        {/* a report opened from the map (or from its row) is anchored to the top once it is open, just under the section's pinned header (owner, 2026-12-02; 40 px + its 1 px line = `scroll-mt-[41px]`) */}
+        <Collapse open={open} onOpened={(el) => el.parentElement?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })}>
           {() => <div className="flex flex-col gap-5 bg-(--black) px-5 pt-4 pb-5"> {/* Figma Opened Report (2026-11-28, latest): the photo, then the facts only (no description, no media note), Source first, a line between rows */}
             <MediaGallery incidentId={i.id} carousel />
             <dl className="flex flex-col gap-5 p-1 text-meta">
