@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChatCircleText, Car, CarProfile, Headset, Buildings, Sparkle, type Icon } from '@phosphor-icons/react'
+import { ChatCircleText, Car, CarProfile, Headset, Buildings, Sparkle, type Icon } from '@/components/icons'
 
 /**
  * Open /#history (no sign-in): the rows of the Occurrences History card as three columns (owner's idea, 2026-11-07):

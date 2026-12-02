@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { Checkbox as CheckboxPrimitive } from 'radix-ui'
-import { Check, Minus } from '@phosphor-icons/react'
+import { Check, Minus } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
 /** shadcn Checkbox (Radix) in our tokens, a try in the gallery (`/#components`): 16 px, radius 4, `neutral-400` outline on `neutral-900`; checked or mixed = `neutral-100` fill with a `neutral-900` mark. Phosphor icons, like the Select. */

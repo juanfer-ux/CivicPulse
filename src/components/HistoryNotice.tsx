@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowsClockwise, Check, CircleHalf, Clock, PaperPlaneTilt, Prohibit, Question, UserCheck, type Icon } from '@phosphor-icons/react'
+import { ArrowsClockwise, Check, CircleHalf, Clock, PaperPlaneTilt, Prohibit, Question, UserCheck, type Icon } from '@/components/icons'
 import { Avatar } from '@/components/ui/avatar'
 
 export const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Trend } from '@/lib/trend'
-import { ArrowDown, ArrowRight, ArrowUp, TrendDown } from '@phosphor-icons/react'
+import { ArrowDown, ArrowRight, ArrowUp, TrendDown } from '@/components/icons'
 import { smoothPath, sparkPoints } from '@/lib/sparkline'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 

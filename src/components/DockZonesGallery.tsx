@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { DotsSixVertical, X } from '@phosphor-icons/react'
+import { DotsSixVertical, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { CASES, Content, Dragger, MODULES, RATIO, card, type ModuleType, type Shape } from '@/components/ModulesGallery'
 

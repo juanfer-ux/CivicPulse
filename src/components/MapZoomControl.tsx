@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Compass, House, Stack } from '@phosphor-icons/react'
+import { Compass, House, Stack } from '@/components/icons'
 
 /** What the control needs from the map (MapLibre's Map has all of it), so tests can pass a stand-in. */
 export interface ZoomableMap {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CaretRight, Info } from '@phosphor-icons/react'
+import { CaretRight, Info } from '@/components/icons'
 
 /**
  * Ways to show the notes under an agent answer (the "limitations" bullets), owner's request 2026-11-08: rows with a divider and a small gap instead of bullets. Dev-only gallery at /#notes: sample text, nothing here changes the app.

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { CaretDown } from '@phosphor-icons/react'
+import { CaretDown } from '@/components/icons'
 import { CardHeader, CardTitle } from '@/components/ui/card'
 import type { SidebarIncident, SidebarRecurrence } from '@/components/Sidebar'
 import { setRailSlot } from '@/lib/railSlot'

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Image } from '@phosphor-icons/react'
+import { Image } from '@/components/icons'
 
 /** The shell of the map's hover cards (Figma **Recurrence Card** and **Incident Hover Card**, one style, owner 2026-11-25): 353 px, 16 px above and below and 12 at the sides including the 1 px line (owner, 2026-11-26; 24 before), 8 px radius; a 180 px photo tile with the status top right and the photo's label bottom left, then the title, two columns and one quieter line. */
 export function HoverCard({ status, photo, placeholder, title, columns, note, infoClassName = '', className = '', style }: { status: ReactNode; photo?: string | null; placeholder?: boolean; title: string; columns: [string, string]; note: string; infoClassName?: string; className?: string; style?: CSSProperties }) {

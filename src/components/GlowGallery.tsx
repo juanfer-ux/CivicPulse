@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react'
-import { Warning } from '@phosphor-icons/react'
+import { Warning } from '@/components/icons'
 import { GROUPS, PROBLEM_STATUS, PROBLEM_STATUSES } from '@/lib/statusColors'
 
 /**

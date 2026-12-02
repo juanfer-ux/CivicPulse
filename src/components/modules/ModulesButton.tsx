@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { Sparkle } from '@phosphor-icons/react'
+import { Sparkle } from '@/components/icons'
 import { useModules } from '@/components/modules/ModulesProvider'
 import { Button } from '@/components/ui/button'
 

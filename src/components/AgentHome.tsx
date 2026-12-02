@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { Car, Trash, Warning, MapPin, Clock, ArrowsClockwise, Compass, Wheelchair, type Icon } from '@phosphor-icons/react'
+import { Car, Trash, Warning, MapPin, Clock, ArrowsClockwise, Compass, Wheelchair, type Icon } from '@/components/icons'
 import { donutTone } from '@/lib/donutTones'
 import { SUGGESTIONS, WORTH_INVESTIGATING } from '@/lib/agent'
 

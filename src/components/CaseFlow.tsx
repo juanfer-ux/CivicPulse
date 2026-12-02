@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, CircleNotch } from '@phosphor-icons/react'
+import { Check, CircleNotch } from '@/components/icons'
 import { CaseCard, type CaseState } from '@/components/CaseCard'
 import { SolutionsAnswer } from '@/components/SolutionsAnswer'
 import { Button } from '@/components/ui/button'

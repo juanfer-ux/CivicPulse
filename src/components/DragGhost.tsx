@@ -1,4 +1,4 @@
-import { List } from '@phosphor-icons/react'
+import { List } from '@/components/icons'
 import type { Ghost } from '@/lib/dragGhost'
 
 export function DragGhost({ ghost, className = 'h-17' }: { ghost: Ghost; className?: string /* its height: that of the row picked up */ }) {

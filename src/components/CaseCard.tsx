@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowsClockwise, Check, CircleNotch, Image, PaperPlaneTilt, Prohibit, Sparkle } from '@phosphor-icons/react'
+import { ArrowsClockwise, Check, CircleNotch, Image, PaperPlaneTilt, Prohibit, Sparkle } from '@/components/icons'
 import { Efficacy } from '@/components/SolutionCard'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'

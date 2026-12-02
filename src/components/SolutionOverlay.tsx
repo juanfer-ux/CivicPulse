@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import * as maplibregl from 'maplibre-gl'
-import { Barricade, LetterCircleP, PoliceCar, Prohibit } from '@phosphor-icons/react'
+import { Barricade, LetterCircleP, PoliceCar, Prohibit } from '@/components/icons'
 import { DASH_FRAMES, DASH_FRAME_MS } from '@/lib/connectors'
 import { between, disc, drawing, lengthM, type Pin, type Pt, type SolutionId } from '@/lib/solutions'
 import { token } from '@/lib/tokens'

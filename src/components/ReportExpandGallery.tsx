@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { CaretDown, ArrowSquareOut } from '@phosphor-icons/react'
+import { CaretDown, ArrowSquareOut } from '@/components/icons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 

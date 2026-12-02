@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CaretDown, CaretRight, ChatCircle, MagnifyingGlass, Warning, X } from '@phosphor-icons/react'
+import { CaretDown, CaretRight, ChatCircle, MagnifyingGlass, Warning, X } from '@/components/icons'
 import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
 
 /**

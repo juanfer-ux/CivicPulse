@@ -1,4 +1,4 @@
-import { Car, Circle, DotsThree, Trash, TrafficSignal, Warning, Wheelchair } from '@phosphor-icons/react'
+import { Car, Circle, DotsThree, Trash, TrafficSignal, Warning, Wheelchair } from '@/components/icons'
 import type { ComponentType } from 'react'
 import { SelectorChip } from '@/components/ui/selector-chip'
 import type { Category } from '@/lib/incidents'

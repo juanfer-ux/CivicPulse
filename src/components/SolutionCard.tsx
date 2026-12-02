@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { MinusCircle, PlusCircle } from '@phosphor-icons/react'
+import { MinusCircle, PlusCircle } from '@/components/icons'
 import { Collapse } from '@/components/ui/collapse'
 import { CHECKS, DEMO_FACTS, OPTIONS, fit, type Facts, type SolutionId } from '@/lib/solutions'
 

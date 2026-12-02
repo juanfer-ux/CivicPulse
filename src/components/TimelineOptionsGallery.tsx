@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { Warning } from '@phosphor-icons/react'
+import { Warning } from '@/components/icons'
 import { ProblemTimeline } from '@/components/ProblemTimeline'
 import { TimelineViewChart } from '@/components/TimelineViews'
 import { ACTIONS, DAY, DEMO_DETAIL, END, REPORTS } from '@/lib/demoTimeline'

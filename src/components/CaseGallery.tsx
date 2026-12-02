@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, CircleNotch, PaperPlaneTilt } from '@phosphor-icons/react'
+import { Check, CircleNotch, PaperPlaneTilt } from '@/components/icons'
 import { CaseCard, type CaseState } from '@/components/CaseCard'
 import { Composer } from '@/components/Composer'
 import { Pick } from '@/components/ConnectorGallery'

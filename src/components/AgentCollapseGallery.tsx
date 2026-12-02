@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowUp, CaretDown, CaretLeft, ChatCircle, Sparkle } from '@phosphor-icons/react'
+import { ArrowUp, CaretDown, CaretLeft, ChatCircle, Sparkle } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 /**

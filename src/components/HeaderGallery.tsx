@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import { ArrowsClockwise, Calendar, FileText, Stack, Wrench, X } from '@phosphor-icons/react'
+import { ArrowsClockwise, Calendar, FileText, Stack, Wrench, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUp, Warning } from '@phosphor-icons/react'
+import { ArrowUp, Warning } from '@/components/icons'
 import { label } from '@/lib/incidents'
 import { afterEach, dayOf, dayText, headline, seriesOf, type Series } from '@/lib/overviewChart'
 import type { ProblemDetailData } from '@/lib/problems'

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Car, ForkKnife, Storefront, Warning } from '@phosphor-icons/react'
+import { Car, ForkKnife, Storefront, Warning } from '@/components/icons'
 
 /** Dev-only gallery at /#connectors (owner, 2026-11-28): lines that connect the places of an answer to the recurrence on the map. Drawn in SVG over a stand-in map; nothing here changes the app. Pick a line (A to D), a motion (1 to 4) and a color. */
 const LINES = { A: 'Solid', B: 'Dashed', C: 'Dotted', D: 'Raised arc, dashed' } as const

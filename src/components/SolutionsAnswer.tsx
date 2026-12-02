@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Check, CircleNotch, Sparkle } from '@phosphor-icons/react'
+import { Check, CircleNotch, Sparkle } from '@/components/icons'
 import { SolutionCard } from '@/components/SolutionCard'
 import { Alert } from '@/components/ui/alert'
 import { AI_NOTE, IDS, THINKING, THINK_MS, type Facts, type SolutionId } from '@/lib/solutions'

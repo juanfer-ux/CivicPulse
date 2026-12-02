@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { Check, Plus } from '@phosphor-icons/react'
+import { Check, Plus } from '@/components/icons'
 import { useModules } from '@/components/modules/ModulesProvider'
 import { TimelineViewChart } from '@/components/TimelineViews'
 import { Button } from '@/components/ui/button'

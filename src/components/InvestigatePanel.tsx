@@ -1,7 +1,7 @@
 import { gsap } from 'gsap'
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Sparkle, ThumbsDown, ThumbsUp } from '@phosphor-icons/react'
+import { Sparkle, ThumbsDown, ThumbsUp } from '@/components/icons'
 import { Alert } from '@/components/ui/alert'
 import { AgentHome } from '@/components/AgentHome'
 import type { SidebarIncident, SidebarRecurrence } from '@/components/Sidebar'

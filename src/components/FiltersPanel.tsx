@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { SquaresFour, Warning } from '@phosphor-icons/react'
+import { SquaresFour, Warning } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CountBadge } from '@/components/ui/chip'

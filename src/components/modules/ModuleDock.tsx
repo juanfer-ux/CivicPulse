@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
-import { DotsSixVertical, X } from '@phosphor-icons/react'
+import { DotsSixVertical, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { COLUMN_MIN_H, COLUMN_NATURAL_H, MODULES, OVERVIEW_W, dockedIn, fitsArea, shapeFor, suggestedArea, type Area, type Placed, HISTORY_W, homeModules, PANEL_TITLE } from '@/lib/modules'
 import type { Incident } from '@/lib/incidents'

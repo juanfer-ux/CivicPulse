@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CaretDown, Check, ChartBar, ChartScatter, DotsSixVertical, GearSix, Hash, Info, PushPin } from '@phosphor-icons/react'
+import { CaretDown, Check, ChartBar, ChartScatter, DotsSixVertical, GearSix, Hash, Info, PushPin } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 /**

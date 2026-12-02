@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CaretLeft, CaretRight, Image, VideoCamera } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Image, VideoCamera } from '@/components/icons'
 import { supabase } from '@/lib/supabase'
 
 interface Media {

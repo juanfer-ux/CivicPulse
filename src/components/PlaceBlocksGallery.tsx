@@ -1,4 +1,4 @@
-import { Bus } from '@phosphor-icons/react'
+import { Bus } from '@/components/icons'
 
 /**
  * Dev-only gallery at /#place-blocks (owner, 2026-11-20): the block under each OSM place's stem, in four tones and four shadings (16 options, named like a chess square: tone 1-4, shading a-d), drawn as an isometric cube on the map's own background with a stem and a marker above, so one can be picked. The faces are lit by hand exactly as `carLayer.ts` does it (a share of the base, or toward white for the top).

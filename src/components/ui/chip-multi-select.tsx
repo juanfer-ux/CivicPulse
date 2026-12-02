@@ -1,7 +1,7 @@
 import { titleCase } from '@/lib/titleCase'
 import type { ReactNode } from 'react'
 import { Select as BaseSelect } from '@base-ui/react/select'
-import { CaretDown, Check } from '@phosphor-icons/react'
+import { CaretDown, Check } from '@/components/icons'
 import { cn } from '@/lib/utils'
 import { chipClass } from '@/components/ui/chip'
 

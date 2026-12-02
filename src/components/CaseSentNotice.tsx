@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { X } from '@phosphor-icons/react'
+import { X } from '@/components/icons'
 import { HistoryNotice, Stamp } from '@/components/HistoryNotice'
 import { Button } from '@/components/ui/button'
 

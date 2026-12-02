@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { CaretDown, CaretLeft, CaretRight, Image } from '@phosphor-icons/react'
+import { CaretDown, CaretLeft, CaretRight, Image } from '@/components/icons'
 
 /**
  * Ways to show the photos of a report inside the open report card of the Occurrences History (owner's question, 2026-11-09: is 72 % the right size, or one full-width photo at a time?). Dev-only gallery at /#photo-carousel: every mini card is live (arrows, dots, thumbnails; swipe or scroll works too). Choose 1, 3 or 6 photos at the top to see the edges. The card is 340 px wide inside, like the real one; the tiles are placeholders.

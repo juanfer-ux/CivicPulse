@@ -1,4 +1,4 @@
-import { ArrowUp } from '@phosphor-icons/react'
+import { ArrowUp } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 

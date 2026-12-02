@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { X } from '@phosphor-icons/react'
+import { X } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
 /** Figma Alert (page Data display, 6:40; owner 2026-11-27): an icon, an optional title, a description, an optional `action` and, separate from it, an optional close button (`onClose`; Figma Show close). 6 px corners (8 on info), 16 px all round (20 above and below until 2026-11-30), 12 px from the icon to the text, nothing between title and description, 24 px to the action and the close button; the title is `fg-primary`, the description `fg-secondary`, in `body-strong` / `body` on default and info and `body-sm-strong` / `body-sm` on destructive and success; the variant colors the box, its line and the icon. Default: `black`, 1 px `neutral-700`, icon `cobalt-300`. Destructive: `red-900`, 1 px `red-800`, `red-400`. Success: `green-900`, 1 px `green-800`, `green-500`. Info: `indigo-900` at 35 %, no line, `cobalt-300` (owner, 2026-11-30; solid with a 0.5 px `indigo-700` line before). */

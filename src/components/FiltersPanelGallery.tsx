@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SlidersHorizontal } from '@phosphor-icons/react'
+import { SlidersHorizontal } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { NO_FILTERS, isFiltered, type Filters } from '@/components/FilterBar'
 import { FiltersPanel, filterCount } from '@/components/FiltersPanel'

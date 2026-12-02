@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Warning } from '@phosphor-icons/react'
+import { Warning } from '@/components/icons'
 import { Plate } from '@/components/Plate'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { label } from '@/lib/incidents'

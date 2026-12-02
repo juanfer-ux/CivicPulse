@@ -1,4 +1,4 @@
-import { CheckCircle, Question, WarningCircle, type Icon } from '@phosphor-icons/react'
+import { CheckCircle, Question, WarningCircle, type Icon } from '@/components/icons'
 import { MATCH_LABEL, matchOf, type Match } from '@/lib/categoryMatch'
 
 const LOOK: Record<Match, { Icon: Icon; color: string }> = {

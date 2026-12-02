@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { BookmarkSimple, ChartBar, ChartScatter, Check, Compass, DotsSixVertical, GearSix, Hash, Plus, Sparkle, X } from '@phosphor-icons/react'
+import { BookmarkSimple, ChartBar, ChartScatter, Check, Compass, DotsSixVertical, GearSix, Hash, Plus, Sparkle, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 
 /**

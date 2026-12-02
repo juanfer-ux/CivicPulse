@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bus, Calendar, CalendarBlank, CalendarCheck, CalendarDot, CalendarDots, CalendarPlus, CalendarStar, Car, CarProfile, CarSimple, ChatText, ClipboardText, FileText, Flag, Garage, Jeep, Megaphone, Motorcycle, NotePencil, PaperPlaneTilt, Siren, SteeringWheel, Truck, Van, type Icon, type IconWeight } from '@phosphor-icons/react'
+import { Bus, Calendar, CalendarBlank, CalendarCheck, CalendarDot, CalendarDots, CalendarPlus, CalendarStar, Car, CarProfile, CarSimple, ChatText, ClipboardText, FileText, Flag, Garage, Jeep, Megaphone, Motorcycle, NotePencil, PaperPlaneTilt, Siren, SteeringWheel, Truck, Van, type Icon, type IconWeight } from '@/components/icons'
 import { OverviewRows } from '@/components/ProblemDetail'
 
 type Option = { code: string; name: string; Icon: Icon }
