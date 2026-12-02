@@ -110,6 +110,12 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     fetchProblems().then(setProblems, () => setProblems([]))
     fetchLinkedIncidentIds().then(setLinked, () => setLinked(new Map()))
   }, [])
+  const [casing, setCasing] = useState(false) // a case is being made: the right sidebar steps aside (owner, 2026-12-02)
+  useEffect(() => {
+    const on = (e: Event) => setCasing((e as CustomEvent<boolean>).detail)
+    window.addEventListener('case-wide', on)
+    return () => window.removeEventListener('case-wide', on)
+  }, [])
   const [sentCase, setSentCase] = useState<SentEvent | null>(null) // a case sent from the open conversation (simulated, not stored): History shows it
   useEffect(() => {
     const sent = (e: Event) => setSentCase((e as CustomEvent<SentEvent | null>).detail)
@@ -299,20 +305,20 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   const closedModules = useRef(false)
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('map-clear', { detail: mapClear })) // the menu sidebar (Sidebar.tsx)
-    if (mapClear && modules.sidebarOpen) {
+    if ((mapClear || casing) && modules.sidebarOpen) {
       closedModules.current = true
       modules.toggleSidebar()
-    } else if (!mapClear && closedModules.current) {
+    } else if (!mapClear && !casing && closedModules.current) {
       closedModules.current = false
       if (!modules.sidebarOpen) modules.toggleSidebar()
     }
-  }, [mapClear]) // eslint-disable-line react-hooks/exhaustive-deps -- only the change of mode moves them; what the person opens afterwards stays
+  }, [mapClear, casing]) // eslint-disable-line react-hooks/exhaustive-deps -- only the change of mode moves them; what the person opens afterwards stays
   const [keptHistory, setKeptHistory] = useState(false)
   useEffect(() => {
     if (!mapClear) setKeptHistory(false) // eslint-disable-line react-hooks/set-state-in-effect
   }, [mapClear])
   const toggleHistory = () => setKeptHistory((k) => !k)
-  const tuckHistory = mapClear && !keptHistory
+  const tuckHistory = (mapClear && !keptHistory) || casing
   // What the right sidebar is for: a recurrence's is there from the tap on (the camera frames around it while it flies), its panel only after the flight; an incident's with its panel. Everything that places that sidebar reads this, or the column sits inset until the panel arrives (owner's bug, 2026-11-30).
   const dockKind = item?.kind === 'incident' ? ('incident' as const) : selectedProblem ? ('recurrence' as const) : null
   // An open case has its right sidebar (History and Modules; owner, 2026-11-29): the X and the map controls sit beside it. With modules off (/?modules=0) only a recurrence has one.

@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowsClockwise, Check, CircleNotch, Image, PaperPlaneTilt, Prohibit, Sparkle } from '@phosphor-icons/react'
+import { ArrowsClockwise, Check, CircleNotch, Image, Prohibit, Sparkle } from '@phosphor-icons/react'
 import { Efficacy } from '@/components/SolutionCard'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { CaseDraft } from '@/lib/solutions'
 
-export type CaseState = 'draft' | 'edit' | 'reject' | 'confirm' | 'sending' | 'sent' | 'rejected'
+export type CaseState = 'draft' | 'edit' | 'reject' | 'sending' | 'sent' | 'rejected'
 const SEND_MS = 2600 // (1600 until 2026-11-30)
 const FIELD = 'w-full rounded-sm border border-input bg-card px-3 py-2 text-body-sm outline-none focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
 
@@ -108,14 +108,6 @@ export function CaseCard({ draft, state, onState, onSend }: { draft: CaseDraft; 
                   <Button type="submit" size="sm" disabled={!reason.trim()}>Reject case</Button>
                 </div>
               </form>
-            ) : state === 'confirm' ? (
-              <>
-                <p className="text-(--neutral-100)">Send this case to {c.to}? This is a simulation: nothing leaves CivicPulse.</p>
-                <div className="flex justify-end gap-2">
-                  <Button size="sm" variant="outline" onClick={() => onState('draft')}>Cancel</Button>
-                  <Button size="sm" onClick={send}><PaperPlaneTilt weight="regular" aria-hidden />Send</Button>
-                </div>
-              </>
             ) : state === 'sending' ? (
               <p className="flex items-center justify-end gap-2" role="status"><CircleNotch className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />Sending (simulated)…</p>
             ) : (
@@ -124,7 +116,7 @@ export function CaseCard({ draft, state, onState, onSend }: { draft: CaseDraft; 
                 <div className="flex flex-wrap justify-end gap-2">
                   <Button size="sm" variant="outline" onClick={() => onState('reject')}>Reject</Button>
                   <Button size="sm" variant="outline" onClick={() => onState('edit')}>Edit</Button>
-                  <Button size="sm" onClick={() => onState('confirm')}>Approve and send</Button>
+                  <Button size="sm" onClick={send}>Approve and send</Button>
                 </div>
               </>
             )}

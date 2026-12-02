@@ -26,6 +26,11 @@ export function SolutionsTurn({ text, solutions, picked, onPick }: { text: strin
     announce({ problemId, kind: 'case_sent', created_at: new Date().toISOString(), to: to.current })
     return () => announce(null)
   }, [state, problemId])
+  const creating = !!made && state !== 'sent'
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('case-wide', { detail: creating })) // App takes the agent panel to 50 % and Dashboard puts the right sidebar away (owner, 2026-12-02)
+    return () => void window.dispatchEvent(new CustomEvent('case-wide', { detail: false }))
+  }, [creating])
   useEffect(() => {
     if (!made || state !== 'preparing') return
     const timer = window.setTimeout(() => setState('draft'), PREPARE_MS)
@@ -33,7 +38,7 @@ export function SolutionsTurn({ text, solutions, picked, onPick }: { text: strin
   }, [made, state])
   // The case stays readable as it changes: its top when it appears, its foot while deciding.
   useEffect(() => {
-    if (made) box.current?.scrollIntoView({ block: state === 'confirm' || state === 'reject' || state === 'sending' ? 'end' : 'start', behavior: 'smooth' })
+    if (made) box.current?.scrollIntoView({ block: state === 'reject' || state === 'sending' ? 'end' : 'start', behavior: 'smooth' })
   }, [made, state])
   const allowed = can('propose_recommendation') && can('decide_recommendation') // who is offered a case
   const locked = state === 'sending' || state === 'sent'

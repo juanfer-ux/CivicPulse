@@ -29,7 +29,7 @@ export function CaseGallery() {
   // The case must be readable as it changes: its top when it appears, its foot while deciding.
   useEffect(() => {
     if (step === 'none') return
-    box.current?.scrollIntoView({ block: step === 'confirm' || step === 'reject' || step === 'sending' ? 'end' : 'start', behavior: 'smooth' })
+    box.current?.scrollIntoView({ block: step === 'reject' || step === 'sending' ? 'end' : 'start', behavior: 'smooth' })
   }, [step])
   const onState = useCallback((s: CaseState) => setStep(s), [])
   const jump = (s: Step) => (setStep(s), setPicked(made))
@@ -37,7 +37,7 @@ export function CaseGallery() {
     <main className="flex h-screen flex-col gap-3 bg-(--neutral-900) p-3 text-(--neutral-100)">
       <div className="flex flex-wrap items-end gap-6">
         <h1 className="text-heading">The case: approve and send</h1>
-        <Pick label="Show" options={[['none', 'Start'], ['draft', 'Draft'], ['edit', 'Edit'], ['reject', 'Reject'], ['confirm', 'Confirm'], ['sent', 'Sent'], ['rejected', 'Rejected']]} value={step === 'preparing' || step === 'sending' ? 'draft' : step} onChange={jump} />
+        <Pick label="Show" options={[['none', 'Start'], ['draft', 'Draft'], ['edit', 'Edit'], ['reject', 'Reject'], ['sent', 'Sent'], ['rejected', 'Rejected']]} value={step === 'preparing' || step === 'sending' ? 'draft' : step} onChange={jump} />
         <button type="button" onClick={() => (setStep('none'), setPicked(2), setMade(2), setRun((n) => n + 1))} className="cursor-pointer rounded-md border border-(--neutral-500) px-3 py-1.5 text-body-sm outline-none hover:bg-(--neutral-800) focus-visible:ring-2 focus-visible:ring-ring">Start over</button>
       </div>
       <div className="flex min-h-0 flex-1 overflow-hidden rounded-lg border border-(--neutral-700)">

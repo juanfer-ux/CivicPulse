@@ -34,12 +34,27 @@ describe('prototype reset (owner, 2026-11-30)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create case' }))
     await act(() => vi.advanceTimersByTimeAsync(3000))
     fireEvent.click(screen.getByRole('button', { name: 'Approve and send' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(heard).toEqual([]) // not before it is sent
     await act(() => vi.advanceTimersByTimeAsync(3000))
     expect(heard).toEqual([expect.objectContaining({ problemId: 'p1', kind: 'case_sent', to: 'Secretaría Distrital de Movilidad' })])
     view.unmount()
     expect(heard.at(-1)).toBeNull()
     window.removeEventListener('civic:case', listen)
+  })
+  it('asks for the wide panel while a case is made and gives it back when it is sent', async () => {
+    vi.useFakeTimers()
+    Element.prototype.scrollIntoView = () => {}
+    const wide: boolean[] = []
+    const listen = (e: Event) => wide.push((e as CustomEvent<boolean>).detail)
+    window.addEventListener('case-wide', listen)
+    render(<SolutionsTurn text="Three options" solutions={{ problemId: 'p1', facts: DEMO_FACTS, record }} picked={1} onPick={() => {}} />)
+    expect(wide.at(-1)).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Create case' }))
+    expect(wide.at(-1)).toBe(true)
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and send' }))
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    expect(wide.at(-1)).toBe(false)
+    window.removeEventListener('case-wide', listen)
   })
 })
