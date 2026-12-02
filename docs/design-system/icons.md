@@ -1,109 +1,109 @@
-# Icons (Fluent System Icons, with Phosphor behind it)
+# Icons (Carbon, with Phosphor behind it)
 
-Owner, 2026-12-02. Decision: [0052](../decisions/0052-fluent-icons.md). Code: `src/components/icons.tsx` (every interface screen imports from it, not from Phosphor).
+Owner, 2026-12-02. Decision: [0052](../decisions/0052-carbon-icons.md). Code: `src/components/icons.tsx` (every interface screen imports from it, not from Phosphor).
 
 ## Rules
-- Each icon is a Fluent drawing made for its size: **12, 16, 20 and 24 px**, in **Regular** and **Filled**. The size is the one the icon has on screen, snapped to the nearest drawing (14 px and under 14 use 12 or 16; 18 uses 20; above 24 the 24 drawing is scaled). 14, 18 and 22 px are not drawn: avoid them.
-- `fill` and `bold` in the code are the Filled drawing (bold is only the send arrow and the Stat Trend icons, see decision 0050; it has no Fluent drawing). Informing icons may be solid, icons in an action or interaction are regular (0050).
-- An icon with no drawing at the size asked, or no Fluent version at all, is **Phosphor's**, as before. The map place-category icons (`placeIcons.ts`, `markerIcons.ts`, `CategoryIconGallery`) stay Phosphor.
-- Adding an icon: find its Fluent name, add its sizes to `icons.tsx` with the same export name as Phosphor's, and a row below.
+- Icons are **Carbon** (IBM). Each is drawn on a 32 px grid with 2 px strokes, so it is sharpest at **16 px** (a 1 px line on the pixel grid) and at 32 px. At 20 and 24 px the line is 1.25 and 1.5 px and a little softer; under 16 px it is under 1 px and looks cracked: use 16 px as the smallest.
+- `fill` and `bold` in the code use Carbon's **filled** version when the icon has one (it is often a filled circle, square or shape of its own, not the same outline made solid); icons with no filled version stay regular. Informing icons may be solid, icons in an action or interaction are regular (decision 0050); bold is only the send arrow and the Stat Trend icons.
+- An icon Carbon does not have is **Phosphor's**, as before. The map place-category icons (`placeIcons.ts`, `markerIcons.ts`, `CategoryIconGallery`) stay Phosphor.
+- Adding an icon: find its Carbon name, add it to `icons.tsx` with the same export name as Phosphor's, and a row below.
 
-## Mapping (Phosphor name → Fluent name, sizes drawn)
+## Mapping (Phosphor name → Carbon name)
 
-| Phosphor | Fluent | Regular | Filled |
-|---|---|---|---|
-| ArrowDown | ArrowDown | 12/16/20/24 | 12/16/20/24 |
-| ArrowRight | ArrowRight | 12/16/20/24 | 12/16/20/24 |
-| ArrowSquareOut | Open | 12/16/20/24 | 12/16/20/24 |
-| ArrowUp | ArrowUp | 12/16/20/24 | 12/16/20/24 |
-| ArrowsClockwise | ArrowSync | 12/16/20/24 | 12/16/20/24 |
-| Barricade | RoadCone | 16/20/24 | 16/20/24 |
-| BookmarkSimple | Bookmark | 12/16/20/24 | 12/16/20/24 |
-| Buildings | BuildingMultiple | 16/20/24 | 16/20/24 |
-| Bus | VehicleBus | 16/20/24 | 16/20/24 |
-| Calendar | Calendar | 12/16/20/24 | 12/16/20/24 |
-| CalendarBlank | Calendar | 12/16/20/24 | 12/16/20/24 |
-| CalendarCheck | CalendarCheckmark | 16/20/24 | 16/20/24 |
-| CalendarDot | CalendarLtr | 12/16/20/24 | 12/16/20/24 |
-| CalendarDots | CalendarLtr | 12/16/20/24 | 12/16/20/24 |
-| CalendarPlus | CalendarAdd | 16/20/24 | 16/20/24 |
-| CalendarStar | CalendarStar | 16/20/24 | 16/20/24 |
-| Car | VehicleCar | 16/20/24 | 16/20/24 |
-| CarProfile | VehicleCarProfileLtr | 16/20/24 | 16/20/24 |
-| CarSimple | VehicleCar | 16/20/24 | 16/20/24 |
-| CaretDown | CaretDown | 12/16/20/24 | 12/16/20/24 |
-| CaretLeft | CaretLeft | 12/16/20/24 | 12/16/20/24 |
-| CaretRight | CaretRight | 12/16/20/24 | 12/16/20/24 |
-| CaretUp | CaretUp | 12/16/20/24 | 12/16/20/24 |
-| ChartBar | DataBarVertical | 16/20/24 | 16/20/24 |
-| ChartScatter | DataScatter | 20/24 | 20/24 |
-| Chat | Chat | 12/16/20/24 | 12/16/20/24 |
-| ChatCircle | Chat | 12/16/20/24 | 12/16/20/24 |
-| ChatCircleDots | Chat | 12/16/20/24 | 12/16/20/24 |
-| ChatCircleText | Chat | 12/16/20/24 | 12/16/20/24 |
-| ChatText | Chat | 12/16/20/24 | 12/16/20/24 |
-| Check | Checkmark | 12/16/20/24 | 12/16/20/24 |
-| CheckCircle | CheckmarkCircle | 12/16/20/24 | 12/16/20/24 |
-| Circle | Circle | 12/16/20/24 | 12/16/20/24 |
-| CircleHalf | CircleHalfFill | 12/16/20/24 | 12/16/20/24 |
-| CircleNotch | ArrowClockwise | 12/16/20/24 | 12/16/20/24 |
-| ClipboardText | Clipboard | 12/16/20/24 | 12/16/20/24 |
-| Clock | Clock | 12/16/20/24 | 12/16/20/24 |
-| Compass | CompassNorthwest | 16/20/24 | 16/20/24 |
-| DotsSixVertical | ReOrderDotsVertical | 16/20/24 | 16/20/24 |
-| DotsThree | MoreHorizontal | 16/20/24 | 16/20/24 |
-| DotsThreeVertical | MoreVertical | 16/20/24 | 16/20/24 |
-| EyeSlash | EyeOff | 16/20/24 | 16/20/24 |
-| FileText | DocumentText | 16/20/24 | 16/20/24 |
-| Flag | Flag | 16/20/24 | 16/20/24 |
-| FolderOpen | FolderOpen | 16/20/24 | 16/20/24 |
-| ForkKnife | Food | 16/20/24 | 16/20/24 |
-| FunnelSimple | Filter | 12/16/20/24 | 12/16/20/24 |
-| GearSix | Settings | 16/20/24 | 16/20/24 |
-| Hash | NumberSymbol | 16/20/24 | 16/20/24 |
-| Headset | Headset | 16/20/24 | 16/20/24 |
-| House | Home | 12/16/20/24 | 12/16/20/24 |
-| Image | Image | 16/20/24 | 16/20/24 |
-| Info | Info | 12/16/20/24 | 12/16/20/24 |
-| Jeep | VehicleCar | 16/20/24 | 16/20/24 |
-| List | List | 16/20/24 | 16/20/24 |
-| MagnifyingGlass | Search | 12/16/20/24 | 12/16/20/24 |
-| MapPin | Location | 12/16/20/24 | 12/16/20/24 |
-| Megaphone | Megaphone | 12/16/20/24 | 12/16/20/24 |
-| Minus | Subtract | 12/16/20/24 | 12/16/20/24 |
-| MinusCircle | SubtractCircle | 12/16/20/24 | 12/16/20/24 |
-| Motorcycle | VehicleMotorcycle | 16/20/24 | 16/20/24 |
-| NotePencil | NoteEdit | 20/24 | 20/24 |
-| PaperPlaneTilt | Send | 16/20/24 | 16/20/24 |
-| Pause | Pause | 12/16/20/24 | 12/16/20/24 |
-| Play | Play | 12/16/20/24 | 12/16/20/24 |
-| Plus | Add | 12/16/20/24 | 12/16/20/24 |
-| PlusCircle | AddCircle | 12/16/20/24 | 12/16/20/24 |
-| PoliceCar | VehicleCar | 16/20/24 | 16/20/24 |
-| Prohibit | Prohibited | 12/16/20/24 | 12/16/20/24 |
-| PushPin | Pin | 12/16/20/24 | 12/16/20/24 |
-| Question | Question | 16/20/24 | 16/20/24 |
-| SidebarSimple | PanelLeft | 16/20/24 | 16/20/24 |
-| SignOut | ArrowExit | 12/16/20/24 | 12/16/20/24 |
-| Siren | Alert | 12/16/20/24 | 12/16/20/24 |
-| SlidersHorizontal | Options | 16/20/24 | 16/20/24 |
-| Sparkle | Sparkle | 12/16/20/24 | 12/16/20/24 |
-| SquaresFour | Grid | 16/20/24 | 16/20/24 |
-| Stack | Stack | 16/20/24 | 16/20/24 |
-| StarFour | Sparkle | 12/16/20/24 | 12/16/20/24 |
-| Storefront | BuildingShop | 16/20/24 | 16/20/24 |
-| ThumbsDown | ThumbDislike | 16/20/24 | 16/20/24 |
-| ThumbsUp | ThumbLike | 16/20/24 | 16/20/24 |
-| Trash | Delete | 12/16/20/24 | 12/16/20/24 |
-| TrendDown | ArrowTrendingDown | 16/20/24 | 16/20/24 |
-| Truck | VehicleTruck | 16/20/24 | 16/20/24 |
-| UserCheck | PersonAvailable | 16/20/24 | 16/20/24 |
-| Van | VehicleTruck | 16/20/24 | 16/20/24 |
-| VideoCamera | Video | 16/20/24 | 16/20/24 |
-| Warning | Warning | 12/16/20/24 | 12/16/20/24 |
-| WarningCircle | ErrorCircle | 12/16/20/24 | 12/16/20/24 |
-| Wheelchair | WheelchairAccess | 16/20/24 | 16/20/24 |
-| Wrench | Wrench | 16/20/24 | 16/20/24 |
-| X | Dismiss | 12/16/20/24 | 12/16/20/24 |
+| Phosphor | Carbon | Filled version |
+|---|---|---|
+| ArrowDown | ArrowDown | — |
+| ArrowRight | ArrowRight | — |
+| ArrowSquareOut | Launch | — |
+| ArrowUp | ArrowUp | — |
+| ArrowsClockwise | Renew | — |
+| Barricade | TrafficCone | — |
+| BookmarkSimple | Bookmark | BookmarkFilled |
+| Buildings | Building | — |
+| Bus | Bus | — |
+| Calendar | Calendar | — |
+| CalendarBlank | Calendar | — |
+| CalendarCheck | Calendar | — |
+| CalendarDot | Calendar | — |
+| CalendarDots | Calendar | — |
+| CalendarPlus | CalendarAdd | — |
+| CalendarStar | Calendar | — |
+| Car | Car | — |
+| CarProfile | Car | — |
+| CarSimple | Car | — |
+| CaretDown | CaretDown | — |
+| CaretLeft | CaretLeft | — |
+| CaretRight | CaretRight | — |
+| CaretUp | CaretUp | — |
+| ChartBar | ChartBar | — |
+| ChartScatter | ChartScatter | — |
+| Chat | Chat | — |
+| ChatCircle | Chat | — |
+| ChatCircleDots | Chat | — |
+| ChatCircleText | Chat | — |
+| ChatText | Chat | — |
+| Check | Checkmark | CheckmarkFilled |
+| CheckCircle | CheckmarkOutline | — |
+| Circle | CircleDash | — |
+| CircleHalf | Contrast | — |
+| CircleNotch | CircleDash | — |
+| ClipboardText | Copy | — |
+| Clock | Time | TimeFilled |
+| Compass | Compass | — |
+| DotsSixVertical | DragVertical | — |
+| DotsThree | OverflowMenuHorizontal | — |
+| DotsThreeVertical | OverflowMenuVertical | — |
+| EyeSlash | ViewOff | ViewOffFilled |
+| FileText | Document | — |
+| Flag | Flag | FlagFilled |
+| FolderOpen | FolderOpen | — |
+| ForkKnife | Restaurant | — |
+| FunnelSimple | Filter | FilterFilled |
+| GearSix | Settings | — |
+| Hash | Hashtag | — |
+| Headset | Headset | — |
+| House | Home | — |
+| Image | Image | — |
+| Info | Information | InformationFilled |
+| Jeep | Car | — |
+| List | List | — |
+| MagnifyingGlass | Search | — |
+| MapPin | Location | LocationFilled |
+| Megaphone | Bullhorn | — |
+| Minus | Subtract | SubtractFilled |
+| MinusCircle | SubtractAlt | — |
+| Motorcycle | Car | — |
+| NotePencil | Edit | — |
+| PaperPlaneTilt | Send | SendFilled |
+| Pause | Pause | PauseFilled |
+| Play | Play | PlayFilled |
+| Plus | Add | AddFilled |
+| PlusCircle | AddAlt | — |
+| PoliceCar | Car | — |
+| Prohibit | Misuse | — |
+| PushPin | Pin | PinFilled |
+| Question | Help | HelpFilled |
+| SidebarSimple | SidePanelOpen | SidePanelOpenFilled |
+| SignOut | Logout | — |
+| Siren | Alarm | — |
+| SlidersHorizontal | SettingsAdjust | — |
+| Sparkle | MagicWand | MagicWandFilled |
+| SquaresFour | Grid | — |
+| Stack | Layers | — |
+| StarFour | MagicWand | MagicWandFilled |
+| Storefront | Store | — |
+| ThumbsDown | ThumbsDown | ThumbsDownFilled |
+| ThumbsUp | ThumbsUp | ThumbsUpFilled |
+| Trash | TrashCan | — |
+| TrendDown | ArrowDownRight | — |
+| Truck | DeliveryTruck | — |
+| UserCheck | UserFollow | — |
+| Van | Van | — |
+| VideoCamera | Video | VideoFilled |
+| Warning | Warning | WarningFilled |
+| WarningCircle | ErrorOutline | — |
+| Wheelchair | Accessibility | — |
+| Wrench | Tools | — |
+| X | Close | CloseFilled |
 
-**Phosphor only (no Fluent version):** Garage, LetterCircleP, Scroll, SteeringWheel, TrafficSignal.
+**Phosphor only (no Carbon version):** Garage, LetterCircleP, Scroll, SteeringWheel, TrafficSignal.

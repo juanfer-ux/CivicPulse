@@ -1,698 +1,213 @@
-import { useLayoutEffect, useRef, useState, type ComponentType, type Ref } from 'react'
+import { type ComponentType } from 'react'
 import * as Ph from '@phosphor-icons/react'
 import type { Icon, IconProps } from '@phosphor-icons/react'
 import {
-  ArrowDown12Regular,
-  ArrowDown16Regular,
-  ArrowDown20Regular,
-  ArrowDown24Regular,
-  ArrowDown12Filled,
-  ArrowDown16Filled,
-  ArrowDown20Filled,
-  ArrowDown24Filled,
-  ArrowRight12Regular,
-  ArrowRight16Regular,
-  ArrowRight20Regular,
-  ArrowRight24Regular,
-  ArrowRight12Filled,
-  ArrowRight16Filled,
-  ArrowRight20Filled,
-  ArrowRight24Filled,
-  Open12Regular,
-  Open16Regular,
-  Open20Regular,
-  Open24Regular,
-  Open12Filled,
-  Open16Filled,
-  Open20Filled,
-  Open24Filled,
-  ArrowUp12Regular,
-  ArrowUp16Regular,
-  ArrowUp20Regular,
-  ArrowUp24Regular,
-  ArrowUp12Filled,
-  ArrowUp16Filled,
-  ArrowUp20Filled,
-  ArrowUp24Filled,
-  ArrowSync12Regular,
-  ArrowSync16Regular,
-  ArrowSync20Regular,
-  ArrowSync24Regular,
-  ArrowSync12Filled,
-  ArrowSync16Filled,
-  ArrowSync20Filled,
-  ArrowSync24Filled,
-  RoadCone16Regular,
-  RoadCone20Regular,
-  RoadCone24Regular,
-  RoadCone16Filled,
-  RoadCone20Filled,
-  RoadCone24Filled,
-  Bookmark12Regular,
-  Bookmark16Regular,
-  Bookmark20Regular,
-  Bookmark24Regular,
-  Bookmark12Filled,
-  Bookmark16Filled,
-  Bookmark20Filled,
-  Bookmark24Filled,
-  BuildingMultiple16Regular,
-  BuildingMultiple20Regular,
-  BuildingMultiple24Regular,
-  BuildingMultiple16Filled,
-  BuildingMultiple20Filled,
-  BuildingMultiple24Filled,
-  VehicleBus16Regular,
-  VehicleBus20Regular,
-  VehicleBus24Regular,
-  VehicleBus16Filled,
-  VehicleBus20Filled,
-  VehicleBus24Filled,
-  Calendar12Regular,
-  Calendar16Regular,
-  Calendar20Regular,
-  Calendar24Regular,
-  Calendar12Filled,
-  Calendar16Filled,
-  Calendar20Filled,
-  Calendar24Filled,
-  CalendarCheckmark16Regular,
-  CalendarCheckmark20Regular,
-  CalendarCheckmark24Regular,
-  CalendarCheckmark16Filled,
-  CalendarCheckmark20Filled,
-  CalendarCheckmark24Filled,
-  CalendarLtr12Regular,
-  CalendarLtr16Regular,
-  CalendarLtr20Regular,
-  CalendarLtr24Regular,
-  CalendarLtr12Filled,
-  CalendarLtr16Filled,
-  CalendarLtr20Filled,
-  CalendarLtr24Filled,
-  CalendarAdd16Regular,
-  CalendarAdd20Regular,
-  CalendarAdd24Regular,
-  CalendarAdd16Filled,
-  CalendarAdd20Filled,
-  CalendarAdd24Filled,
-  CalendarStar16Regular,
-  CalendarStar20Regular,
-  CalendarStar24Regular,
-  CalendarStar16Filled,
-  CalendarStar20Filled,
-  CalendarStar24Filled,
-  VehicleCar16Regular,
-  VehicleCar20Regular,
-  VehicleCar24Regular,
-  VehicleCar16Filled,
-  VehicleCar20Filled,
-  VehicleCar24Filled,
-  VehicleCarProfileLtr16Regular,
-  VehicleCarProfileLtr20Regular,
-  VehicleCarProfileLtr24Regular,
-  VehicleCarProfileLtr16Filled,
-  VehicleCarProfileLtr20Filled,
-  VehicleCarProfileLtr24Filled,
-  CaretDown12Regular,
-  CaretDown16Regular,
-  CaretDown20Regular,
-  CaretDown24Regular,
-  CaretDown12Filled,
-  CaretDown16Filled,
-  CaretDown20Filled,
-  CaretDown24Filled,
-  CaretLeft12Regular,
-  CaretLeft16Regular,
-  CaretLeft20Regular,
-  CaretLeft24Regular,
-  CaretLeft12Filled,
-  CaretLeft16Filled,
-  CaretLeft20Filled,
-  CaretLeft24Filled,
-  CaretRight12Regular,
-  CaretRight16Regular,
-  CaretRight20Regular,
-  CaretRight24Regular,
-  CaretRight12Filled,
-  CaretRight16Filled,
-  CaretRight20Filled,
-  CaretRight24Filled,
-  CaretUp12Regular,
-  CaretUp16Regular,
-  CaretUp20Regular,
-  CaretUp24Regular,
-  CaretUp12Filled,
-  CaretUp16Filled,
-  CaretUp20Filled,
-  CaretUp24Filled,
-  DataBarVertical16Regular,
-  DataBarVertical20Regular,
-  DataBarVertical24Regular,
-  DataBarVertical16Filled,
-  DataBarVertical20Filled,
-  DataBarVertical24Filled,
-  DataScatter20Regular,
-  DataScatter24Regular,
-  DataScatter20Filled,
-  DataScatter24Filled,
-  Chat12Regular,
-  Chat16Regular,
-  Chat20Regular,
-  Chat24Regular,
-  Chat12Filled,
-  Chat16Filled,
-  Chat20Filled,
-  Chat24Filled,
-  Checkmark12Regular,
-  Checkmark16Regular,
-  Checkmark20Regular,
-  Checkmark24Regular,
-  Checkmark12Filled,
-  Checkmark16Filled,
-  Checkmark20Filled,
-  Checkmark24Filled,
-  CheckmarkCircle12Regular,
-  CheckmarkCircle16Regular,
-  CheckmarkCircle20Regular,
-  CheckmarkCircle24Regular,
-  CheckmarkCircle12Filled,
-  CheckmarkCircle16Filled,
-  CheckmarkCircle20Filled,
-  CheckmarkCircle24Filled,
-  Circle12Regular,
-  Circle16Regular,
-  Circle20Regular,
-  Circle24Regular,
-  Circle12Filled,
-  Circle16Filled,
-  Circle20Filled,
-  Circle24Filled,
-  CircleHalfFill12Regular,
-  CircleHalfFill16Regular,
-  CircleHalfFill20Regular,
-  CircleHalfFill24Regular,
-  CircleHalfFill12Filled,
-  CircleHalfFill16Filled,
-  CircleHalfFill20Filled,
-  CircleHalfFill24Filled,
-  ArrowClockwise12Regular,
-  ArrowClockwise16Regular,
-  ArrowClockwise20Regular,
-  ArrowClockwise24Regular,
-  ArrowClockwise12Filled,
-  ArrowClockwise16Filled,
-  ArrowClockwise20Filled,
-  ArrowClockwise24Filled,
-  Clipboard12Regular,
-  Clipboard16Regular,
-  Clipboard20Regular,
-  Clipboard24Regular,
-  Clipboard12Filled,
-  Clipboard16Filled,
-  Clipboard20Filled,
-  Clipboard24Filled,
-  Clock12Regular,
-  Clock16Regular,
-  Clock20Regular,
-  Clock24Regular,
-  Clock12Filled,
-  Clock16Filled,
-  Clock20Filled,
-  Clock24Filled,
-  CompassNorthwest16Regular,
-  CompassNorthwest20Regular,
-  CompassNorthwest24Regular,
-  CompassNorthwest16Filled,
-  CompassNorthwest20Filled,
-  CompassNorthwest24Filled,
-  ReOrderDotsVertical16Regular,
-  ReOrderDotsVertical20Regular,
-  ReOrderDotsVertical24Regular,
-  ReOrderDotsVertical16Filled,
-  ReOrderDotsVertical20Filled,
-  ReOrderDotsVertical24Filled,
-  MoreHorizontal16Regular,
-  MoreHorizontal20Regular,
-  MoreHorizontal24Regular,
-  MoreHorizontal16Filled,
-  MoreHorizontal20Filled,
-  MoreHorizontal24Filled,
-  MoreVertical16Regular,
-  MoreVertical20Regular,
-  MoreVertical24Regular,
-  MoreVertical16Filled,
-  MoreVertical20Filled,
-  MoreVertical24Filled,
-  EyeOff16Regular,
-  EyeOff20Regular,
-  EyeOff24Regular,
-  EyeOff16Filled,
-  EyeOff20Filled,
-  EyeOff24Filled,
-  DocumentText16Regular,
-  DocumentText20Regular,
-  DocumentText24Regular,
-  DocumentText16Filled,
-  DocumentText20Filled,
-  DocumentText24Filled,
-  Flag16Regular,
-  Flag20Regular,
-  Flag24Regular,
-  Flag16Filled,
-  Flag20Filled,
-  Flag24Filled,
-  FolderOpen16Regular,
-  FolderOpen20Regular,
-  FolderOpen24Regular,
-  FolderOpen16Filled,
-  FolderOpen20Filled,
-  FolderOpen24Filled,
-  Food16Regular,
-  Food20Regular,
-  Food24Regular,
-  Food16Filled,
-  Food20Filled,
-  Food24Filled,
-  Filter12Regular,
-  Filter16Regular,
-  Filter20Regular,
-  Filter24Regular,
-  Filter12Filled,
-  Filter16Filled,
-  Filter20Filled,
-  Filter24Filled,
-  Settings16Regular,
-  Settings20Regular,
-  Settings24Regular,
-  Settings16Filled,
-  Settings20Filled,
-  Settings24Filled,
-  NumberSymbol16Regular,
-  NumberSymbol20Regular,
-  NumberSymbol24Regular,
-  NumberSymbol16Filled,
-  NumberSymbol20Filled,
-  NumberSymbol24Filled,
-  Headset16Regular,
-  Headset20Regular,
-  Headset24Regular,
-  Headset16Filled,
-  Headset20Filled,
-  Headset24Filled,
-  Home12Regular,
-  Home16Regular,
-  Home20Regular,
-  Home24Regular,
-  Home12Filled,
-  Home16Filled,
-  Home20Filled,
-  Home24Filled,
-  Image16Regular,
-  Image20Regular,
-  Image24Regular,
-  Image16Filled,
-  Image20Filled,
-  Image24Filled,
-  Info12Regular,
-  Info16Regular,
-  Info20Regular,
-  Info24Regular,
-  Info12Filled,
-  Info16Filled,
-  Info20Filled,
-  Info24Filled,
-  List16Regular,
-  List20Regular,
-  List24Regular,
-  List16Filled,
-  List20Filled,
-  List24Filled,
-  Search12Regular,
-  Search16Regular,
-  Search20Regular,
-  Search24Regular,
-  Search12Filled,
-  Search16Filled,
-  Search20Filled,
-  Search24Filled,
-  Location12Regular,
-  Location16Regular,
-  Location20Regular,
-  Location24Regular,
-  Location12Filled,
-  Location16Filled,
-  Location20Filled,
-  Location24Filled,
-  Megaphone12Regular,
-  Megaphone16Regular,
-  Megaphone20Regular,
-  Megaphone24Regular,
-  Megaphone12Filled,
-  Megaphone16Filled,
-  Megaphone20Filled,
-  Megaphone24Filled,
-  Subtract12Regular,
-  Subtract16Regular,
-  Subtract20Regular,
-  Subtract24Regular,
-  Subtract12Filled,
-  Subtract16Filled,
-  Subtract20Filled,
-  Subtract24Filled,
-  SubtractCircle12Regular,
-  SubtractCircle16Regular,
-  SubtractCircle20Regular,
-  SubtractCircle24Regular,
-  SubtractCircle12Filled,
-  SubtractCircle16Filled,
-  SubtractCircle20Filled,
-  SubtractCircle24Filled,
-  VehicleMotorcycle16Regular,
-  VehicleMotorcycle20Regular,
-  VehicleMotorcycle24Regular,
-  VehicleMotorcycle16Filled,
-  VehicleMotorcycle20Filled,
-  VehicleMotorcycle24Filled,
-  NoteEdit20Regular,
-  NoteEdit24Regular,
-  NoteEdit20Filled,
-  NoteEdit24Filled,
-  Send16Regular,
-  Send20Regular,
-  Send24Regular,
-  Send16Filled,
-  Send20Filled,
-  Send24Filled,
-  Pause12Regular,
-  Pause16Regular,
-  Pause20Regular,
-  Pause24Regular,
-  Pause12Filled,
-  Pause16Filled,
-  Pause20Filled,
-  Pause24Filled,
-  Play12Regular,
-  Play16Regular,
-  Play20Regular,
-  Play24Regular,
-  Play12Filled,
-  Play16Filled,
-  Play20Filled,
-  Play24Filled,
-  Add12Regular,
-  Add16Regular,
-  Add20Regular,
-  Add24Regular,
-  Add12Filled,
-  Add16Filled,
-  Add20Filled,
-  Add24Filled,
-  AddCircle12Regular,
-  AddCircle16Regular,
-  AddCircle20Regular,
-  AddCircle24Regular,
-  AddCircle12Filled,
-  AddCircle16Filled,
-  AddCircle20Filled,
-  AddCircle24Filled,
-  Prohibited12Regular,
-  Prohibited16Regular,
-  Prohibited20Regular,
-  Prohibited24Regular,
-  Prohibited12Filled,
-  Prohibited16Filled,
-  Prohibited20Filled,
-  Prohibited24Filled,
-  Pin12Regular,
-  Pin16Regular,
-  Pin20Regular,
-  Pin24Regular,
-  Pin12Filled,
-  Pin16Filled,
-  Pin20Filled,
-  Pin24Filled,
-  Question16Regular,
-  Question20Regular,
-  Question24Regular,
-  Question16Filled,
-  Question20Filled,
-  Question24Filled,
-  PanelLeft16Regular,
-  PanelLeft20Regular,
-  PanelLeft24Regular,
-  PanelLeft16Filled,
-  PanelLeft20Filled,
-  PanelLeft24Filled,
-  ArrowExit12Regular,
-  ArrowExit16Regular,
-  ArrowExit20Regular,
-  ArrowExit24Regular,
-  ArrowExit12Filled,
-  ArrowExit16Filled,
-  ArrowExit20Filled,
-  ArrowExit24Filled,
-  Alert12Regular,
-  Alert16Regular,
-  Alert20Regular,
-  Alert24Regular,
-  Alert12Filled,
-  Alert16Filled,
-  Alert20Filled,
-  Alert24Filled,
-  Options16Regular,
-  Options20Regular,
-  Options24Regular,
-  Options16Filled,
-  Options20Filled,
-  Options24Filled,
-  Sparkle12Regular,
-  Sparkle16Regular,
-  Sparkle20Regular,
-  Sparkle24Regular,
-  Sparkle12Filled,
-  Sparkle16Filled,
-  Sparkle20Filled,
-  Sparkle24Filled,
-  Grid16Regular,
-  Grid20Regular,
-  Grid24Regular,
-  Grid16Filled,
-  Grid20Filled,
-  Grid24Filled,
-  Stack16Regular,
-  Stack20Regular,
-  Stack24Regular,
-  Stack16Filled,
-  Stack20Filled,
-  Stack24Filled,
-  BuildingShop16Regular,
-  BuildingShop20Regular,
-  BuildingShop24Regular,
-  BuildingShop16Filled,
-  BuildingShop20Filled,
-  BuildingShop24Filled,
-  ThumbDislike16Regular,
-  ThumbDislike20Regular,
-  ThumbDislike24Regular,
-  ThumbDislike16Filled,
-  ThumbDislike20Filled,
-  ThumbDislike24Filled,
-  ThumbLike16Regular,
-  ThumbLike20Regular,
-  ThumbLike24Regular,
-  ThumbLike16Filled,
-  ThumbLike20Filled,
-  ThumbLike24Filled,
-  Delete12Regular,
-  Delete16Regular,
-  Delete20Regular,
-  Delete24Regular,
-  Delete12Filled,
-  Delete16Filled,
-  Delete20Filled,
-  Delete24Filled,
-  ArrowTrendingDown16Regular,
-  ArrowTrendingDown20Regular,
-  ArrowTrendingDown24Regular,
-  ArrowTrendingDown16Filled,
-  ArrowTrendingDown20Filled,
-  ArrowTrendingDown24Filled,
-  VehicleTruck16Regular,
-  VehicleTruck20Regular,
-  VehicleTruck24Regular,
-  VehicleTruck16Filled,
-  VehicleTruck20Filled,
-  VehicleTruck24Filled,
-  PersonAvailable16Regular,
-  PersonAvailable20Regular,
-  PersonAvailable24Regular,
-  PersonAvailable16Filled,
-  PersonAvailable20Filled,
-  PersonAvailable24Filled,
-  Video16Regular,
-  Video20Regular,
-  Video24Regular,
-  Video16Filled,
-  Video20Filled,
-  Video24Filled,
-  Warning12Regular,
-  Warning16Regular,
-  Warning20Regular,
-  Warning24Regular,
-  Warning12Filled,
-  Warning16Filled,
-  Warning20Filled,
-  Warning24Filled,
-  ErrorCircle12Regular,
-  ErrorCircle16Regular,
-  ErrorCircle20Regular,
-  ErrorCircle24Regular,
-  ErrorCircle12Filled,
-  ErrorCircle16Filled,
-  ErrorCircle20Filled,
-  ErrorCircle24Filled,
-  WheelchairAccess16Regular,
-  WheelchairAccess20Regular,
-  WheelchairAccess24Regular,
-  WheelchairAccess16Filled,
-  WheelchairAccess20Filled,
-  WheelchairAccess24Filled,
-  Wrench16Regular,
-  Wrench20Regular,
-  Wrench24Regular,
-  Wrench16Filled,
-  Wrench20Filled,
-  Wrench24Filled,
-  Dismiss12Regular,
-  Dismiss16Regular,
-  Dismiss20Regular,
-  Dismiss24Regular,
-  Dismiss12Filled,
-  Dismiss16Filled,
-  Dismiss20Filled,
-  Dismiss24Filled,
-} from '@fluentui/react-icons'
+  Accessibility as CarbonAccessibility,
+  Add as CarbonAdd,
+  AddAlt as CarbonAddAlt,
+  AddFilled as CarbonAddFilled,
+  Alarm as CarbonAlarm,
+  ArrowDown as CarbonArrowDown,
+  ArrowDownRight as CarbonArrowDownRight,
+  ArrowRight as CarbonArrowRight,
+  ArrowUp as CarbonArrowUp,
+  Bookmark as CarbonBookmark,
+  BookmarkFilled as CarbonBookmarkFilled,
+  Building as CarbonBuilding,
+  Bullhorn as CarbonBullhorn,
+  Bus as CarbonBus,
+  Calendar as CarbonCalendar,
+  CalendarAdd as CarbonCalendarAdd,
+  Car as CarbonCar,
+  CaretDown as CarbonCaretDown,
+  CaretLeft as CarbonCaretLeft,
+  CaretRight as CarbonCaretRight,
+  CaretUp as CarbonCaretUp,
+  ChartBar as CarbonChartBar,
+  ChartScatter as CarbonChartScatter,
+  Chat as CarbonChat,
+  Checkmark as CarbonCheckmark,
+  CheckmarkFilled as CarbonCheckmarkFilled,
+  CheckmarkOutline as CarbonCheckmarkOutline,
+  CircleDash as CarbonCircleDash,
+  Close as CarbonClose,
+  CloseFilled as CarbonCloseFilled,
+  Compass as CarbonCompass,
+  Contrast as CarbonContrast,
+  Copy as CarbonCopy,
+  DeliveryTruck as CarbonDeliveryTruck,
+  Document as CarbonDocument,
+  DragVertical as CarbonDragVertical,
+  Edit as CarbonEdit,
+  ErrorOutline as CarbonErrorOutline,
+  Filter as CarbonFilter,
+  FilterFilled as CarbonFilterFilled,
+  Flag as CarbonFlag,
+  FlagFilled as CarbonFlagFilled,
+  FolderOpen as CarbonFolderOpen,
+  Grid as CarbonGrid,
+  Hashtag as CarbonHashtag,
+  Headset as CarbonHeadset,
+  Help as CarbonHelp,
+  HelpFilled as CarbonHelpFilled,
+  Home as CarbonHome,
+  Image as CarbonImage,
+  Information as CarbonInformation,
+  InformationFilled as CarbonInformationFilled,
+  Launch as CarbonLaunch,
+  Layers as CarbonLayers,
+  List as CarbonList,
+  Location as CarbonLocation,
+  LocationFilled as CarbonLocationFilled,
+  Logout as CarbonLogout,
+  MagicWand as CarbonMagicWand,
+  MagicWandFilled as CarbonMagicWandFilled,
+  Misuse as CarbonMisuse,
+  OverflowMenuHorizontal as CarbonOverflowMenuHorizontal,
+  OverflowMenuVertical as CarbonOverflowMenuVertical,
+  Pause as CarbonPause,
+  PauseFilled as CarbonPauseFilled,
+  Pin as CarbonPin,
+  PinFilled as CarbonPinFilled,
+  Play as CarbonPlay,
+  PlayFilled as CarbonPlayFilled,
+  Renew as CarbonRenew,
+  Restaurant as CarbonRestaurant,
+  Search as CarbonSearch,
+  Send as CarbonSend,
+  SendFilled as CarbonSendFilled,
+  Settings as CarbonSettings,
+  SettingsAdjust as CarbonSettingsAdjust,
+  SidePanelOpen as CarbonSidePanelOpen,
+  SidePanelOpenFilled as CarbonSidePanelOpenFilled,
+  Store as CarbonStore,
+  Subtract as CarbonSubtract,
+  SubtractAlt as CarbonSubtractAlt,
+  SubtractFilled as CarbonSubtractFilled,
+  ThumbsDown as CarbonThumbsDown,
+  ThumbsDownFilled as CarbonThumbsDownFilled,
+  ThumbsUp as CarbonThumbsUp,
+  ThumbsUpFilled as CarbonThumbsUpFilled,
+  Time as CarbonTime,
+  TimeFilled as CarbonTimeFilled,
+  Tools as CarbonTools,
+  TrafficCone as CarbonTrafficCone,
+  TrashCan as CarbonTrashCan,
+  UserFollow as CarbonUserFollow,
+  Van as CarbonVan,
+  Video as CarbonVideo,
+  VideoFilled as CarbonVideoFilled,
+  ViewOff as CarbonViewOff,
+  ViewOffFilled as CarbonViewOffFilled,
+  Warning as CarbonWarning,
+  WarningFilled as CarbonWarningFilled,
+} from '@carbon/icons-react'
 
-/** The interface icons (owner, 2026-12-02): Fluent System Icons, drawn separately at 12, 16, 20 and 24 px (regular and filled), so they stay sharp where Phosphor's single drawing looked cramped. Each export keeps Phosphor's name and props (`weight`, `size`, `className` with `size-N`), so a screen only changes its import. The size is the one it has on screen (before that, `size` or the `size-N` class), snapped to the nearest drawing (above 24 the 24 drawing is scaled). `fill` and `bold` are the filled drawing. An icon with no drawing at that size, or no Fluent version at all, is Phosphor's, as before. Generated from the mapping in docs/design-system/icons.md. */
+/** The interface icons (owner, 2026-12-02): Carbon, IBM's icon set. Each is drawn on a 32 px grid with 2 px strokes, so at 16 px the line is exactly 1 px and sits on the pixel grid (at 32 px, 2 px): sharp where Phosphor looked cramped and Fluent too round. At 20 and 24 px the line is 1.25 and 1.5 px and softer, and under 16 px it is under 1 px: use 16 or 32 where it matters. Each export keeps Phosphor's name and props (`weight`, `size`, `className`), so a screen only changes its import. `fill` and `bold` use Carbon's filled version when the icon has one (a filled circle, square or shape of its own), else the regular one. An icon Carbon does not have is Phosphor's, as before. The mapping is in docs/design-system/icons.md. */
 export type { Icon, IconProps, IconWeight } from '@phosphor-icons/react'
-type Size = 12 | 16 | 20 | 24
-type Drawing = ComponentType<{ className?: string; style?: React.CSSProperties; ref?: Ref<SVGSVGElement> }>
-type Set = { R: Partial<Record<Size, Drawing>>; F: Partial<Record<Size, Drawing>> }
-const pxOf = ({ size, className }: IconProps) => {
-  const n = typeof size === 'number' ? size : parseFloat(size ?? '')
-  if (n) return n
-  const m = /(?:^|\s)size-(\d+(?:\.\d+)?)(?=\s|$)/.exec(className ?? '')
-  return m ? +m[1] * 4 : 16
-}
-const snap = (n: number): Size => (n < 14 ? 12 : n < 18 ? 16 : n < 22 ? 20 : 24)
-function make(Fallback: Icon, set: Set): Icon {
-  return (function FluentIcon(p: IconProps) {
-    const [drawn, setDrawn] = useState(0) // the width it really has on screen, read once it is in the page: a size set by a parent's CSS is not in this icon's own class
-    const ref = useRef<SVGSVGElement>(null)
-    useLayoutEffect(() => { const w = ref.current?.getBoundingClientRect().width; if (w) setDrawn(w) })
-    const Draw = set[p.weight === 'fill' || p.weight === 'bold' ? 'F' : 'R'][snap(drawn || pxOf(p))]
-    if (!Draw) return <Fallback {...p} />
-    const { size, color, className, style, ...rest } = p
-    return <Draw {...(rest as object)} ref={ref} className={className} style={{ ...(typeof size === 'number' ? { fontSize: size } : null), ...(color ? { color } : null), ...style }} />
+type Drawing = ComponentType<{ size?: number | string; className?: string; style?: React.CSSProperties }>
+function make(_Fallback: Icon, regular: Drawing, filled?: Drawing): Icon {
+  return (function CarbonIcon({ weight, size, color, className, style, ...rest }: IconProps) {
+    const Draw = (weight === 'fill' || weight === 'bold') && filled ? filled : regular
+    return <Draw {...(rest as object)} size={size ?? 16} className={className} style={color ? { color, ...style } : style} />
   }) as unknown as Icon
 }
 
-export const ArrowDown = make(Ph.ArrowDown, { R: { 12: ArrowDown12Regular, 16: ArrowDown16Regular, 20: ArrowDown20Regular, 24: ArrowDown24Regular }, F: { 12: ArrowDown12Filled, 16: ArrowDown16Filled, 20: ArrowDown20Filled, 24: ArrowDown24Filled } })
-export const ArrowRight = make(Ph.ArrowRight, { R: { 12: ArrowRight12Regular, 16: ArrowRight16Regular, 20: ArrowRight20Regular, 24: ArrowRight24Regular }, F: { 12: ArrowRight12Filled, 16: ArrowRight16Filled, 20: ArrowRight20Filled, 24: ArrowRight24Filled } })
-export const ArrowSquareOut = make(Ph.ArrowSquareOut, { R: { 12: Open12Regular, 16: Open16Regular, 20: Open20Regular, 24: Open24Regular }, F: { 12: Open12Filled, 16: Open16Filled, 20: Open20Filled, 24: Open24Filled } })
-export const ArrowUp = make(Ph.ArrowUp, { R: { 12: ArrowUp12Regular, 16: ArrowUp16Regular, 20: ArrowUp20Regular, 24: ArrowUp24Regular }, F: { 12: ArrowUp12Filled, 16: ArrowUp16Filled, 20: ArrowUp20Filled, 24: ArrowUp24Filled } })
-export const ArrowsClockwise = make(Ph.ArrowsClockwise, { R: { 12: ArrowSync12Regular, 16: ArrowSync16Regular, 20: ArrowSync20Regular, 24: ArrowSync24Regular }, F: { 12: ArrowSync12Filled, 16: ArrowSync16Filled, 20: ArrowSync20Filled, 24: ArrowSync24Filled } })
-export const Barricade = make(Ph.Barricade, { R: { 16: RoadCone16Regular, 20: RoadCone20Regular, 24: RoadCone24Regular }, F: { 16: RoadCone16Filled, 20: RoadCone20Filled, 24: RoadCone24Filled } })
-export const BookmarkSimple = make(Ph.BookmarkSimple, { R: { 12: Bookmark12Regular, 16: Bookmark16Regular, 20: Bookmark20Regular, 24: Bookmark24Regular }, F: { 12: Bookmark12Filled, 16: Bookmark16Filled, 20: Bookmark20Filled, 24: Bookmark24Filled } })
-export const Buildings = make(Ph.Buildings, { R: { 16: BuildingMultiple16Regular, 20: BuildingMultiple20Regular, 24: BuildingMultiple24Regular }, F: { 16: BuildingMultiple16Filled, 20: BuildingMultiple20Filled, 24: BuildingMultiple24Filled } })
-export const Bus = make(Ph.Bus, { R: { 16: VehicleBus16Regular, 20: VehicleBus20Regular, 24: VehicleBus24Regular }, F: { 16: VehicleBus16Filled, 20: VehicleBus20Filled, 24: VehicleBus24Filled } })
-export const Calendar = make(Ph.Calendar, { R: { 12: Calendar12Regular, 16: Calendar16Regular, 20: Calendar20Regular, 24: Calendar24Regular }, F: { 12: Calendar12Filled, 16: Calendar16Filled, 20: Calendar20Filled, 24: Calendar24Filled } })
-export const CalendarBlank = make(Ph.CalendarBlank, { R: { 12: Calendar12Regular, 16: Calendar16Regular, 20: Calendar20Regular, 24: Calendar24Regular }, F: { 12: Calendar12Filled, 16: Calendar16Filled, 20: Calendar20Filled, 24: Calendar24Filled } })
-export const CalendarCheck = make(Ph.CalendarCheck, { R: { 16: CalendarCheckmark16Regular, 20: CalendarCheckmark20Regular, 24: CalendarCheckmark24Regular }, F: { 16: CalendarCheckmark16Filled, 20: CalendarCheckmark20Filled, 24: CalendarCheckmark24Filled } })
-export const CalendarDot = make(Ph.CalendarDot, { R: { 12: CalendarLtr12Regular, 16: CalendarLtr16Regular, 20: CalendarLtr20Regular, 24: CalendarLtr24Regular }, F: { 12: CalendarLtr12Filled, 16: CalendarLtr16Filled, 20: CalendarLtr20Filled, 24: CalendarLtr24Filled } })
-export const CalendarDots = make(Ph.CalendarDots, { R: { 12: CalendarLtr12Regular, 16: CalendarLtr16Regular, 20: CalendarLtr20Regular, 24: CalendarLtr24Regular }, F: { 12: CalendarLtr12Filled, 16: CalendarLtr16Filled, 20: CalendarLtr20Filled, 24: CalendarLtr24Filled } })
-export const CalendarPlus = make(Ph.CalendarPlus, { R: { 16: CalendarAdd16Regular, 20: CalendarAdd20Regular, 24: CalendarAdd24Regular }, F: { 16: CalendarAdd16Filled, 20: CalendarAdd20Filled, 24: CalendarAdd24Filled } })
-export const CalendarStar = make(Ph.CalendarStar, { R: { 16: CalendarStar16Regular, 20: CalendarStar20Regular, 24: CalendarStar24Regular }, F: { 16: CalendarStar16Filled, 20: CalendarStar20Filled, 24: CalendarStar24Filled } })
-export const Car = make(Ph.Car, { R: { 16: VehicleCar16Regular, 20: VehicleCar20Regular, 24: VehicleCar24Regular }, F: { 16: VehicleCar16Filled, 20: VehicleCar20Filled, 24: VehicleCar24Filled } })
-export const CarProfile = make(Ph.CarProfile, { R: { 16: VehicleCarProfileLtr16Regular, 20: VehicleCarProfileLtr20Regular, 24: VehicleCarProfileLtr24Regular }, F: { 16: VehicleCarProfileLtr16Filled, 20: VehicleCarProfileLtr20Filled, 24: VehicleCarProfileLtr24Filled } })
-export const CarSimple = make(Ph.CarSimple, { R: { 16: VehicleCar16Regular, 20: VehicleCar20Regular, 24: VehicleCar24Regular }, F: { 16: VehicleCar16Filled, 20: VehicleCar20Filled, 24: VehicleCar24Filled } })
-export const CaretDown = make(Ph.CaretDown, { R: { 12: CaretDown12Regular, 16: CaretDown16Regular, 20: CaretDown20Regular, 24: CaretDown24Regular }, F: { 12: CaretDown12Filled, 16: CaretDown16Filled, 20: CaretDown20Filled, 24: CaretDown24Filled } })
-export const CaretLeft = make(Ph.CaretLeft, { R: { 12: CaretLeft12Regular, 16: CaretLeft16Regular, 20: CaretLeft20Regular, 24: CaretLeft24Regular }, F: { 12: CaretLeft12Filled, 16: CaretLeft16Filled, 20: CaretLeft20Filled, 24: CaretLeft24Filled } })
-export const CaretRight = make(Ph.CaretRight, { R: { 12: CaretRight12Regular, 16: CaretRight16Regular, 20: CaretRight20Regular, 24: CaretRight24Regular }, F: { 12: CaretRight12Filled, 16: CaretRight16Filled, 20: CaretRight20Filled, 24: CaretRight24Filled } })
-export const CaretUp = make(Ph.CaretUp, { R: { 12: CaretUp12Regular, 16: CaretUp16Regular, 20: CaretUp20Regular, 24: CaretUp24Regular }, F: { 12: CaretUp12Filled, 16: CaretUp16Filled, 20: CaretUp20Filled, 24: CaretUp24Filled } })
-export const ChartBar = make(Ph.ChartBar, { R: { 16: DataBarVertical16Regular, 20: DataBarVertical20Regular, 24: DataBarVertical24Regular }, F: { 16: DataBarVertical16Filled, 20: DataBarVertical20Filled, 24: DataBarVertical24Filled } })
-export const ChartScatter = make(Ph.ChartScatter, { R: { 20: DataScatter20Regular, 24: DataScatter24Regular }, F: { 20: DataScatter20Filled, 24: DataScatter24Filled } })
-export const Chat = make(Ph.Chat, { R: { 12: Chat12Regular, 16: Chat16Regular, 20: Chat20Regular, 24: Chat24Regular }, F: { 12: Chat12Filled, 16: Chat16Filled, 20: Chat20Filled, 24: Chat24Filled } })
-export const ChatCircle = make(Ph.ChatCircle, { R: { 12: Chat12Regular, 16: Chat16Regular, 20: Chat20Regular, 24: Chat24Regular }, F: { 12: Chat12Filled, 16: Chat16Filled, 20: Chat20Filled, 24: Chat24Filled } })
-export const ChatCircleDots = make(Ph.ChatCircleDots, { R: { 12: Chat12Regular, 16: Chat16Regular, 20: Chat20Regular, 24: Chat24Regular }, F: { 12: Chat12Filled, 16: Chat16Filled, 20: Chat20Filled, 24: Chat24Filled } })
-export const ChatCircleText = make(Ph.ChatCircleText, { R: { 12: Chat12Regular, 16: Chat16Regular, 20: Chat20Regular, 24: Chat24Regular }, F: { 12: Chat12Filled, 16: Chat16Filled, 20: Chat20Filled, 24: Chat24Filled } })
-export const ChatText = make(Ph.ChatText, { R: { 12: Chat12Regular, 16: Chat16Regular, 20: Chat20Regular, 24: Chat24Regular }, F: { 12: Chat12Filled, 16: Chat16Filled, 20: Chat20Filled, 24: Chat24Filled } })
-export const Check = make(Ph.Check, { R: { 12: Checkmark12Regular, 16: Checkmark16Regular, 20: Checkmark20Regular, 24: Checkmark24Regular }, F: { 12: Checkmark12Filled, 16: Checkmark16Filled, 20: Checkmark20Filled, 24: Checkmark24Filled } })
-export const CheckCircle = make(Ph.CheckCircle, { R: { 12: CheckmarkCircle12Regular, 16: CheckmarkCircle16Regular, 20: CheckmarkCircle20Regular, 24: CheckmarkCircle24Regular }, F: { 12: CheckmarkCircle12Filled, 16: CheckmarkCircle16Filled, 20: CheckmarkCircle20Filled, 24: CheckmarkCircle24Filled } })
-export const Circle = make(Ph.Circle, { R: { 12: Circle12Regular, 16: Circle16Regular, 20: Circle20Regular, 24: Circle24Regular }, F: { 12: Circle12Filled, 16: Circle16Filled, 20: Circle20Filled, 24: Circle24Filled } })
-export const CircleHalf = make(Ph.CircleHalf, { R: { 12: CircleHalfFill12Regular, 16: CircleHalfFill16Regular, 20: CircleHalfFill20Regular, 24: CircleHalfFill24Regular }, F: { 12: CircleHalfFill12Filled, 16: CircleHalfFill16Filled, 20: CircleHalfFill20Filled, 24: CircleHalfFill24Filled } })
-export const CircleNotch = make(Ph.CircleNotch, { R: { 12: ArrowClockwise12Regular, 16: ArrowClockwise16Regular, 20: ArrowClockwise20Regular, 24: ArrowClockwise24Regular }, F: { 12: ArrowClockwise12Filled, 16: ArrowClockwise16Filled, 20: ArrowClockwise20Filled, 24: ArrowClockwise24Filled } })
-export const ClipboardText = make(Ph.ClipboardText, { R: { 12: Clipboard12Regular, 16: Clipboard16Regular, 20: Clipboard20Regular, 24: Clipboard24Regular }, F: { 12: Clipboard12Filled, 16: Clipboard16Filled, 20: Clipboard20Filled, 24: Clipboard24Filled } })
-export const Clock = make(Ph.Clock, { R: { 12: Clock12Regular, 16: Clock16Regular, 20: Clock20Regular, 24: Clock24Regular }, F: { 12: Clock12Filled, 16: Clock16Filled, 20: Clock20Filled, 24: Clock24Filled } })
-export const Compass = make(Ph.Compass, { R: { 16: CompassNorthwest16Regular, 20: CompassNorthwest20Regular, 24: CompassNorthwest24Regular }, F: { 16: CompassNorthwest16Filled, 20: CompassNorthwest20Filled, 24: CompassNorthwest24Filled } })
-export const DotsSixVertical = make(Ph.DotsSixVertical, { R: { 16: ReOrderDotsVertical16Regular, 20: ReOrderDotsVertical20Regular, 24: ReOrderDotsVertical24Regular }, F: { 16: ReOrderDotsVertical16Filled, 20: ReOrderDotsVertical20Filled, 24: ReOrderDotsVertical24Filled } })
-export const DotsThree = make(Ph.DotsThree, { R: { 16: MoreHorizontal16Regular, 20: MoreHorizontal20Regular, 24: MoreHorizontal24Regular }, F: { 16: MoreHorizontal16Filled, 20: MoreHorizontal20Filled, 24: MoreHorizontal24Filled } })
-export const DotsThreeVertical = make(Ph.DotsThreeVertical, { R: { 16: MoreVertical16Regular, 20: MoreVertical20Regular, 24: MoreVertical24Regular }, F: { 16: MoreVertical16Filled, 20: MoreVertical20Filled, 24: MoreVertical24Filled } })
-export const EyeSlash = make(Ph.EyeSlash, { R: { 16: EyeOff16Regular, 20: EyeOff20Regular, 24: EyeOff24Regular }, F: { 16: EyeOff16Filled, 20: EyeOff20Filled, 24: EyeOff24Filled } })
-export const FileText = make(Ph.FileText, { R: { 16: DocumentText16Regular, 20: DocumentText20Regular, 24: DocumentText24Regular }, F: { 16: DocumentText16Filled, 20: DocumentText20Filled, 24: DocumentText24Filled } })
-export const Flag = make(Ph.Flag, { R: { 16: Flag16Regular, 20: Flag20Regular, 24: Flag24Regular }, F: { 16: Flag16Filled, 20: Flag20Filled, 24: Flag24Filled } })
-export const FolderOpen = make(Ph.FolderOpen, { R: { 16: FolderOpen16Regular, 20: FolderOpen20Regular, 24: FolderOpen24Regular }, F: { 16: FolderOpen16Filled, 20: FolderOpen20Filled, 24: FolderOpen24Filled } })
-export const ForkKnife = make(Ph.ForkKnife, { R: { 16: Food16Regular, 20: Food20Regular, 24: Food24Regular }, F: { 16: Food16Filled, 20: Food20Filled, 24: Food24Filled } })
-export const FunnelSimple = make(Ph.FunnelSimple, { R: { 12: Filter12Regular, 16: Filter16Regular, 20: Filter20Regular, 24: Filter24Regular }, F: { 12: Filter12Filled, 16: Filter16Filled, 20: Filter20Filled, 24: Filter24Filled } })
-export const GearSix = make(Ph.GearSix, { R: { 16: Settings16Regular, 20: Settings20Regular, 24: Settings24Regular }, F: { 16: Settings16Filled, 20: Settings20Filled, 24: Settings24Filled } })
-export const Hash = make(Ph.Hash, { R: { 16: NumberSymbol16Regular, 20: NumberSymbol20Regular, 24: NumberSymbol24Regular }, F: { 16: NumberSymbol16Filled, 20: NumberSymbol20Filled, 24: NumberSymbol24Filled } })
-export const Headset = make(Ph.Headset, { R: { 16: Headset16Regular, 20: Headset20Regular, 24: Headset24Regular }, F: { 16: Headset16Filled, 20: Headset20Filled, 24: Headset24Filled } })
-export const House = make(Ph.House, { R: { 12: Home12Regular, 16: Home16Regular, 20: Home20Regular, 24: Home24Regular }, F: { 12: Home12Filled, 16: Home16Filled, 20: Home20Filled, 24: Home24Filled } })
-export const Image = make(Ph.Image, { R: { 16: Image16Regular, 20: Image20Regular, 24: Image24Regular }, F: { 16: Image16Filled, 20: Image20Filled, 24: Image24Filled } })
-export const Info = make(Ph.Info, { R: { 12: Info12Regular, 16: Info16Regular, 20: Info20Regular, 24: Info24Regular }, F: { 12: Info12Filled, 16: Info16Filled, 20: Info20Filled, 24: Info24Filled } })
-export const Jeep = make(Ph.Jeep, { R: { 16: VehicleCar16Regular, 20: VehicleCar20Regular, 24: VehicleCar24Regular }, F: { 16: VehicleCar16Filled, 20: VehicleCar20Filled, 24: VehicleCar24Filled } })
-export const List = make(Ph.List, { R: { 16: List16Regular, 20: List20Regular, 24: List24Regular }, F: { 16: List16Filled, 20: List20Filled, 24: List24Filled } })
-export const MagnifyingGlass = make(Ph.MagnifyingGlass, { R: { 12: Search12Regular, 16: Search16Regular, 20: Search20Regular, 24: Search24Regular }, F: { 12: Search12Filled, 16: Search16Filled, 20: Search20Filled, 24: Search24Filled } })
-export const MapPin = make(Ph.MapPin, { R: { 12: Location12Regular, 16: Location16Regular, 20: Location20Regular, 24: Location24Regular }, F: { 12: Location12Filled, 16: Location16Filled, 20: Location20Filled, 24: Location24Filled } })
-export const Megaphone = make(Ph.Megaphone, { R: { 12: Megaphone12Regular, 16: Megaphone16Regular, 20: Megaphone20Regular, 24: Megaphone24Regular }, F: { 12: Megaphone12Filled, 16: Megaphone16Filled, 20: Megaphone20Filled, 24: Megaphone24Filled } })
-export const Minus = make(Ph.Minus, { R: { 12: Subtract12Regular, 16: Subtract16Regular, 20: Subtract20Regular, 24: Subtract24Regular }, F: { 12: Subtract12Filled, 16: Subtract16Filled, 20: Subtract20Filled, 24: Subtract24Filled } })
-export const MinusCircle = make(Ph.MinusCircle, { R: { 12: SubtractCircle12Regular, 16: SubtractCircle16Regular, 20: SubtractCircle20Regular, 24: SubtractCircle24Regular }, F: { 12: SubtractCircle12Filled, 16: SubtractCircle16Filled, 20: SubtractCircle20Filled, 24: SubtractCircle24Filled } })
-export const Motorcycle = make(Ph.Motorcycle, { R: { 16: VehicleMotorcycle16Regular, 20: VehicleMotorcycle20Regular, 24: VehicleMotorcycle24Regular }, F: { 16: VehicleMotorcycle16Filled, 20: VehicleMotorcycle20Filled, 24: VehicleMotorcycle24Filled } })
-export const NotePencil = make(Ph.NotePencil, { R: { 20: NoteEdit20Regular, 24: NoteEdit24Regular }, F: { 20: NoteEdit20Filled, 24: NoteEdit24Filled } })
-export const PaperPlaneTilt = make(Ph.PaperPlaneTilt, { R: { 16: Send16Regular, 20: Send20Regular, 24: Send24Regular }, F: { 16: Send16Filled, 20: Send20Filled, 24: Send24Filled } })
-export const Pause = make(Ph.Pause, { R: { 12: Pause12Regular, 16: Pause16Regular, 20: Pause20Regular, 24: Pause24Regular }, F: { 12: Pause12Filled, 16: Pause16Filled, 20: Pause20Filled, 24: Pause24Filled } })
-export const Play = make(Ph.Play, { R: { 12: Play12Regular, 16: Play16Regular, 20: Play20Regular, 24: Play24Regular }, F: { 12: Play12Filled, 16: Play16Filled, 20: Play20Filled, 24: Play24Filled } })
-export const Plus = make(Ph.Plus, { R: { 12: Add12Regular, 16: Add16Regular, 20: Add20Regular, 24: Add24Regular }, F: { 12: Add12Filled, 16: Add16Filled, 20: Add20Filled, 24: Add24Filled } })
-export const PlusCircle = make(Ph.PlusCircle, { R: { 12: AddCircle12Regular, 16: AddCircle16Regular, 20: AddCircle20Regular, 24: AddCircle24Regular }, F: { 12: AddCircle12Filled, 16: AddCircle16Filled, 20: AddCircle20Filled, 24: AddCircle24Filled } })
-export const PoliceCar = make(Ph.PoliceCar, { R: { 16: VehicleCar16Regular, 20: VehicleCar20Regular, 24: VehicleCar24Regular }, F: { 16: VehicleCar16Filled, 20: VehicleCar20Filled, 24: VehicleCar24Filled } })
-export const Prohibit = make(Ph.Prohibit, { R: { 12: Prohibited12Regular, 16: Prohibited16Regular, 20: Prohibited20Regular, 24: Prohibited24Regular }, F: { 12: Prohibited12Filled, 16: Prohibited16Filled, 20: Prohibited20Filled, 24: Prohibited24Filled } })
-export const PushPin = make(Ph.PushPin, { R: { 12: Pin12Regular, 16: Pin16Regular, 20: Pin20Regular, 24: Pin24Regular }, F: { 12: Pin12Filled, 16: Pin16Filled, 20: Pin20Filled, 24: Pin24Filled } })
-export const Question = make(Ph.Question, { R: { 16: Question16Regular, 20: Question20Regular, 24: Question24Regular }, F: { 16: Question16Filled, 20: Question20Filled, 24: Question24Filled } })
-export const SidebarSimple = make(Ph.SidebarSimple, { R: { 16: PanelLeft16Regular, 20: PanelLeft20Regular, 24: PanelLeft24Regular }, F: { 16: PanelLeft16Filled, 20: PanelLeft20Filled, 24: PanelLeft24Filled } })
-export const SignOut = make(Ph.SignOut, { R: { 12: ArrowExit12Regular, 16: ArrowExit16Regular, 20: ArrowExit20Regular, 24: ArrowExit24Regular }, F: { 12: ArrowExit12Filled, 16: ArrowExit16Filled, 20: ArrowExit20Filled, 24: ArrowExit24Filled } })
-export const Siren = make(Ph.Siren, { R: { 12: Alert12Regular, 16: Alert16Regular, 20: Alert20Regular, 24: Alert24Regular }, F: { 12: Alert12Filled, 16: Alert16Filled, 20: Alert20Filled, 24: Alert24Filled } })
-export const SlidersHorizontal = make(Ph.SlidersHorizontal, { R: { 16: Options16Regular, 20: Options20Regular, 24: Options24Regular }, F: { 16: Options16Filled, 20: Options20Filled, 24: Options24Filled } })
-export const Sparkle = make(Ph.Sparkle, { R: { 12: Sparkle12Regular, 16: Sparkle16Regular, 20: Sparkle20Regular, 24: Sparkle24Regular }, F: { 12: Sparkle12Filled, 16: Sparkle16Filled, 20: Sparkle20Filled, 24: Sparkle24Filled } })
-export const SquaresFour = make(Ph.SquaresFour, { R: { 16: Grid16Regular, 20: Grid20Regular, 24: Grid24Regular }, F: { 16: Grid16Filled, 20: Grid20Filled, 24: Grid24Filled } })
-export const Stack = make(Ph.Stack, { R: { 16: Stack16Regular, 20: Stack20Regular, 24: Stack24Regular }, F: { 16: Stack16Filled, 20: Stack20Filled, 24: Stack24Filled } })
-export const StarFour = make(Ph.StarFour, { R: { 12: Sparkle12Regular, 16: Sparkle16Regular, 20: Sparkle20Regular, 24: Sparkle24Regular }, F: { 12: Sparkle12Filled, 16: Sparkle16Filled, 20: Sparkle20Filled, 24: Sparkle24Filled } })
-export const Storefront = make(Ph.Storefront, { R: { 16: BuildingShop16Regular, 20: BuildingShop20Regular, 24: BuildingShop24Regular }, F: { 16: BuildingShop16Filled, 20: BuildingShop20Filled, 24: BuildingShop24Filled } })
-export const ThumbsDown = make(Ph.ThumbsDown, { R: { 16: ThumbDislike16Regular, 20: ThumbDislike20Regular, 24: ThumbDislike24Regular }, F: { 16: ThumbDislike16Filled, 20: ThumbDislike20Filled, 24: ThumbDislike24Filled } })
-export const ThumbsUp = make(Ph.ThumbsUp, { R: { 16: ThumbLike16Regular, 20: ThumbLike20Regular, 24: ThumbLike24Regular }, F: { 16: ThumbLike16Filled, 20: ThumbLike20Filled, 24: ThumbLike24Filled } })
-export const Trash = make(Ph.Trash, { R: { 12: Delete12Regular, 16: Delete16Regular, 20: Delete20Regular, 24: Delete24Regular }, F: { 12: Delete12Filled, 16: Delete16Filled, 20: Delete20Filled, 24: Delete24Filled } })
-export const TrendDown = make(Ph.TrendDown, { R: { 16: ArrowTrendingDown16Regular, 20: ArrowTrendingDown20Regular, 24: ArrowTrendingDown24Regular }, F: { 16: ArrowTrendingDown16Filled, 20: ArrowTrendingDown20Filled, 24: ArrowTrendingDown24Filled } })
-export const Truck = make(Ph.Truck, { R: { 16: VehicleTruck16Regular, 20: VehicleTruck20Regular, 24: VehicleTruck24Regular }, F: { 16: VehicleTruck16Filled, 20: VehicleTruck20Filled, 24: VehicleTruck24Filled } })
-export const UserCheck = make(Ph.UserCheck, { R: { 16: PersonAvailable16Regular, 20: PersonAvailable20Regular, 24: PersonAvailable24Regular }, F: { 16: PersonAvailable16Filled, 20: PersonAvailable20Filled, 24: PersonAvailable24Filled } })
-export const Van = make(Ph.Van, { R: { 16: VehicleTruck16Regular, 20: VehicleTruck20Regular, 24: VehicleTruck24Regular }, F: { 16: VehicleTruck16Filled, 20: VehicleTruck20Filled, 24: VehicleTruck24Filled } })
-export const VideoCamera = make(Ph.VideoCamera, { R: { 16: Video16Regular, 20: Video20Regular, 24: Video24Regular }, F: { 16: Video16Filled, 20: Video20Filled, 24: Video24Filled } })
-export const Warning = make(Ph.Warning, { R: { 12: Warning12Regular, 16: Warning16Regular, 20: Warning20Regular, 24: Warning24Regular }, F: { 12: Warning12Filled, 16: Warning16Filled, 20: Warning20Filled, 24: Warning24Filled } })
-export const WarningCircle = make(Ph.WarningCircle, { R: { 12: ErrorCircle12Regular, 16: ErrorCircle16Regular, 20: ErrorCircle20Regular, 24: ErrorCircle24Regular }, F: { 12: ErrorCircle12Filled, 16: ErrorCircle16Filled, 20: ErrorCircle20Filled, 24: ErrorCircle24Filled } })
-export const Wheelchair = make(Ph.Wheelchair, { R: { 16: WheelchairAccess16Regular, 20: WheelchairAccess20Regular, 24: WheelchairAccess24Regular }, F: { 16: WheelchairAccess16Filled, 20: WheelchairAccess20Filled, 24: WheelchairAccess24Filled } })
-export const Wrench = make(Ph.Wrench, { R: { 16: Wrench16Regular, 20: Wrench20Regular, 24: Wrench24Regular }, F: { 16: Wrench16Filled, 20: Wrench20Filled, 24: Wrench24Filled } })
-export const X = make(Ph.X, { R: { 12: Dismiss12Regular, 16: Dismiss16Regular, 20: Dismiss20Regular, 24: Dismiss24Regular }, F: { 12: Dismiss12Filled, 16: Dismiss16Filled, 20: Dismiss20Filled, 24: Dismiss24Filled } })
-export const Garage = Ph.Garage // no Fluent version: Phosphor stays
-export const LetterCircleP = Ph.LetterCircleP // no Fluent version: Phosphor stays
-export const Scroll = Ph.Scroll // no Fluent version: Phosphor stays
-export const SteeringWheel = Ph.SteeringWheel // no Fluent version: Phosphor stays
-export const TrafficSignal = Ph.TrafficSignal // no Fluent version: Phosphor stays
+export const ArrowDown = make(Ph.ArrowDown, CarbonArrowDown)
+export const ArrowRight = make(Ph.ArrowRight, CarbonArrowRight)
+export const ArrowSquareOut = make(Ph.ArrowSquareOut, CarbonLaunch)
+export const ArrowUp = make(Ph.ArrowUp, CarbonArrowUp)
+export const ArrowsClockwise = make(Ph.ArrowsClockwise, CarbonRenew)
+export const Barricade = make(Ph.Barricade, CarbonTrafficCone)
+export const BookmarkSimple = make(Ph.BookmarkSimple, CarbonBookmark, CarbonBookmarkFilled)
+export const Buildings = make(Ph.Buildings, CarbonBuilding)
+export const Bus = make(Ph.Bus, CarbonBus)
+export const Calendar = make(Ph.Calendar, CarbonCalendar)
+export const CalendarBlank = make(Ph.CalendarBlank, CarbonCalendar)
+export const CalendarCheck = make(Ph.CalendarCheck, CarbonCalendar)
+export const CalendarDot = make(Ph.CalendarDot, CarbonCalendar)
+export const CalendarDots = make(Ph.CalendarDots, CarbonCalendar)
+export const CalendarPlus = make(Ph.CalendarPlus, CarbonCalendarAdd)
+export const CalendarStar = make(Ph.CalendarStar, CarbonCalendar)
+export const Car = make(Ph.Car, CarbonCar)
+export const CarProfile = make(Ph.CarProfile, CarbonCar)
+export const CarSimple = make(Ph.CarSimple, CarbonCar)
+export const CaretDown = make(Ph.CaretDown, CarbonCaretDown)
+export const CaretLeft = make(Ph.CaretLeft, CarbonCaretLeft)
+export const CaretRight = make(Ph.CaretRight, CarbonCaretRight)
+export const CaretUp = make(Ph.CaretUp, CarbonCaretUp)
+export const ChartBar = make(Ph.ChartBar, CarbonChartBar)
+export const ChartScatter = make(Ph.ChartScatter, CarbonChartScatter)
+export const Chat = make(Ph.Chat, CarbonChat)
+export const ChatCircle = make(Ph.ChatCircle, CarbonChat)
+export const ChatCircleDots = make(Ph.ChatCircleDots, CarbonChat)
+export const ChatCircleText = make(Ph.ChatCircleText, CarbonChat)
+export const ChatText = make(Ph.ChatText, CarbonChat)
+export const Check = make(Ph.Check, CarbonCheckmark, CarbonCheckmarkFilled)
+export const CheckCircle = make(Ph.CheckCircle, CarbonCheckmarkOutline)
+export const Circle = make(Ph.Circle, CarbonCircleDash)
+export const CircleHalf = make(Ph.CircleHalf, CarbonContrast)
+export const CircleNotch = make(Ph.CircleNotch, CarbonCircleDash)
+export const ClipboardText = make(Ph.ClipboardText, CarbonCopy)
+export const Clock = make(Ph.Clock, CarbonTime, CarbonTimeFilled)
+export const Compass = make(Ph.Compass, CarbonCompass)
+export const DotsSixVertical = make(Ph.DotsSixVertical, CarbonDragVertical)
+export const DotsThree = make(Ph.DotsThree, CarbonOverflowMenuHorizontal)
+export const DotsThreeVertical = make(Ph.DotsThreeVertical, CarbonOverflowMenuVertical)
+export const EyeSlash = make(Ph.EyeSlash, CarbonViewOff, CarbonViewOffFilled)
+export const FileText = make(Ph.FileText, CarbonDocument)
+export const Flag = make(Ph.Flag, CarbonFlag, CarbonFlagFilled)
+export const FolderOpen = make(Ph.FolderOpen, CarbonFolderOpen)
+export const ForkKnife = make(Ph.ForkKnife, CarbonRestaurant)
+export const FunnelSimple = make(Ph.FunnelSimple, CarbonFilter, CarbonFilterFilled)
+export const GearSix = make(Ph.GearSix, CarbonSettings)
+export const Hash = make(Ph.Hash, CarbonHashtag)
+export const Headset = make(Ph.Headset, CarbonHeadset)
+export const House = make(Ph.House, CarbonHome)
+export const Image = make(Ph.Image, CarbonImage)
+export const Info = make(Ph.Info, CarbonInformation, CarbonInformationFilled)
+export const Jeep = make(Ph.Jeep, CarbonCar)
+export const List = make(Ph.List, CarbonList)
+export const MagnifyingGlass = make(Ph.MagnifyingGlass, CarbonSearch)
+export const MapPin = make(Ph.MapPin, CarbonLocation, CarbonLocationFilled)
+export const Megaphone = make(Ph.Megaphone, CarbonBullhorn)
+export const Minus = make(Ph.Minus, CarbonSubtract, CarbonSubtractFilled)
+export const MinusCircle = make(Ph.MinusCircle, CarbonSubtractAlt)
+export const Motorcycle = make(Ph.Motorcycle, CarbonCar)
+export const NotePencil = make(Ph.NotePencil, CarbonEdit)
+export const PaperPlaneTilt = make(Ph.PaperPlaneTilt, CarbonSend, CarbonSendFilled)
+export const Pause = make(Ph.Pause, CarbonPause, CarbonPauseFilled)
+export const Play = make(Ph.Play, CarbonPlay, CarbonPlayFilled)
+export const Plus = make(Ph.Plus, CarbonAdd, CarbonAddFilled)
+export const PlusCircle = make(Ph.PlusCircle, CarbonAddAlt)
+export const PoliceCar = make(Ph.PoliceCar, CarbonCar)
+export const Prohibit = make(Ph.Prohibit, CarbonMisuse)
+export const PushPin = make(Ph.PushPin, CarbonPin, CarbonPinFilled)
+export const Question = make(Ph.Question, CarbonHelp, CarbonHelpFilled)
+export const SidebarSimple = make(Ph.SidebarSimple, CarbonSidePanelOpen, CarbonSidePanelOpenFilled)
+export const SignOut = make(Ph.SignOut, CarbonLogout)
+export const Siren = make(Ph.Siren, CarbonAlarm)
+export const SlidersHorizontal = make(Ph.SlidersHorizontal, CarbonSettingsAdjust)
+export const Sparkle = make(Ph.Sparkle, CarbonMagicWand, CarbonMagicWandFilled)
+export const SquaresFour = make(Ph.SquaresFour, CarbonGrid)
+export const Stack = make(Ph.Stack, CarbonLayers)
+export const StarFour = make(Ph.StarFour, CarbonMagicWand, CarbonMagicWandFilled)
+export const Storefront = make(Ph.Storefront, CarbonStore)
+export const ThumbsDown = make(Ph.ThumbsDown, CarbonThumbsDown, CarbonThumbsDownFilled)
+export const ThumbsUp = make(Ph.ThumbsUp, CarbonThumbsUp, CarbonThumbsUpFilled)
+export const Trash = make(Ph.Trash, CarbonTrashCan)
+export const TrendDown = make(Ph.TrendDown, CarbonArrowDownRight)
+export const Truck = make(Ph.Truck, CarbonDeliveryTruck)
+export const UserCheck = make(Ph.UserCheck, CarbonUserFollow)
+export const Van = make(Ph.Van, CarbonVan)
+export const VideoCamera = make(Ph.VideoCamera, CarbonVideo, CarbonVideoFilled)
+export const Warning = make(Ph.Warning, CarbonWarning, CarbonWarningFilled)
+export const WarningCircle = make(Ph.WarningCircle, CarbonErrorOutline)
+export const Wheelchair = make(Ph.Wheelchair, CarbonAccessibility)
+export const Wrench = make(Ph.Wrench, CarbonTools)
+export const X = make(Ph.X, CarbonClose, CarbonCloseFilled)
+export const Garage = Ph.Garage // no Carbon version: Phosphor stays
+export const LetterCircleP = Ph.LetterCircleP // no Carbon version: Phosphor stays
+export const Scroll = Ph.Scroll // no Carbon version: Phosphor stays
+export const SteeringWheel = Ph.SteeringWheel // no Carbon version: Phosphor stays
+export const TrafficSignal = Ph.TrafficSignal // no Carbon version: Phosphor stays

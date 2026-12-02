@@ -57,7 +57,7 @@ Role and permission decisions have their own dated log in [../roles-and-permissi
 | [0049](0049-agent-modules-dock-and-library.md) | agent-offered modules, a right-side dock and a Modules library (browser-only, no database change) | 🟡 Proposed |
 | [0050](0050-icon-weight-informing-or-action.md) | Icons that only inform may be solid; icons in an action or interaction are regular | ✅ Accepted |
 | [0051](0051-case-from-a-solution.md) | A picked solution becomes a case, approved in the conversation; sending is simulated | ✅ Accepted |
-| [0052](0052-fluent-icons.md) | Interface icons are Fluent (12, 16, 20, 24 px drawings); Phosphor stays for the map and as the fallback | ✅ Accepted |
+| [0052](0052-carbon-icons.md) | Interface icons are Carbon (sharpest at 16 px); Phosphor stays for the map and as the fallback | 🧪 Accepted on trial |
 
 ## ✍️ Template
 ```
