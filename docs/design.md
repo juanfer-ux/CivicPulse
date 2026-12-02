@@ -88,7 +88,7 @@ A new kind of answer that draws on the map must frame what it draws and release 
 
 **Module drop areas (owner's drawing, 2026-11-29):** left = the column at the map’s left edge (under an incident’s Overview card; from the top line on a recurrence, since 2026-11-30), right = the sidebar, bottom = a strip across the whole map (224–280 px) that the side panels end above. Details: [decision 0049](decisions/0049-agent-modules-dock-and-library.md). Figma's Docking Zones frame shows the same places.
 
-**Icon size (owner, 2026-11-28):** interface icons are **16 px or more**. Phosphor draws on a 256 grid with a 16-unit line, so below 16 px the line is under a pixel and looks crackled on 1x screens. Map marker images are drawn separately and are not covered.
+**Icon size (owner, 2026-11-28):** interface icons are **16 px or more**. Phosphor draws on a 256 grid with a 16-unit line, so below 16 px the line is under a pixel and looks crackled on 1x screens. Map marker images are drawn separately and are not covered. **Thin icons get +0.2 px (owner, 2026-12-02):** the "crackled" look was Phosphor's 1 px outline on a 1x screen (a pixel test: 80% of a 16 px thumbs-up was gray at every size, not only below 16). One rule in `src/index.css` (`svg[viewBox="0 0 256 256"] path`) adds a 0.2 px outline to every Phosphor icon; `--icon-heavy` overrides one icon. Changing the family (Fluent, Carbon) did not help. Figma icons got the same 0.2 px centered stroke on all 89 vectors on the Icons page (2026-12-02).
 
 **Map buttons on a recurrence (owner’s Figma, 2026-11-30):** AI modules at the map’s top left, the close X (and History while put away) at its top right, both 12 px in; an incident keeps both at the top right.
 

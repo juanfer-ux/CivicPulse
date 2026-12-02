@@ -587,3 +587,6 @@ html[data-resizing] *, html[data-resizing] *::before, html[data-resizing] *::aft
 @media (prefers-reduced-motion: reduce) {
   .problem-pulse::after { animation: none; }
 }
+
+/* Every Phosphor icon (owner, 2026-12-02): +0.2 px outline so thin 1 px lines are not gray on 1x screens (the cause of the "cracked" small icons). All of Phosphor's SVGs share this viewBox; `--icon-heavy` overrides per icon. */
+svg[viewBox="0 0 256 256"] path { stroke: currentColor; stroke-width: var(--icon-heavy, 0.2px); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
