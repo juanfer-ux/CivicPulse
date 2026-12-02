@@ -1,5 +1,6 @@
 import { useState, type ReactNode, type RefObject } from 'react'
 import { CategoryMatch } from '@/components/CategoryMatch'
+import { Avatar } from '@/components/ui/avatar'
 import { ArrowsClockwise, CarSimple, Check, CircleHalf, Clock, PaperPlaneTilt, Prohibit, Question, Trash, UserCheck, type Icon } from '@phosphor-icons/react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { MediaGallery } from '@/components/MediaGallery'
@@ -19,16 +20,18 @@ import type { LinkRow, ProblemDetailData } from '@/lib/problems'
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) // 24 h, no AM or PM (owner, 2026-11-07)
 /** Figma **History Notification** (2026-11-28): one variant per intervention outcome and per status event. Green is only for a cleared road, so it never claims a success that did not happen. */
-const NOTICE: Record<string, { title: string; Icon: Icon; icon: string; text: string }> = {
-  cleared: { title: 'Road Cleared', Icon: Check, icon: 'text-(--green-300)', text: 'text-(--green-500)' },
-  partial: { title: 'Partially Cleared', Icon: CircleHalf, icon: 'text-(--yellow-300)', text: 'text-(--yellow-500)' },
-  no_effect: { title: 'No Effect', Icon: Prohibit, icon: 'text-(--red-300)', text: 'text-(--red-500)' },
-  unknown: { title: 'Outcome Unknown', Icon: Question, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)' },
-  not_recorded: { title: 'Outcome Not Recorded', Icon: Clock, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)' },
-  resolved: { title: 'Marked Resolved', Icon: UserCheck, icon: 'text-(--blue-300)', text: 'text-(--blue-300)' }, // blue-500 is 3:1 on black, too faint
-  reopened: { title: 'Reopened', Icon: ArrowsClockwise, icon: 'text-(--orange-300)', text: 'text-(--orange-500)' },
-  case_sent: { title: 'Case Sent', Icon: PaperPlaneTilt, icon: 'text-(--blue-300)', text: 'text-(--blue-300)' }, // sent to the authority (simulated); nothing was done on the street yet
+const NOTICE: Record<string, { title: string; Icon: Icon; icon: string; text: string; line: string }> = {
+  cleared: { title: 'Road Cleared', Icon: Check, icon: 'text-(--green-300)', text: 'text-(--green-500)', line: 'border-(--green-600)' },
+  partial: { title: 'Partially Cleared', Icon: CircleHalf, icon: 'text-(--yellow-300)', text: 'text-(--yellow-500)', line: 'border-(--yellow-600)' },
+  no_effect: { title: 'No Effect', Icon: Prohibit, icon: 'text-(--red-300)', text: 'text-(--red-500)', line: 'border-(--red-600)' },
+  unknown: { title: 'Outcome Unknown', Icon: Question, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-400)' },
+  not_recorded: { title: 'Outcome Not Recorded', Icon: Clock, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-400)' },
+  resolved: { title: 'Marked Resolved', Icon: UserCheck, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-600)' }, // blue-500 is 3:1 on black, too faint
+  reopened: { title: 'Reopened', Icon: ArrowsClockwise, icon: 'text-(--orange-300)', text: 'text-(--orange-500)', line: 'border-(--orange-600)' },
+  case_sent: { title: 'Case Sent', Icon: PaperPlaneTilt, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-600)' }, // sent to the authority (simulated); nothing was done on the street yet
 }
+/** The events do not say who resolved a recurrence (no screen writes it, decision 0051), so the notice shows a made-up operator, the same one for the same moment (owner, 2026-12-02; synthetic names). */
+const OPERATORS = ['Camila Rojas', 'Andrés Pardo', 'Laura Mendoza', 'Julián Cárdenas', 'Natalia Ríos', 'Mateo Salazar']
 const RING = ' rounded-sm outline outline-1 outline-offset-4 outline-(--neutral-200)'
 
 /**
@@ -45,8 +48,9 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
     const i = incidents.get(l.incident_id)
     return !!i && (!q || `${i.reference} ${detail?.sources[l.incident_id] ?? ''} ${day(i.occurred_at)}`.toLowerCase().includes(q))
   }
-  const rowsOf = (occurrenceId: string | null) => links.filter((l) => l.occurrence_id === occurrenceId && matches(l)).sort((a, b) => (incidents.get(a.incident_id)!.occurred_at < incidents.get(b.incident_id)!.occurred_at ? -1 : 1))
-  const unplaced = links.filter((l) => !l.occurrence_id && matches(l))
+  const newestFirst = (a: LinkRow, b: LinkRow) => Date.parse(incidents.get(b.incident_id)!.occurred_at) - Date.parse(incidents.get(a.incident_id)!.occurred_at) // dated rows: latest on top (owner, 2026-12-01)
+  const rowsOf = (occurrenceId: string | null) => links.filter((l) => l.occurrence_id === occurrenceId && matches(l)).sort(newestFirst)
+  const unplaced = links.filter((l) => !l.occurrence_id && matches(l)).sort(newestFirst)
   const shown = [...groups].reverse().filter((g) => !q || rowsOf(g.occurrence.occurrence_id).length)
 
   // Figma: the date column is 52 px; it grows for a longer date such as "20 Sept", which stays on one line
@@ -108,17 +112,18 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
       <div className="flex flex-col">
         {detail && groups.length === 0 && <p className="px-4 text-muted-foreground">No history yet.</p>}
         {detail && q && shown.length === 0 && unplaced.length === 0 && <p className="px-4 text-muted-foreground">Nothing matches the search.</p>}
+        {shown.length > 0 && <div className="flex flex-col gap-2.5 px-4 pt-4 pb-3"> {/* Figma (2026-12-02, later): every occurrence card and notice is in one list, 10 px apart, 16 px above and 12 below the list */}
         {shown.map((g) => {
           const id = g.occurrence.occurrence_id
           const rows = rowsOf(id)
           const OccurrenceIcon = category === 'parking' ? CarSimple : Trash
           const notices = [
-            ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', note: `${v.description} By ${v.agency}`, at: v.performed_at })),
-            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, note: e.kind === 'case_sent' ? `Case sent to ${e.to} (simulated).` : e.kind === 'resolved' ? 'An operator marked this recurrence as resolved.' : 'A new occurrence reopened this recurrence.', at: e.created_at })),
-          ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+            ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', who: undefined as string | undefined, note: `${v.description} · ${v.agency.replace(/^Secretaría Distrital de /, '')}`, at: v.performed_at })),
+            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? 'By an operator' : 'By a new occurrence', at: e.created_at })),
+          ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) // the latest on top
           return (
-            <section key={id} data-step={`o-${id}`} className={`flex flex-col gap-2.5 px-4 pt-4 pb-3${focus === `o-${id}` ? RING : ''}`}> {/* Figma Event List (2026-12-02): each occurrence is a card (`neutral-700` line, 6 px corners) holding its header and its reports; what was done about it comes after the card, 10 px apart; 16 px above and 12 below */}
-              <div className="overflow-hidden rounded-md border border-(--neutral-700)">
+            <section key={id} data-step={`o-${id}`} className={`flex flex-col gap-2.5${focus === `o-${id}` ? RING : ''}`}> {/* Figma (2026-12-02): each occurrence is a card (`neutral-700` line, 6 px corners, `neutral-800` fill) holding its header and its reports; what was done about it is inside the card, under its header (2026-12-02, later) */}
+              <div className="overflow-hidden rounded-md border border-(--neutral-700) bg-(--neutral-800)">
                 {/* Figma Occurrence Selector (2026-12-02): `black`, 10 px all round, 8 px between, the date in `fg-emphasis` */}
                 <h4 className="flex shrink-0 items-center gap-2 bg-(--black) p-2.5 text-body-medium text-(--fg-emphasis)">
                   <OccurrenceIcon weight="duotone" className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
@@ -129,26 +134,30 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
                   </span>
                   {g.occurrence.subject_key && <Plate quiet p={g.occurrence.subject_key.replace('-', ' ')} />}{/* the vehicle's plate (owner's Figma, 2026-11-25); dumping has none */}
                 </h4>
+                {notices.map((n) => {
+                  const v = NOTICE[n.kind] ?? NOTICE.unknown
+                  return (
+                    <div key={n.step} data-step={n.step} className={`flex flex-col gap-2 border-b bg-(--neutral-900) p-4 ${v.line}${focus === n.step ? RING : ''}`}> {/* Figma History Notification (owner, 2026-12-02): one flat block inside the occurrence card, under its header: 16 px all round, 8 between the title row and the body row, a 1 px line in the status color (the 600 step) under it, `neutral-900` fill, no box (the owner's Figma History, occurrence 1) */}
+                      <div className="flex items-center gap-2">
+                        <v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden />
+                        <p className={`min-w-0 flex-1 text-body-sm-medium ${v.text}`}>{v.title}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <p className="text-caption text-(--fg-secondary)">{n.note}</p>
+                          {n.who && <p className="flex items-center gap-1 text-caption text-(--fg-tertiary)"><Avatar name={n.who} size="sm" />{n.who}</p>} {/* Figma Marked Resolved (2026-12-02): a 24 px avatar and the name (`fg-tertiary`, 4 px apart) under "By an operator" */}
+                        </div>
+                        {when(n.at, 'text-caption')} {/* no box; the time is `caption` like a report row, 6 px at the sides (owner's Figma, 2026-12-02) */}
+                      </div>
+                    </div>
+                  )
+                })}
                 <ul className="flex flex-col">{rows.map(report)}</ul>
               </div>
-              {notices.map((n) => {
-                const v = NOTICE[n.kind] ?? NOTICE.unknown
-                return (
-                  <div key={n.step} data-step={n.step} className={`overflow-hidden rounded-md border border-(--neutral-700)${focus === n.step ? RING : ''}`}> {/* Figma: the line excluded from layout, so the paddings inside are 1 px smaller */}
-                    <div className="flex items-center gap-2.5 border-b border-(--neutral-800) px-[9px] py-[7px]">
-                      <v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden />
-                      <p className={`min-w-0 flex-1 text-body-medium ${v.text}`}>{v.title}</p>
-                    </div>
-                    <div className="flex items-start gap-4 bg-(--neutral-900) px-[15px] pt-4 pb-[15px]"> {/* Figma: 16 px all around; the body is `neutral-900`; the title row has no fill since the History's own cards dropped it (owner, 2026-11-30, latest) */}
-                      <p className="min-w-0 flex-1 text-caption text-(--fg-secondary)">{n.note}</p>
-                      <div className="flex shrink-0 justify-center rounded-sm border border-(--neutral-800) px-2 py-1.5 [&>span]:min-w-0 [&>span]:items-center">{when(n.at)}</div> {/* Figma 2026-11-30: an outline, no fill; the line included and the date hugging, so 63 x 58 */}
-                    </div>
-                  </div>
-                )
-              })}
             </section>
           )
         })}
+        </div>}
         {unplaced.length > 0 && (
           <div className="pt-4">
             <p className="px-3 text-body-sm-medium text-foreground">Waiting for review</p>
