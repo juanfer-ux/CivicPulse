@@ -18,7 +18,7 @@ export const MODULES: Record<ModuleType, { title: string; areas: Area[]; about: 
 export type PanelId = 'history' | 'modules'
 /** The icon before a sidebar title: a column's, or `chart` for the History column's "Trend". */
 export type HeaderIcon = PanelId | 'chart'
-export const PANEL_TITLE: Record<PanelId, string> = { history: 'History', modules: 'AI modules' }
+export const PANEL_TITLE: Record<PanelId, string> = { history: 'History', modules: 'AI Modules' }
 /** The modules that live in the sidebar: the case's modules, minus those dragged out to the left or the bottom of the map. The timeline is there only once added from an answer (owner, 2026-11-30). */
 export const homeModules = (kind: 'recurrence' | 'incident', placed: Placed[], follow: boolean, openId: string | null, saved: ModuleType[]) => modulesFor(kind).filter((t) => (t === 'numbers' || saved.includes(t)) && !placed.some((p) => p.type === t && p.area !== 'right' && isVisible(p, follow, openId)))
 

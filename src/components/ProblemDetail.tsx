@@ -173,9 +173,9 @@ function OverviewTileRows({ rows, strong, gap }: { rows: { Icon: Icon; label: st
 }
 
 /** The words an Overview opens with: a small title ("What reports say", both overviews since 2026-12-01) over the report's description. */
-function OverviewSaid({ title, text }: { title: string; text: string }) {
+function OverviewSaid({ title, text, tight }: { title: string; text: string; tight?: boolean /* the recurrence's is 4 px above and below, the incident's 12 (Figma 2026-12-01) */ }) {
   return (
-    <div className="flex flex-col gap-0.5 py-3">
+    <div className={`flex flex-col gap-0.5 ${tight ? 'py-1' : 'py-3'}`}>
       <p className="text-body-strong text-(--fg-secondary)">{title}</p>
       <p className="text-body-sm text-(--fg-primary)">{text}</p>
     </div>
@@ -234,7 +234,7 @@ const overviewRows = (problem: ProblemRow, event?: ProblemEvent) => {
 export function HistoryOverview({ problem, event, newest }: { problem: ProblemRow; event?: ProblemEvent; newest?: Incident }) {
   return (
     <section aria-label="Recurrence overview" className="hidden flex-col gap-4 p-4 desk:flex">
-      {newest && <OverviewSaid title="What reports say" text={newest.description} />}
+      {newest && <OverviewSaid tight title="What reports say" text={newest.description} />}
       <OverviewTileRows strong gap="gap-1" rows={overviewRows(problem, event)} />
       {newest && <div className="py-2"><MediaGallery key={newest.id} incidentId={newest.id} cover /></div>}
       <OverviewTiles compact medium tiles={stats(problem).slice(0, 4).map((x) => ({ label: x.label, value: x.value, big: true }))} />

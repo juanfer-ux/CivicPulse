@@ -25,7 +25,7 @@ export function RunningTotal({ series, color, today }: { series: Series; color: 
   const rising = said.main.startsWith('No') ? false : !said.main.includes('no action')
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col">
         <p className="flex items-center gap-1">
           <span className="grid size-6 shrink-0 place-items-center">{rising && <ArrowUp className="size-4 text-(--red-400)" aria-hidden />}</span>
           <span className="flex flex-col">
@@ -36,17 +36,17 @@ export function RunningTotal({ series, color, today }: { series: Series; color: 
         {series.reports.length > 0 && <Chart series={series} color={color} today={today} />}
       </div>
       {actions.length > 0 && (
-        <div className="flex flex-col">
-          <div className="flex justify-between rounded-sm bg-(--neutral-800) px-2 py-2.5 text-caption text-(--fg-secondary)"><span>Action</span><span>Reports</span></div>
-          <ul aria-label="Actions" className="flex flex-col py-3">
+        <div className="overflow-hidden rounded-md border border-(--neutral-700)"> {/* Figma 2026-12-01: the table is one box, its header on `black` */}
+          <div className="flex justify-between bg-(--black) px-3 py-2.5 text-caption text-(--fg-secondary)"><span>Action</span><span>Reports</span></div>
+          <ul aria-label="Actions" className="flex flex-col gap-1.5 py-1.5">
             {actions.map((a, i) => (
-              <li key={a.at} className={`flex items-center gap-1 py-2 ${i ? 'border-t border-(--neutral-700)' : ''}`}>
-                <span className="grid place-items-center px-1 py-0.5"><Act color={color} /></span>
+              <li key={a.at} className={`flex items-center gap-1 bg-(--neutral-900) p-2 ${i ? 'border-t border-(--neutral-700)' : ''}`}>
+                <span className="flex items-start self-stretch px-1 py-0.5"><Act color={color} /></span> {/* Figma: the mark is at the top of the row */}
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-body-sm text-(--fg-secondary)">{a.name}</span>
                   <span className="text-caption-medium text-(--fg-tertiary)">{dayText(dayOf(a.at))}</span>
                 </span>
-                <span className="flex flex-col items-end gap-1 px-1 whitespace-nowrap">
+                <span className="flex flex-col items-end gap-1 px-2.5 whitespace-nowrap">
                   <span className="text-body-sm-medium text-(--fg-emphasis)">{a.reports ? `${a.reports} New` : 'None after'}</span>
                   {a.reports > 0 && <span className="text-caption-medium text-(--fg-primary)">After {plural(a.days, 'day')}</span>}
                 </span>

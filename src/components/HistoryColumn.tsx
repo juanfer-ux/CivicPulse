@@ -51,7 +51,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
 
   // Figma: the date column is 52 px; it grows for a longer date such as "20 Sept", which stays on one line
   const when = (iso: string, time = 'text-body-sm') => ( // the time is `caption` on a report row, `body-sm` in a notice (owner's Figma, 2026-11-30)
-    <span className="flex min-w-[52px] shrink-0 flex-col items-end whitespace-nowrap">
+    <span className={`flex min-w-[52px] shrink-0 flex-col items-end whitespace-nowrap ${time === 'text-caption' ? 'px-1.5' : ''}`}>
       <span className="text-body text-(--fg-primary)">{day(iso)}</span>
       <span className={`${time} tabular-nums text-(--fg-secondary)`}>{clock(iso)}</span>
     </span>
@@ -62,8 +62,8 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
     const source = detail?.sources[i.id] ?? 'Unknown source'
     const open = openReportId === i.id
     return (
-      <li key={i.id} data-report={i.id} className={`desk:scroll-mt-14 ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; the opened row is 65 px, like every row (2026-11-30; 68) */}
-        <button type="button" aria-expanded={open} onClick={() => onSelectIncident(i.id)} className={`flex w-full items-start gap-2 py-3 pr-4 pl-3 text-left focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--neutral-300) ${open ? 'bg-(--black)' : 'hover:bg-(--neutral-700) focus-visible:bg-(--neutral-700)'}`}>
+      <li key={i.id} data-report={i.id} className={`desk:scroll-mt-10 ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
+        <button type="button" aria-expanded={open} onClick={() => onSelectIncident(i.id)} className={`flex w-full items-start gap-2 py-4 pr-4 pl-3 text-left focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--neutral-300) ${open ? 'bg-(--black)' : 'hover:bg-(--neutral-700) focus-visible:bg-(--neutral-700)'}`}>
           <span className="flex h-[41px] w-5 shrink-0 justify-center pt-2" aria-hidden>
             <span className="size-2 rounded-full" style={{ background: `var(${PROBLEM_STATUS[status].token})` }} /> {/* the same color as the report's dot on the map: the recurrence's status (owner, 2026-11-25) */}
           </span>
@@ -102,7 +102,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
 
   const history = (
     <>
-      <div className="px-4 py-3"> {/* Figma Search and Filter (2026-11-30, latest): the search alone, the full width, 12 px above and below (20 before), no line, no sort button */}
+      <div className="px-4 py-6"> {/* Figma Search and Filter (2026-12-02): the search alone, the full width, 24 px above and below (12 before), no line, no sort button */}
         <Input type="search" aria-label="Search the history" placeholder="Search..." value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 w-full border-[0.5px] border-(--neutral-400) bg-(--neutral-800) text-body-sm" />
       </div>
       <div className="flex flex-col">
@@ -112,45 +112,40 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           const id = g.occurrence.occurrence_id
           const rows = rowsOf(id)
           const OccurrenceIcon = category === 'parking' ? CarSimple : Trash
+          const notices = [
+            ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', note: `${v.description} By ${v.agency}`, at: v.performed_at })),
+            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, note: e.kind === 'case_sent' ? `Case sent to ${e.to} (simulated).` : e.kind === 'resolved' ? 'An operator marked this recurrence as resolved.' : 'A new occurrence reopened this recurrence.', at: e.created_at })),
+          ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
           return (
-            <section key={id} data-step={`o-${id}`} className={`flex flex-col pb-4${focus === `o-${id}` ? RING : ''}`}> {/* Figma Event List (2026-11-30, latest): the reports start right under the header, 16 px under the content, no line between occurrences (the next header's band parts them) */}
-              {/* Figma Occurrence Selector (2026-11-30, newest): `black` at 45 %, 52 px, the date in `fg-emphasis` */}
-              <h4 className="flex h-13 shrink-0 items-center gap-2.5 bg-(--black)/45 px-4 text-body-medium text-(--fg-emphasis)">
-                <OccurrenceIcon weight="duotone" className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
-                <span className="flex min-w-0 flex-1 gap-2">
-                  <span className="sr-only">Occurrence</span>
-                  <span>{day(g.occurrence.first_report_at!)}</span>
-                  {g.occurrence.boundary_uncertain && <Badge variant="outline">Boundary uncertain</Badge>}
-                </span>
-                {g.occurrence.subject_key && <Plate quiet p={g.occurrence.subject_key.replace('-', ' ')} />}{/* the vehicle's plate (owner's Figma, 2026-11-25); dumping has none */}
-              </h4>
-              <div className="flex flex-col gap-3"> {/* Figma (2026-11-30, newest): what was done about it first, then its reports; the notices 16 px from the sides, the report rows the full width, 12 px between them */}
-                {g.interventions.length + g.events.length > 0 && (
-                  <div className="mx-4 flex flex-col gap-2.5 py-1">
-                    {[
-                      ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', note: `${v.description} By ${v.agency}`, at: v.performed_at })),
-                      ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, note: e.kind === 'case_sent' ? `Case sent to ${e.to} (simulated).` : e.kind === 'resolved' ? 'An operator marked this recurrence as resolved.' : 'A new occurrence reopened this recurrence.', at: e.created_at })),
-                    ]
-                      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
-                      .map((n) => {
-                        const v = NOTICE[n.kind] ?? NOTICE.unknown
-                        return (
-                          <div key={n.step} data-step={n.step} className={`overflow-hidden rounded-md border border-(--neutral-700)${focus === n.step ? RING : ''}`}> {/* Figma: the line excluded from layout, so the paddings inside are 1 px smaller */}
-                            <div className="flex items-center gap-2.5 border-b border-(--neutral-800) px-[9px] py-[7px]">
-                              <v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden />
-                              <p className={`min-w-0 flex-1 text-body-medium ${v.text}`}>{v.title}</p>
-                            </div>
-                            <div className="flex items-start gap-4 bg-(--neutral-900) px-[15px] pt-4 pb-[15px]"> {/* Figma: 16 px all around; the body is `neutral-900`; the title row has no fill since the History's own cards dropped it (owner, 2026-11-30, latest) */}
-                              <p className="min-w-0 flex-1 text-caption text-(--fg-secondary)">{n.note}</p>
-                              <div className="flex shrink-0 justify-center rounded-sm border border-(--neutral-800) px-2 py-1.5 [&>span]:min-w-0 [&>span]:items-center">{when(n.at)}</div> {/* Figma 2026-11-30: an outline, no fill; the line included and the date hugging, so 63 x 58 */}
-                            </div>
-                          </div>
-                        )
-                      })}
-                  </div>
-                )}
+            <section key={id} data-step={`o-${id}`} className={`flex flex-col gap-2.5 px-4 pt-4 pb-3${focus === `o-${id}` ? RING : ''}`}> {/* Figma Event List (2026-12-02): each occurrence is a card (`neutral-700` line, 6 px corners) holding its header and its reports; what was done about it comes after the card, 10 px apart; 16 px above and 12 below */}
+              <div className="overflow-hidden rounded-md border border-(--neutral-700)">
+                {/* Figma Occurrence Selector (2026-12-02): `black`, 10 px all round, 8 px between, the date in `fg-emphasis` */}
+                <h4 className="flex shrink-0 items-center gap-2 bg-(--black) p-2.5 text-body-medium text-(--fg-emphasis)">
+                  <OccurrenceIcon weight="duotone" className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
+                  <span className="flex min-w-0 flex-1 gap-2">
+                    <span className="sr-only">Occurrence</span>
+                    <span>{day(g.occurrence.first_report_at!)}</span>
+                    {g.occurrence.boundary_uncertain && <Badge variant="outline">Boundary uncertain</Badge>}
+                  </span>
+                  {g.occurrence.subject_key && <Plate quiet p={g.occurrence.subject_key.replace('-', ' ')} />}{/* the vehicle's plate (owner's Figma, 2026-11-25); dumping has none */}
+                </h4>
                 <ul className="flex flex-col">{rows.map(report)}</ul>
               </div>
+              {notices.map((n) => {
+                const v = NOTICE[n.kind] ?? NOTICE.unknown
+                return (
+                  <div key={n.step} data-step={n.step} className={`overflow-hidden rounded-md border border-(--neutral-700)${focus === n.step ? RING : ''}`}> {/* Figma: the line excluded from layout, so the paddings inside are 1 px smaller */}
+                    <div className="flex items-center gap-2.5 border-b border-(--neutral-800) px-[9px] py-[7px]">
+                      <v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden />
+                      <p className={`min-w-0 flex-1 text-body-medium ${v.text}`}>{v.title}</p>
+                    </div>
+                    <div className="flex items-start gap-4 bg-(--neutral-900) px-[15px] pt-4 pb-[15px]"> {/* Figma: 16 px all around; the body is `neutral-900`; the title row has no fill since the History's own cards dropped it (owner, 2026-11-30, latest) */}
+                      <p className="min-w-0 flex-1 text-caption text-(--fg-secondary)">{n.note}</p>
+                      <div className="flex shrink-0 justify-center rounded-sm border border-(--neutral-800) px-2 py-1.5 [&>span]:min-w-0 [&>span]:items-center">{when(n.at)}</div> {/* Figma 2026-11-30: an outline, no fill; the line included and the date hugging, so 63 x 58 */}
+                    </div>
+                  </div>
+                )
+              })}
             </section>
           )
         })}

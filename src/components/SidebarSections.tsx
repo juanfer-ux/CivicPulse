@@ -105,7 +105,7 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
         )
       })}
       <p role="status" className="sr-only">{said}</p>
-      {ghost && createPortal(<DragGhost ghost={ghost} className="h-14" />, document.body)}
+      {ghost && createPortal(<DragGhost ghost={ghost} className="h-10" />, document.body)}
     </div>
   )
 }
