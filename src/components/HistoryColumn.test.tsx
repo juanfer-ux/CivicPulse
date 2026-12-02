@@ -25,7 +25,7 @@ const show = () => render(column(null))
 describe('HistoryColumn', () => {
   it('shows every occurrence open, newest first, with its plate, reports and intervention', () => {
     show()
-    expect(headers()).toEqual(['Occurrence12 AugFIC 602', 'Occurrence2 Aug'])
+    expect(headers()).toEqual(['Occurrence Car FIC 602', 'Occurrence Car']) // no visible header since 2026-12-02: a heading for a screen reader only
     expect(screen.getByText('PRK-0002')).toBeInTheDocument()
     expect(screen.getByText('PRK-0001')).toBeInTheDocument()
     expect(screen.getByText('Road Cleared')).toBeInTheDocument()
@@ -43,9 +43,13 @@ describe('HistoryColumn', () => {
   it('on desktop makes History the last section, with its search and reports, and opens it for a report', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true })) // desktop, and reduced motion
     const { rerender } = render(withOverview())
-    expect(screen.getByText('The overview').compareDocumentPosition(screen.getByRole('searchbox')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Overview', 'History'])
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Overview', 'History']) // History is the last title
+    expect(screen.getByText('The overview')).toBeInTheDocument() // only one section is open: the first
+    expect(screen.queryByRole('searchbox')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'History' }))
+    await waitFor(() => expect(screen.queryByText('The overview')).toBeNull()) // opening History closes the overview
+    expect(screen.getByRole('searchbox')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Overview' }))
     await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull())
     rerender(withOverview('i1')) // a report picked on the map
     expect(screen.getByText('PRK-0001')).toBeInTheDocument()
@@ -63,7 +67,7 @@ describe('HistoryColumn', () => {
   it('searches by reference or source', () => {
     show()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'simur' } })
-    expect(headers()).toEqual(['Occurrence2 Aug'])
+    expect(headers()).toEqual(['Occurrence Car'])
     expect(screen.queryByText('PRK-0002')).toBeNull()
   })
   it('draws a card for every outcome and status event, and says "Road Cleared" only when it was', () => {

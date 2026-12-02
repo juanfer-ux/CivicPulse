@@ -8,7 +8,7 @@ export const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', 
 /** The date over the time, right aligned (Figma **Date**): the time is `caption` on a report row and in a notice. Figma: the column is 52 px; it grows for a longer date such as "20 Sept", which stays on one line. `time` `text-body-sm` is the older look. */
 export function Stamp({ iso, time = 'text-caption' }: { iso: string; time?: string }) {
   return (
-    <span className={`flex min-w-[52px] shrink-0 flex-col items-end whitespace-nowrap ${time === 'text-caption' ? 'px-1.5' : ''}`}>
+    <span className="flex min-w-[52px] shrink-0 flex-col items-end whitespace-nowrap px-1">
       <span className="text-body text-(--fg-primary)">{day(iso)}</span>
       <span className={`${time} tabular-nums text-(--fg-secondary)`}>{clock(iso)}</span>
     </span>

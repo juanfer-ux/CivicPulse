@@ -1,35 +1,34 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { DragGhost } from '@/components/DragGhost'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
-import { Collapse } from '@/components/ui/collapse'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { followHeader, type Ghost } from '@/lib/dragGhost'
 import type { HeaderIcon } from '@/lib/modules'
 import { arrange, moveTo } from '@/lib/sections'
 
-export type Section = { id: string; title: string; icon: HeaderIcon; body: ReactNode; reveal?: string | null /* a new value opens the section, so what it names is seen */ }
+export type Section = { id: string; title: string; icon: HeaderIcon; body: ReactNode; reveal?: string | null /* a new value opens the section, so what it names is seen */; viewportRef?: RefObject<HTMLDivElement | null> /* the section's own scroll area */ }
 
 /** The order and the closed sections, kept for every open recurrence until a refresh (the prototype stores nothing). */
-const kept = { order: [] as string[], closed: [] as string[] }
+const kept = { order: [] as string[], open: null as string | null }
 const keep = (next: Partial<typeof kept>) => void Object.assign(kept, next)
 const LINE = 'before:absolute before:inset-x-0 before:z-20 before:h-0.5 before:bg-(--cobalt-300)' // where the dragged section will land
 
 /**
  * The right sidebar's containers (owner, 2026-11-30): each opens and closes from its title, and moves above or below the others by dragging its title row, or with the up and down arrows on its grip. The title stays at the top while its own content scrolls.
  */
-export function SidebarSections({ sections, onHide }: { sections: Section[]; onHide?: () => void /* puts the whole column away: on the top title */ }) {
+export function SidebarSections({ sections, onHide, openAtStart }: { sections: Section[]; onHide?: () => void /* puts the whole column away: on the top title */; openAtStart?: string /* the one open the first time (the first section when not said) */ }) {
   const [order, setOrder] = useState(kept.order)
-  const [closed, setClosed] = useState(kept.closed)
+  const [openId, setOpenId] = useState(() => kept.open ?? openAtStart ?? sections[0]?.id ?? '')
   const [drag, setDrag] = useState<{ id: string; to: number } | null>(null)
   const [ghost, setGhost] = useState<Ghost | null>(null)
   const [said, setSaid] = useState('')
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => keep({ closed }), [closed])
   const asked = sections.find((s) => s.reveal)
   const [revealed, setRevealed] = useState<string | null>(null)
   if ((asked?.reveal ?? null) !== revealed) {
     setRevealed(asked?.reveal ?? null)
-    if (asked && closed.includes(asked.id)) setClosed(closed.filter((x) => x !== asked.id))
+    if (asked) { setOpenId(asked.id); keep({ open: asked.id }) } // what a report names opens its section (and so closes the other)
   }
   const dragged = useRef(false) // the click that ends a drag must not open or close the section
   const shown = arrange(sections, order)
@@ -39,9 +38,10 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
     keep({ order: next })
     setOrder(next)
   }
-  const fold = (id: string) => {
+  const fold = (id: string) => { // exactly ONE section is open, always (owner, 2026-12-02): opening one closes the other, and the open one stays open
     if (dragged.current) return
-    setClosed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+    setOpenId(id)
+    keep({ open: id })
   }
 
   /** Pointer events, no library (as the modules' drag). The new place is the number of other sections whose middle is above the pointer; letting go outside the column changes nothing. */
@@ -76,14 +76,14 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
 
   const others = ids.filter((id) => id !== drag?.id)
   return (
-    <div ref={box} className="flex flex-col">
+    <div ref={box} className="flex min-h-0 flex-1 flex-col"> {/* Figma (2026-12-02, newest): the sidebar is filled top to bottom: an open section takes the free height (two open share it) and scrolls inside; a closed one is only its title */}
       {shown.map((s, i) => {
-        const open = !closed.includes(s.id)
+        const open = s.id === (ids.includes(openId) ? openId : ids[0])
         const before = drag && others[drag.to] === s.id
         const after = drag && drag.to === others.length && others.at(-1) === s.id
         return (
-          <div key={s.id} data-section={s.id} className={`relative border-b border-(--neutral-600) ${drag?.id === s.id ? 'opacity-50' : ''} ${before ? `${LINE} before:top-0` : ''} ${after ? `${LINE} before:bottom-0` : ''}`}>
-            <div className={`sticky top-0 z-10 h-10 [&>*]:h-full ${open ? 'border-b border-(--neutral-600)' : ''}`}> {/* Figma (2026-12-02): the header's line is INCLUDED in its 40 px, so an open header is 39 px plus the 1 px line */}
+          <div key={s.id} data-section={s.id} className={`relative flex min-h-0 flex-col border-b border-(--neutral-600) ${open ? 'flex-1' : 'shrink-0'} ${drag?.id === s.id ? 'opacity-50' : ''} ${before ? `${LINE} before:top-0` : ''} ${after ? `${LINE} before:bottom-0` : ''}`}>
+            <div className="h-10 shrink-0 [&>*]:h-full"> {/* Figma: 40 px, no line under it */}
               <ToolsWindowHeader
                 title={s.title}
                 onHide={i === 0 ? onHide : undefined}
@@ -100,7 +100,7 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
                 }}
               />
             </div>
-            <Collapse still open={open} onOpened={() => {}}>{() => s.body}</Collapse>
+            {open && <ScrollArea viewportRef={s.viewportRef} className="min-h-0 flex-1" viewportClassName="[&>div]:!block">{s.body}</ScrollArea>}
           </div>
         )
       })}
