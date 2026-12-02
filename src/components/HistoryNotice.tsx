@@ -36,7 +36,7 @@ export function HistoryNotice({ kind, note, who, date, step, className = '', chi
     <div data-step={step} className={`flex items-start gap-4 border-b bg-(--neutral-900) py-3 pr-4 pl-3 ${v.line} ${className}`}>
       <div className="flex min-w-0 flex-1 items-center gap-2"> {/* Notification Content */}
         <span className="flex items-start self-stretch p-0.5"><v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden /></span> {/* Icon */}
-        <div className="flex min-w-0 flex-1 flex-col"> {/* Text Content */}
+        <div className="flex min-w-0 flex-1 flex-col gap-1"> {/* Text Content: 4 px between the title and the description (Figma, 2026-12-02, newest) */}
           <p className={`text-body-sm-medium ${v.text}`}>{v.title}</p>
           {note && <p className="text-caption text-(--fg-secondary)">{note}</p>}
           {who && <p className="flex items-center gap-2 text-caption text-(--fg-secondary)"><Avatar name={who} />{who}</p>} {/* "Resolved by operator": the title says who */}

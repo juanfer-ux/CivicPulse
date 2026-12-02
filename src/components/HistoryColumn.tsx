@@ -48,7 +48,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
     const source = detail?.sources[i.id] ?? 'Unknown source'
     const open = openReportId === i.id
     return (
-      <li key={i.id} data-report={i.id} className={`not-last:border-b not-last:border-(--neutral-700) desk:scroll-mt-[41px] ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
+      <li key={i.id} data-report={i.id} className={`bg-(--neutral-800) not-last:border-b-2 not-last:border-(--neutral-700) not-last:[&>button]:pb-3.5 desk:scroll-mt-[41px] ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
         <button type="button" aria-expanded={open} onClick={() => onSelectIncident(i.id)} className={`flex w-full items-start gap-2 py-4 pr-4 pl-3 text-left focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--neutral-300) ${open ? 'bg-(--black)' : 'hover:bg-(--neutral-700) focus-visible:bg-(--neutral-700)'}`}>
           <span className="flex h-[41px] w-5 shrink-0 justify-center pt-2" aria-hidden>
             <span className="size-2 rounded-full" style={{ background: `var(${PROBLEM_STATUS[status].token})` }} /> {/* the same color as the report's dot on the map: the recurrence's status (owner, 2026-11-25) */}
@@ -94,7 +94,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
       <div className="flex flex-col">
         {detail && groups.length === 0 && <p className="px-4 text-muted-foreground">No history yet.</p>}
         {detail && q && shown.length === 0 && unplaced.length === 0 && <p className="px-4 text-muted-foreground">Nothing matches the search.</p>}
-        {shown.length > 0 && <div className="flex flex-col gap-2.5 px-4 pt-4 pb-3"> {/* Figma (2026-12-02, later): every occurrence card and notice is in one list, 10 px apart, 16 px above and 12 below the list */}
+        {shown.length > 0 && <div className="px-4 pt-4 pb-3"><div className="overflow-hidden rounded-md border border-(--neutral-700)"> {/* Figma Occurrence (2026-12-02, newest): ONE container (`neutral-700` line, 6 px corners, no fill of its own) for every occurrence: a `black` header, its notices and its reports (`neutral-800` rows), then the next header straight under it; 16 px above and 12 below */}
         {shown.map((g) => {
           const id = g.occurrence.occurrence_id
           const rows = rowsOf(id)
@@ -104,8 +104,8 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
             ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? '' : 'By a new occurrence', at: e.created_at })),
           ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) // the latest on top
           return (
-            <section key={id} data-step={`o-${id}`} className={`flex flex-col gap-2.5${focus === `o-${id}` ? RING : ''}`}> {/* Figma (2026-12-02): each occurrence is a card (`neutral-700` line, 6 px corners, `neutral-800` fill) holding its header and its reports; what was done about it is inside the card, under its header (2026-12-02, later) */}
-              <div className="overflow-hidden rounded-md border border-(--neutral-700) bg-(--neutral-900)">
+            <section key={id} data-step={`o-${id}`} className={focus === `o-${id}` ? RING : ''}>
+              <div>
                 {/* Figma Occurrence Selector (2026-12-02): `black`, 10 px all round, 8 px between, the date in `fg-emphasis` */}
                 <h4 className="flex shrink-0 items-center gap-2 bg-(--black) p-2.5 text-body-medium text-(--fg-emphasis)">
                   <OccurrenceIcon weight="duotone" className="size-5 shrink-0 text-(--neutral-300)" aria-hidden />
@@ -124,7 +124,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
             </section>
           )
         })}
-        </div>}
+        </div></div>}
         {unplaced.length > 0 && (
           <div className="pt-4">
             <p className="px-3 text-body-sm-medium text-foreground">Waiting for review</p>
