@@ -47,8 +47,8 @@ export default function App() {
     return () => window.removeEventListener('resize', on)
   }, [])
   const [held, setHeld] = useState<number | null>(null) // while the map is cleared the panel keeps the width it had, so the space of what stepped aside goes to the map (owner, 2026-11-29)
-  const k = selection?.kind === 'recurrence' || selection?.kind === 'incident' ? 0.8 : 1 // an open case takes the panel to 80 % of its width (owner, 2026-12-02)
-  const target = Math.min(maxW, held ?? agentW ?? agentDefaultFor(vw)) * k // an open recurrence or incident takes the panel to 80 % of the width it would have (owner, 2026-12-02); // no dragged width yet: it opens at 920, 1,000 or 1,100 by desktop tier every time the page loads (owner, 2026-11-17; tiers 2026-11-30)
+  const k = selection?.kind === 'recurrence' || selection?.kind === 'incident' ? 0.85 : 1 // an open case takes the panel to 85 % of its width (owner, 2026-12-02; 80 % for part of that day)
+  const target = Math.min(maxW, held ?? agentW ?? Math.min(maxW, agentDefaultFor(vw)) * k) // the automatic width is 85 % with a case open; a width the person dragged, or the one held while the map is cleared, is the visible width as it is, up to the map's room (owner, 2026-12-02). No dragged width yet: it opens at 920, 1,000 or 1,100 by desktop tier every time the page loads (owner, 2026-11-17; tiers 2026-11-30)
   const targetNow = useRef(target)
   useLayoutEffect(() => {
     targetNow.current = target
@@ -64,14 +64,18 @@ export default function App() {
     if (instant.current || !was || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       instant.current = false
       gsap.killTweensOf(el)
+      const root = document.documentElement
+      root.dataset.resizing = '' // the panel's width follows at once, so the map reads its true edge
       el.style.setProperty('--agent-w', `${target}px`)
+      window.dispatchEvent(new Event('agent-w')) // the map keeps what it shows centered in the room that is left (owner, 2026-12-02)
+      requestAnimationFrame(() => delete root.dataset.resizing)
       return
     }
     const root = document.documentElement
     root.dataset.resizing = '' // no CSS transition runs behind the tween (the map's chips and filters follow it every frame)
-    gsap.to(el, { '--agent-w': `${target}px`, duration: 0.3, ease: 'power2.out', overwrite: true, onComplete: () => delete root.dataset.resizing })
+    gsap.to(el, { '--agent-w': `${target}px`, duration: 0.3, ease: 'power2.out', overwrite: true, onUpdate: () => window.dispatchEvent(new Event('agent-w')), onComplete: () => delete root.dataset.resizing })
   }, [target])
-  const drag = (px: number | null) => { instant.current = px !== null; setHeld(null); setAgentW(px && px / k) } // the handle reports the visible width; the stored one is before the 80 %
+  const drag = (px: number | null) => { instant.current = px !== null; setHeld(null); setAgentW(px) }
   const [highlightIds, setHighlightIds] = useState<string[]>([])
   const [placesFor, setPlacesFor] = useState<PlacesShown | null>(null) // the recurrence whose OpenStreetMap places the person asked the agent to draw on the map (owner, 2026-11-23)
   const [solution, setSolution] = useState<PickedSolution | null>(null) // the option of the agent's three drawn on the map (owner, 2026-11-29)
@@ -195,7 +199,7 @@ export default function App() {
       <Sidebar pinnedIds={new Set(Object.values(mockIds).flat())} ongoingIds={featured && !ongoing.includes(featured) ? [...ongoing, featured] : ongoing} chatItems={chatItems} recurrences={rows.recurrences} incidents={rows.incidents} onOpenRecurrence={open('recurrence')} onOpenIncident={open('incident')} selected={selection} chats={investigationsOf(chats).reverse().map((c) => ({ id: c.id, title: c.turns[0].question, ...(mockTimes[c.id] ?? { created: loadedAt + c.id, updated: loadedAt + c.id }) }))} activeId={active.id} exploring={active.turns.length === 0} onPick={pick} onNew={newInvestigation} cases={cases} onNewCase={newCase} />
       {/* The agent panel is always 30 % of the browser window width (30vw), no minimum or maximum (owner, 2026-11-08; it was clamp(550px, 38%, 680px), which kept the cards and the composer from breaking on narrow windows). */}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 flex-1" style={{ '--map-left': `calc(var(--agent-w) + var(--panel-gap)${inspecting ? ' + 360px + var(--panel-gap)' : ''})` } as CSSProperties}>
-        <AgentResizer max={maxW * k} onChange={drag} />
+        <AgentResizer max={maxW} onChange={drag} />
         {/* The map is always the page; the sidebar's conversations only change what the Investigate and Ask panel shows. (The Users page has no entry in the menu for now.) */}
         <div className="contents">
           <Dashboard closeCase={landing} placesFor={placesFor} solution={solution} clearFor={clearFor} highlightIds={highlightIds} areas={areas} spots={spots} focusCode={focusCode} zoomTo={zoomTo} onZoomLocality={zoomArea} onClearHighlight={() => show([])} tab={tab} onTab={setTab} onInspect={setInspecting} focus={focus} onRows={setRows} onSelection={setSelection}>

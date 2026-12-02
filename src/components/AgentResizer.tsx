@@ -27,7 +27,7 @@ export function AgentResizer({ max, onChange }: { max: number; onChange: (px: nu
   const stop = () => setDragging(false)
   useReleaseGuard(dragging, stop)
   const ref = useRef<HTMLDivElement>(null)
-  const clamp = (px: number) => Math.round(Math.min(max, Math.max(AGENT_MIN, px)))
+  const clamp = (px: number) => Math.round(Math.min(max, Math.max(AGENT_FLOOR, px)))
   const left = () => ref.current!.parentElement!.getBoundingClientRect().left
   const set = (px: number) => { const v = clamp(px); setNow(v); onChange(v) }
   const current = () => ref.current!.getBoundingClientRect().right - left() + EDGE
@@ -41,7 +41,7 @@ export function AgentResizer({ max, onChange }: { max: number; onChange: (px: nu
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft') set(current() - 16)
     else if (e.key === 'ArrowRight') set(current() + 16)
-    else if (e.key === 'Home') set(AGENT_MIN)
+    else if (e.key === 'Home') set(AGENT_FLOOR)
     else if (e.key === 'End') set(max)
     else return
     e.preventDefault()
@@ -54,7 +54,7 @@ export function AgentResizer({ max, onChange }: { max: number; onChange: (px: nu
       aria-orientation="vertical"
       aria-label="Resize the agent panel"
       aria-valuenow={now || undefined}
-      aria-valuemin={Math.min(AGENT_MIN, max)}
+      aria-valuemin={Math.min(AGENT_FLOOR, max)}
       aria-valuemax={max}
       tabIndex={0}
       title="Drag to resize, double-click to reset"

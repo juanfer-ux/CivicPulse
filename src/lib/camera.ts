@@ -48,6 +48,27 @@ export function frameAround(offsets: Offset[], view: { bearing: number; pitch: n
   return turned.filter((c) => c.zoom >= best - 0.05).sort((a, b) => turn(view.bearing, a.bearing) - turn(view.bearing, b.bearing))[0]
 }
 
+/** Like `frameAround`, but the view is centered on everything: the spot at the origin and every offset, boxes and names included (owner, 2026-12-02: nothing may sit nearer a corner than the rest). Returns where the camera looks (metres from the spot), the bearing and the zoom. */
+export function frameCentered(offsets: Offset[], view: { bearing: number; pitch: number; lat: number }, area: Area) {
+  const all = [{ east: 0, north: 0 }, ...offsets]
+  const mid = (k: 'east' | 'north') => (Math.min(...all.map((o) => o[k])) + Math.max(...all.map((o) => o[k]))) / 2
+  let c = { east: mid('east'), north: mid('north') }
+  const rel = (c: Offset) => all.map((o) => ({ east: o.east - c.east, north: o.north - c.north }))
+  const f = frameAround(rel(c), view, area)
+  // one correction on screen: the extents with their margins (markers above, names under) are centered, which the ground's middle only approximates
+  const s = rel(c).map((o) => project(o, { ...view, ...f }, area.canvasHeight)).filter((q) => !!q)
+  if (s.length === all.length) {
+    const xs = s.map((q) => q.x)
+    const ups = s.map((q) => q.up)
+    const m = metresPerPx(f.zoom, view.lat)
+    const b = (f.bearing * Math.PI) / 180
+    const right = ((Math.min(...xs) + Math.max(...xs)) / 2) * m
+    const forward = (((Math.min(...ups) + Math.max(...ups)) / 2 + (MARGIN.top - MARGIN.bottom) / 2) * m) / Math.cos((view.pitch * Math.PI) / 180)
+    c = { east: c.east + right * Math.cos(b) + forward * Math.sin(b), north: c.north - right * Math.sin(b) + forward * Math.cos(b) }
+  }
+  return { ...c, ...f }
+}
+
 export const CLEAR_PX = 50 // how far under the car a report has to land to be seen whole
 /** The view of one report of a recurrence, centered on the report: turned so it is on the viewer's side of the car, and closer when it is so near that the car would still cover it. `car` is where the recurrence is, seen from the report. Null when they share the spot: no turn can part them. */
 export function frontOf(car: Offset, view: { zoom: number; pitch: number; lat: number }, canvasHeight: number, maxZoom: number) {

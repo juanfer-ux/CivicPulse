@@ -1,5 +1,5 @@
 import { gsap } from 'gsap'
-import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sparkle, ThumbsDown, ThumbsUp } from '@phosphor-icons/react'
 import { Alert } from '@/components/ui/alert'
@@ -21,6 +21,7 @@ import { nextDemoQuestion } from '@/lib/demoScript'
 const loadChart = () => import('@/components/AnswerCharts')
 const AnswerChart = lazy(loadChart)
 
+const ASK_TOP = 24 // px between the panel's top and the question just asked
 export type Turn = { question: string; result?: Answer; error?: string }
 
 /** `turns` are this conversation's questions and answers; the app keeps one list per conversation (the sidebar's Investigations). `onTurns` edits the conversation with this id, even if the person has switched to another one meanwhile. */
@@ -29,7 +30,9 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   const [busy, setBusy] = useState(false)
   const [text, setText] = useState('')
   const [noteOpen, setNoteOpen] = useState(true) // the AI note under the greeting; its X closes it for this session
-  const end = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLDivElement>(null) // the conversation's scrolling viewport
+  const lastTurn = useRef<HTMLDivElement>(null)
+  const [boxH, setBoxH] = useState(0)
   const star = useRef<SVGSVGElement>(null)
   const onLanding = turns.length === 0
   const next = busy ? null : nextDemoQuestion(recurrence?.address, turns.map((t) => t.question)) // DEMO: the video's next question
@@ -43,8 +46,20 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   useEffect(() => void loadChart(), [])
 
   useEffect(() => {
-    if (turns.length) end.current?.scrollIntoView({ block: 'end' }) // not on the landing, which opens at its top
-  }, [turns])
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setBoxH(el.clientHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // A new question goes to the top of the panel at once and the answer fills below it (owner, 2026-12-02); the last turn is tall enough for that to be possible even while the answer is short. Opening a conversation that already has answers shows its end, as before. Only the viewport scrolls, never an ancestor.
+  useLayoutEffect(() => {
+    const el = box.current
+    const last = turns[turns.length - 1]
+    if (!el || !last) return
+    if (last.result || last.error) return void el.scrollTo({ top: el.scrollHeight })
+    el.scrollTo({ top: lastTurn.current!.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - ASK_TOP })
+  }, [turns.length, chatId]) // eslint-disable-line react-hooks/exhaustive-deps -- the answer arriving must not move the view
 
   /** Which steps to show: those of the kind of question, when it is about the open recurrence. */
   const stepsFor = (q: string) => (recurrenceId ? plan(q, [])?.kind : undefined)
@@ -100,7 +115,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
       <CardContent className={`flex min-h-0 flex-1 flex-col gap-3 desk:gap-0 desk:p-0`}> {/* the body and the chat area are centered in the whole panel (the sidebar's rail is a header cell now, owner's Figma 2026-11-20, so nothing is reserved at a side). The padding is on the content INSIDE the scroll area, never on the scroll area: the scrollbar stays on the panel's own edge. */}
         {/* The scrollbar sits on the panel's own edge (owner, 2026-11-05): the scroll area is full width and the centered column is inside it. */}
         <div className="relative min-h-0 flex-1">
-        <ScrollArea className="relative h-full" viewportClassName={turns.length === 0 ? '[&>div]:!flex [&>div]:min-h-full [&>div]:flex-col' : '[&>div]:!block'}> {/* the landing's group is centered vertically between the strip and the composer (owner, 2026-11-17, with a screenshot; Figma's body is centered both ways); taller content scrolls from the top; a conversation starts at the top */}
+        <ScrollArea className="relative h-full" viewportRef={box} viewportClassName={turns.length === 0 ? '[&>div]:!flex [&>div]:min-h-full [&>div]:flex-col' : '[&>div]:!block'}> {/* the landing's group is centered vertically between the strip and the composer (owner, 2026-11-17, with a screenshot; Figma's body is centered both ways); taller content scrolls from the top; a conversation starts at the top */}
         <div className={`flex w-full flex-1 flex-col`}>
         <div className={`flex w-full flex-col gap-3 text-body ${turns.length === 0 ? 'flex-1' : ''} max-desk:mx-auto max-desk:max-w-[800px] desk:mx-auto ${turns.length ? `desk:gap-8 desk:max-w-[calc(var(--agent-content-w)+80px)] ${emptyFor ? 'desk:px-[72px]' : 'desk:px-10'} desk:py-10` : 'desk:gap-0 desk:max-w-[calc(var(--agent-content-w)+148px)] desk:px-16 desk:py-8'}`}> {/* Figma Conversation body (owner's Figma, 2026-11-29): the landing has 32 px above and below and 64 at the sides (48 all round before), a conversation 40 all round; the content is at most --agent-content-w (840) wide in both; a recurrence's or incident's conversation has 32 px more inside, 72 at the sides (owner, 2026-12-01) (the landing's maximum adds the Dashboard's 10 px sides); the landing is centered vertically (AgentHome) */}
           {turns.length === 0 && !emptyFor && <AgentHome ask={(q) => void ask(q)} note={noteOpen && (
@@ -114,7 +129,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
             </div>
           )}
           {turns.map((t, i) => (
-            <div key={i} className="flex flex-col gap-4 desk:gap-6"> {/* 24 px between a question and its answer on desktop (owner's Figma, 2026-11-24; it was 20, 16 before) */}
+            <div key={i} ref={i === turns.length - 1 ? lastTurn : undefined} style={i === turns.length - 1 && boxH ? { minHeight: boxH - ASK_TOP - 40 } : undefined} className="flex flex-col gap-4 desk:gap-6"> {/* 24 px between a question and its answer on desktop (owner's Figma, 2026-11-24; it was 20, 16 before) */}
               <Question text={t.question} />
               {!t.result && !t.error && <ThinkingSteps steps={thinkingSteps(stepsFor(t.question))} />}
               {t.error && <p className="text-incident">{t.error}</p>}
@@ -127,7 +142,6 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
               {t.result && !t.result.solutions && <AnswerView onAsk={(q) => void ask(q)} result={t.result} placesOn={placesFor} onPlaces={onPlaces} shown={t.result.highlightIds === highlightIds} onFocusArea={onFocusArea} onZoomArea={onZoomArea} onPickRecurrence={onOpenRecurrence} onToggle={(on) => onHighlight(on ? t.result!.highlightIds : [], on ? t.result!.areas : [], on ? t.result!.spots : [])} />}
             </div>
           ))}
-          <div ref={end} />
         </div>
         </div>
         </ScrollArea>

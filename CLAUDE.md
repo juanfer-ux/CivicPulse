@@ -71,7 +71,7 @@ Rules:
 ## Map camera (owner, 2026-11-28)
 Three rules for every viewport size; details in [docs/design.md](docs/design.md) (Map camera).
 - **Selected means centered:** an open recurrence, incident or report sits at the center of the free map area between the left and right side panels. Every side panel says its side with `data-float="left"` or `"right"`.
-- **What an answer draws is all in view:** whatever an answer puts on the map is framed inside that area, as close as it allows. Around an open recurrence the recurrence stays centered and the map turns and zooms to fit the places. A person who moves the map keeps their view.
+- **What an answer draws is all in view:** whatever an answer puts on the map is framed inside that area, as close as it allows. Around an open recurrence the recurrence and the places are centered together (owner, 2026-12-02) and the map turns and zooms to fit them. A person who moves the map keeps their view.
 - **A report faces the operator:** opening a report of a recurrence (History or its dot) turns the map so the report is in front of the car or pile, and comes closer if it would still be covered.
 
 ## Top line of an open case (owner, 2026-11-28)
