@@ -89,6 +89,7 @@ create temp table _occ as select * from (values
   ('DMS1', 1, 35.0, 0, 1, null, false, false, false, 1), ('DMS2', 1, 61.0, 0, 1, null, false, false, false, 1)
 ) as t(pk, n, days_ago, span_h, n_reports, plate, first_diff, multiday, uncertain, truth_n);
 
+-- NOTE (owner, 2026-12-02): these "days ago" are only approximate; run supabase/seed/align_interventions.sql afterwards so every action falls on the SAME DAY as the last report of the occurrence it follows.
 -- pk, days ago, agency, action, what, outcome (recorded with the intervention, as the agency reports it)
 create temp table _iv as select *, false as done from (values
   ('PK1', 84.0, 'Secretaría Distrital de Movilidad', 'tow', 'Vehicle towed from the entrance', 'cleared'),

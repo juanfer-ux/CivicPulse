@@ -57,18 +57,19 @@ declare r record; v record; pid uuid; iv uuid; done int[] := '{}'; n_problems in
 begin
   for r in select i.id, i.occurred_at from _r t join public.incidents i on i.id = t.id order by i.occurred_at loop
     for v in select * from (values
-        (1, 70, 'warning', 'Verbal warning to drivers on the block', 'no_effect'),
-        (2, 47, 'fine', 'Fines issued; the cars moved on', 'partial'),
-        (3, 27, 'tow', 'Vehicle towed from the street', 'cleared')) as a(k, days_ago, action_type, descr, outcome)
-      where not (a.k = any(done)) and now() - make_interval(days => a.days_ago) <= r.occurred_at order by a.days_ago desc
+        (1, 74, time '15:10', 'warning', 'Verbal warning to drivers on the block', 'no_effect'),
+        (2, 52, time '21:30', 'fine', 'Fines issued; the cars moved on', 'partial'),
+        (3, 31, time '15:45', 'tow', 'Vehicle towed from the street', 'cleared')) as a(k, days_ago, at_time, action_type, descr, outcome)
+      -- the action is on the SAME DAY as the last report of the occurrence it follows (owner, 2026-12-02), some hours later
+      where not (a.k = any(done)) and (((now() at time zone 'America/Bogota')::date - a.days_ago) + a.at_time) at time zone 'America/Bogota' <= r.occurred_at order by a.days_ago desc
     loop
       select l.problem_id into pid from public.incident_current_link l join _r t on t.id = l.incident_id where l.problem_id is not null limit 1;
       if pid is not null then
         insert into public.interventions (problem_id, action_type, agency, performed_at, description, dataset)
-          values (pid, v.action_type, 'Secretaría Distrital de Movilidad', now() - make_interval(days => v.days_ago), v.descr, 'narrow_street_v1')
+          values (pid, v.action_type, 'Secretaría Distrital de Movilidad', (((now() at time zone 'America/Bogota')::date - v.days_ago) + v.at_time) at time zone 'America/Bogota', v.descr, 'narrow_street_v1')
           returning id into iv;
         insert into public.intervention_results (intervention_id, outcome, note, recorded_at)
-          values (iv, v.outcome, 'Outcome reported by the agency (synthetic)', now() - make_interval(days => v.days_ago - 1));
+          values (iv, v.outcome, 'Outcome reported by the agency (synthetic)', (((now() at time zone 'America/Bogota')::date - v.days_ago + 1) + v.at_time) at time zone 'America/Bogota');
         done := done || v.k;
         perform public.refresh_problem_status(pid);
       end if;

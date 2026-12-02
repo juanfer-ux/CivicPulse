@@ -16,11 +16,12 @@ export const REPORTS = (
   const [h, m] = time.split(':').map(Number)
   return { ago, time, vehicle, plate, hour: h + m / 60, at: Date.UTC(2026, 10, 29 - ago, h + 5, m) } // Bogotá is UTC-5
 })
+// each action is on the same day as the last report it follows, some hours later (owner, 2026-12-02), Bogotá time
 export const ACTIONS = [
-  { ago: 70, name: 'Warning', outcome: 'No effect' },
-  { ago: 47, name: 'Fine', outcome: 'Partial' },
-  { ago: 27, name: 'Tow', outcome: 'Cleared' },
-]
+  { ago: 74, time: '15:10', name: 'Warning', outcome: 'No effect' },
+  { ago: 52, time: '21:30', name: 'Fine', outcome: 'Partial' },
+  { ago: 31, time: '15:45', name: 'Tow', outcome: 'Cleared' },
+].map((a) => ({ ...a, at: Date.UTC(2026, 10, 29 - a.ago, Number(a.time.slice(0, 2)) + 5, Number(a.time.slice(3))) }))
 const PLATES = [...new Set(REPORTS.map((r) => r.plate))]
 
 export const DEMO_DETAIL: ProblemDetailData = {
@@ -31,6 +32,6 @@ export const DEMO_DETAIL: ProblemDetailData = {
   links: REPORTS.map((r, i) => ({ incident_id: `i${i}`, occurrence_id: r.plate, state: 'confirmed', score: 1 })),
   incidents: REPORTS.map((r, i) => ({ id: `i${i}`, reference: `PRK-${901 + i}`, occurred_at: new Date(r.at).toISOString(), vehicle_type: r.vehicle }) as never),
   sources: {},
-  interventions: ACTIONS.map((a) => ({ id: a.name, action_type: a.name.toLowerCase(), agency: 'Secretaría Distrital de Movilidad', performed_at: new Date(END - a.ago * DAY).toISOString(), description: a.name, outcome: a.outcome.toLowerCase().replace(' ', '_') })),
+  interventions: ACTIONS.map((a) => ({ id: a.name, action_type: a.name.toLowerCase(), agency: 'Secretaría Distrital de Movilidad', performed_at: new Date(a.at).toISOString(), description: a.name, outcome: a.outcome.toLowerCase().replace(' ', '_') })),
   events: [],
 }

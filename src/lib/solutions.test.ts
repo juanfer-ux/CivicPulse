@@ -40,7 +40,7 @@ describe('what the options are explained with', () => {
   // The seed's reports (days ago, Bogotá time, words), its three actions and its car parks.
   const at = (daysAgo: number, time = '12:00') => new Date(Date.UTC(2026, 10, 29 - daysAgo, Number(time.slice(0, 2)) + 5, Number(time.slice(3)))).toISOString()
   const reports = [...seed.matchAll(/^ {2}\( ?\d+, +(\d+), time '(\d\d:\d\d)'.*, '([^']+)'\),?$/gm)].map((m) => ({ description: m[3], occurred_at: at(Number(m[1]), m[2]) }))
-  const actions = [...seed.matchAll(/\(\d, (\d+), '(\w+)', '[^']+', '\w+'\)/g)].map((m) => ({ action_type: m[2], performed_at: at(Number(m[1])) }))
+  const actions = [...seed.matchAll(/\(\d, (\d+), time '(\d\d:\d\d)', '(\w+)', '[^']+', '\w+'\)/g)].map((m) => ({ action_type: m[3], performed_at: at(Number(m[1]), m[2]) }))
   const places = [...seed.matchAll(/'(\w+)', (4\.\d+), (-74\.\d+)\)/g)].map((m) => ({ label: m[1], dist: distM(SPOT, [Number(m[3]), Number(m[2])]) }))
 
   it('counts the demo case from its seed, matching the galleries', () => {
