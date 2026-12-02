@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type RefObject } from 'react'
 import { CategoryMatch } from '@/components/CategoryMatch'
-import { Avatar } from '@/components/ui/avatar'
-import { ArrowsClockwise, CarSimple, Check, CircleHalf, Clock, PaperPlaneTilt, Prohibit, Question, Trash, UserCheck, type Icon } from '@phosphor-icons/react'
+import { HistoryNotice, Stamp, day } from '@/components/HistoryNotice'
+import { CarSimple, Trash } from '@phosphor-icons/react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { MediaGallery } from '@/components/MediaGallery'
 import { Plate } from '@/components/Plate'
@@ -17,19 +17,6 @@ import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
 import { useDesk } from '@/lib/useDesk'
 import type { LinkRow, ProblemDetailData } from '@/lib/problems'
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }) // 24 h, no AM or PM (owner, 2026-11-07)
-/** Figma **History Notification** (2026-11-28): one variant per intervention outcome and per status event. Green is only for a cleared road, so it never claims a success that did not happen. */
-const NOTICE: Record<string, { title: string; Icon: Icon; icon: string; text: string; line: string }> = {
-  cleared: { title: 'Road Cleared', Icon: Check, icon: 'text-(--green-300)', text: 'text-(--green-500)', line: 'border-(--green-700)' },
-  partial: { title: 'Partially Cleared', Icon: CircleHalf, icon: 'text-(--yellow-300)', text: 'text-(--yellow-500)', line: 'border-(--yellow-700)' },
-  no_effect: { title: 'No Effect', Icon: Prohibit, icon: 'text-(--red-300)', text: 'text-(--red-500)', line: 'border-(--red-700)' },
-  unknown: { title: 'Outcome Unknown', Icon: Question, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-500)' },
-  not_recorded: { title: 'Outcome Not Recorded', Icon: Clock, icon: 'text-(--neutral-200)', text: 'text-(--neutral-200)', line: 'border-(--neutral-500)' },
-  resolved: { title: 'Resolved by operator', Icon: UserCheck, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-700)' }, // blue-500 is 3:1 on black, too faint
-  reopened: { title: 'Reopened', Icon: ArrowsClockwise, icon: 'text-(--orange-300)', text: 'text-(--orange-500)', line: 'border-(--orange-700)' },
-  case_sent: { title: 'Case Sent', Icon: PaperPlaneTilt, icon: 'text-(--blue-300)', text: 'text-(--blue-300)', line: 'border-(--blue-700)' }, // sent to the authority (simulated); nothing was done on the street yet
-}
 /** The events do not say who resolved a recurrence (no screen writes it, decision 0051), so the notice shows a made-up operator, the same one for the same moment (owner, 2026-12-02; synthetic names). */
 const OPERATORS = ['Camila Rojas', 'Andrés Pardo', 'Laura Mendoza', 'Julián Cárdenas', 'Natalia Ríos', 'Mateo Salazar']
 const RING = ' rounded-sm outline outline-1 outline-offset-4 outline-(--neutral-200)'
@@ -54,12 +41,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
   const shown = [...groups].reverse().filter((g) => !q || rowsOf(g.occurrence.occurrence_id).length)
 
   // Figma: the date column is 52 px; it grows for a longer date such as "20 Sept", which stays on one line
-  const when = (iso: string, time = 'text-body-sm') => ( // the time is `caption` on a report row, `body-sm` in a notice (owner's Figma, 2026-11-30)
-    <span className={`flex min-w-[52px] shrink-0 flex-col items-end whitespace-nowrap ${time === 'text-caption' ? 'px-1.5' : ''}`}>
-      <span className="text-body text-(--fg-primary)">{day(iso)}</span>
-      <span className={`${time} tabular-nums text-(--fg-secondary)`}>{clock(iso)}</span>
-    </span>
-  )
+  const when = (iso: string, time?: string) => <Stamp iso={iso} time={time} />
 
   const report = (l: LinkRow) => {
     const i = incidents.get(l.incident_id)!
@@ -134,22 +116,9 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
                   </span>
                   {g.occurrence.subject_key && <Plate quiet p={g.occurrence.subject_key.replace('-', ' ')} />}{/* the vehicle's plate (owner's Figma, 2026-11-25); dumping has none */}
                 </h4>
-                {notices.map((n) => {
-                  const v = NOTICE[n.kind] ?? NOTICE.unknown
-                  return (
-                    <div key={n.step} data-step={n.step} className={`flex items-start gap-4 border-b bg-(--neutral-900) py-3 pr-4 pl-3 ${v.line}${focus === n.step ? RING : ''}`}> {/* Figma History Notification (owner, 2026-12-02, newest): one row inside the occurrence card, 12 / 16 / 12 / 12 px, 16 px between the content and the date, a 1 px line in the status color (the 700 step) under it; no box */}
-                      <div className="flex min-w-0 flex-1 items-center gap-2"> {/* Notification Content */}
-                        <span className="flex items-start self-stretch p-0.5"><v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden /></span> {/* Icon: 2 px around, at the top */}
-                        <div className="flex min-w-0 flex-1 flex-col"> {/* Text Content: the title over the description, no gap */}
-                          <p className={`text-body-sm-medium ${v.text}`}>{v.title}</p>
-                          {n.note && <p className="text-caption text-(--fg-secondary)">{n.note}</p>}
-                          {n.who && <p className="flex items-center gap-2 text-caption text-(--fg-secondary)"><Avatar name={n.who} />{n.who}</p>} {/* "Resolved by operator": the title says who, so the description is the avatar and the name */}
-                        </div>
-                      </div>
-                      {when(n.at, 'text-caption')} {/* Date: the time is `caption` like a report row, 6 px at the sides */}
-                    </div>
-                  )
-                })}
+                {notices.map((n) => (
+                  <HistoryNotice key={n.step} step={n.step} kind={n.kind} note={n.note} who={n.who} date={when(n.at, 'text-caption')} className={focus === n.step ? RING : ''} />
+                ))}
                 <ul className="flex flex-col">{rows.map(report)}</ul>
               </div>
             </section>
