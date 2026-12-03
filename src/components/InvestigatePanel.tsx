@@ -7,7 +7,7 @@ import { AgentHome } from '@/components/AgentHome'
 import type { SidebarIncident, SidebarRecurrence } from '@/components/Sidebar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Composer } from '@/components/Composer'
+import { ABOUT, Composer, ReferenceTag } from '@/components/Composer'
 import { PanelHeader } from '@/components/PanelHeader'
 import { TimelineAnswer } from '@/components/TimelineAnswer'
 import { answer, plan, type Answer, type Area, type PlacesShown } from '@/lib/agent'
@@ -170,7 +170,12 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
 
 /** The person's question (Figma Message, role user). */
 export function Question({ text }: { text: string }) {
-  return <p className="self-end rounded-lg bg-(--neutral-800) p-3 text-(--fg-secondary)">{text}</p>
+  const m = ABOUT.exec(text) // "About report PRK-0909: …" shows the reference as the same tag as in the message box (owner, 2026-12-03)
+  return (
+    <p className="self-end rounded-lg bg-(--neutral-800) p-3 text-(--fg-secondary)">
+      {m ? <>{m[1]}<ReferenceTag>{m[2]}</ReferenceTag> {text.slice(m[0].length)}</> : text}
+    </p>
+  )
 }
 
 /** Thumbs under an answer (Figma Message, role assistant). For now they only mark the choice on screen. */
