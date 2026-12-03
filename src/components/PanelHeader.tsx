@@ -19,7 +19,7 @@ export function PanelHeader({ recurrence, incident }: { recurrence: SidebarRecur
         {!open && (
           <span className="hidden shrink-0 items-center gap-1.5 text-body-sm text-(--fg-secondary) desk:flex"> {/* no menu yet */}
             All localities
-            <CaretDown weight="regular" className="size-[18px] text-(--neutral-200)" aria-hidden />
+            <CaretDown weight="regular" className="size-4 text-(--neutral-200)" aria-hidden />
           </span>
         )}
       </CardHeader>

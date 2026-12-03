@@ -64,10 +64,10 @@ export function MapTypeChips({ filters, onChange, problemCount, incidentCount }:
   }
   return (
     <div role="group" aria-label="What the map shows" className="flex items-center gap-2">
-      <SelectorChip selected={on.problems} icon={<Warning weight="fill" className={`size-[18px]! ${ICON_OUTLINE}`} aria-hidden />} count={problemCount} onClick={() => toggle('problems')}>
+      <SelectorChip selected={on.problems} icon={<Warning weight="fill" className={`size-4! ${ICON_OUTLINE}`} aria-hidden />} count={problemCount} onClick={() => toggle('problems')}>
         Recurrences
       </SelectorChip>
-      <SelectorChip selected={on.incidents} icon={<Circle weight="fill" className={ICON_OUTLINE} aria-hidden />} count={incidentCount} onClick={() => toggle('incidents')}>
+      <SelectorChip selected={on.incidents} icon={<Circle weight="fill" className={`size-4 ${ICON_OUTLINE}`} aria-hidden />} count={incidentCount} onClick={() => toggle('incidents')}>
         Incidents
       </SelectorChip>
     </div>

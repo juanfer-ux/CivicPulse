@@ -467,6 +467,14 @@
 .map-col[data-rcol='2'] { --case-right: calc(720px + 12px); } /* History and the AI modules side by side */
 .map-col[data-rp] { --map-pad: 0px; --map-max: 100000px; --group-gap: 0px; } /* a recurrence is open (owner's Figma Map · Recurrence selected, 2026-11-23): the header and the right column touch the map area's top, left, right and bottom edges, no padding and no maximum width (owner, 2026-11-23: they fill the map area at any window size) */
 
+/* Every coloured filled icon (status/accent colour, not neutral) has a black stroke, 0.2 px (owner, 2026-12-03; Figma icon/<name>-fill). */
+@utility fill-stroke {
+  & path { stroke: var(--black); stroke-width: 0.2px; vector-effect: non-scaling-stroke; }
+}
+
+/* Every other Phosphor icon (regular, neutral fill) gets a stroke in its own colour, 0.2 px, matching Figma icon/<name> (owner, 2026-12-03). The coloured filled ones use fill-stroke above. */
+svg[viewBox='0 0 256 256']:not(.fill-stroke) path { stroke: currentColor; stroke-width: 0.2px; vector-effect: non-scaling-stroke; }
+
 @utility gradient-border {
   position: relative;
   border-color: transparent;

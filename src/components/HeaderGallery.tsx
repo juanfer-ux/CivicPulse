@@ -36,7 +36,7 @@ const Card = ({ children, className = '' }: { children: ReactNode; className?: s
 
 const Close = () => (
   <Button size="icon" variant="ghost" aria-label="Close" className="absolute top-5 right-5">
-    <X />
+    <X className="size-4" />
   </Button>
 )
 
@@ -131,7 +131,7 @@ export function HeaderGallery() {
             <div className="flex flex-col gap-4">
               <div className="flex items-start justify-between gap-2">
                 <Title today />
-                <Button size="icon" variant="ghost" aria-label="Close"><X /></Button>
+                <Button size="icon" variant="ghost" aria-label="Close"><X className="size-4" /></Button>
               </div>
               <ProblemStatusPill status="active" />
               <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 [&>dd]:text-body-sm-strong [&>dt]:text-body-sm-medium">

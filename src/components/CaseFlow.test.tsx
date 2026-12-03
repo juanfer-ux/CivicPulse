@@ -24,7 +24,7 @@ describe('prototype reset (owner, 2026-11-30)', () => {
     view.rerender(<ModulesProvider conversation={2}><Added /></ModulesProvider>)
     expect(screen.getByRole('button').textContent).toBe('none')
   })
-  it('tells History about a sent case and takes it back when the conversation is left', async () => {
+  it('tells History about a sent case and keeps it when the conversation is left', async () => {
     vi.useFakeTimers()
     Element.prototype.scrollIntoView = () => {}
     const heard: unknown[] = []
@@ -37,8 +37,9 @@ describe('prototype reset (owner, 2026-11-30)', () => {
     expect(heard).toEqual([]) // not before it is sent
     await act(() => vi.advanceTimersByTimeAsync(3000))
     expect(heard).toEqual([expect.objectContaining({ problemId: 'p1', kind: 'case_sent', to: 'Secretaría Distrital de Movilidad' })])
+    expect(screen.getByText(/case is now with Secretaría Distrital de Movilidad/)).toBeTruthy() // the agent answers once it is sent
     view.unmount()
-    expect(heard.at(-1)).toBeNull()
+    expect(heard.at(-1)).not.toBeNull() // the sent case outlives the conversation (owner, 2026-12-02)
     window.removeEventListener('civic:case', listen)
   })
   it('asks for the wide panel while a case is made and gives it back when it is sent', async () => {

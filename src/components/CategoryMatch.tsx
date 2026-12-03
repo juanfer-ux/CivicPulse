@@ -14,7 +14,7 @@ export function CategoryMatch({ confidence, gap = 'gap-1.5' }: { confidence: num
   const { Icon, color } = LOOK[match]
   return (
     <span className={`inline-flex items-center ${gap}`}>
-      <Icon weight="fill" size={16} style={{ color }} aria-hidden />
+      <Icon weight="fill" size={16} style={{ color }} className="fill-stroke" aria-hidden />
       {MATCH_LABEL[match]}
     </span>
   )

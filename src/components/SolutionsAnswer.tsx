@@ -30,7 +30,7 @@ export function SolutionsAnswer({ text, facts, picked, onPick, footer }: { text:
     <div className="flex flex-col gap-3">
       <ThinkingSteps done />
       <p className="sx-pop text-(--fg-secondary)">{text}</p>
-      <Alert variant="info" className="sx-pop" icon={<Sparkle weight="fill" className="size-5" aria-hidden />} title="AI estimates, not confirmed">{AI_NOTE}</Alert>
+      <Alert variant="info" className="sx-pop" icon={<Sparkle weight="fill" className="fill-stroke size-5" aria-hidden />} title="AI estimates, not confirmed">{AI_NOTE}</Alert>
       {IDS.map((id, i) => (
         <div key={id} data-solution={id} className="sx-pop scroll-my-4" style={{ animationDelay: `${0.2 + i * 0.2}s` }}>
           <SolutionCard id={id} facts={facts} selected={picked === id} open={picked === id} onSelect={() => onPick(picked === id ? 0 : id)} footer={footer?.(id)} />

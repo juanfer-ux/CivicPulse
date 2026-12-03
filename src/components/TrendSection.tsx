@@ -6,7 +6,7 @@ import type { ProblemDetailData } from '@/lib/problems'
 import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
-const Act = ({ color }: { color: string }) => <Warning weight="fill" className="size-4 shrink-0" style={{ color }} aria-hidden />
+const Act = ({ color }: { color: string }) => <Warning weight="fill" className="fill-stroke size-4 shrink-0" style={{ color }} aria-hidden />
 
 /** The History column's "Trend" section (owner, 2026-11-30: C3 from `/#overview-chart`; "Reports over time" for part of that day), under the overview unless moved. */
 export function TrendSection({ detail, status }: { detail: ProblemDetailData | null; status: ProblemStatus }) {

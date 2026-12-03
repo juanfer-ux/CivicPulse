@@ -36,7 +36,7 @@ const Screen = ({ left, children }: { left: number; children: ReactNode }) => (
 )
 
 /** The panel itself: header with the collapse button, a short conversation, the composer. */
-const Panel = ({ onCollapse, icon = <CaretLeft />, label = 'Collapse agent' }: { onCollapse: () => void; icon?: ReactNode; label?: string }) => (
+const Panel = ({ onCollapse, icon = <CaretLeft className="size-4" />, label = 'Collapse agent' }: { onCollapse: () => void; icon?: ReactNode; label?: string }) => (
   <div className="flex h-full flex-col gap-2 p-3">
     <div className="flex items-center justify-between">
       <p className="text-caption-medium text-(--neutral-200)">Agent</p>
@@ -82,7 +82,7 @@ function Launcher() {
   return (
     <Screen left={open ? SIDEBAR + PANEL : SIDEBAR}>
       <div className={panelBox} style={{ left: SIDEBAR, width: PANEL, opacity: open ? 1 : 0, transform: open ? 'none' : 'translateY(16px) scale(0.96)', pointerEvents: open ? 'auto' : 'none' }}>
-        <Panel onCollapse={() => setOpen(false)} icon={<CaretDown />} label="Minimize agent" />
+        <Panel onCollapse={() => setOpen(false)} icon={<CaretDown className="size-4" />} label="Minimize agent" />
       </div>
       {!open && (
         <button type="button" aria-label="Open agent" onClick={() => setOpen(true)} className="absolute bottom-4 grid size-11 place-items-center rounded-full bg-(--neutral-900) text-(--neutral-100) shadow-lg" style={{ left: SIDEBAR + 8 }}>
@@ -100,13 +100,13 @@ function ComposerBar() {
   return (
     <Screen left={open ? SIDEBAR + PANEL : SIDEBAR}>
       <div className={panelBox} style={{ left: SIDEBAR, width: PANEL, opacity: open ? 1 : 0, transform: open ? 'none' : 'translateY(24px)', pointerEvents: open ? 'auto' : 'none' }}>
-        <Panel onCollapse={() => setOpen(false)} icon={<CaretDown />} label="Minimize agent" />
+        <Panel onCollapse={() => setOpen(false)} icon={<CaretDown className="size-4" />} label="Minimize agent" />
       </div>
       {!open && (
         <button type="button" aria-label="Open agent" onClick={() => setOpen(true)} className="absolute bottom-3 flex h-10 w-[260px] items-center justify-between rounded-full bg-(--neutral-900) pr-1.5 pl-4 text-left text-body-sm text-(--neutral-300)" style={{ left: SIDEBAR + 8 }}>
           What do you want to investigate?
           <span className="grid size-7 place-items-center rounded-full bg-(--neutral-600) text-(--neutral-100)">
-            <ArrowUp className="size-3.5" />
+            <ArrowUp className="size-4" />
           </span>
         </button>
       )}

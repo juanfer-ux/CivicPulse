@@ -13,7 +13,7 @@ import { PEAKS, byDay, calendar, timeSummary, timelineData, type Action, type Re
 
 const Act = ({ color, title }: { color: string; title?: string }) => (
   <span title={title} className="grid place-items-center">
-    <Warning weight="fill" className="size-4" style={{ color }} aria-hidden />
+    <Warning weight="fill" className="fill-stroke size-4" style={{ color }} aria-hidden />
   </span>
 )
 const actionText = (a: Action) => `${a.date} · ${a.name} · ${a.agency} · Outcome: ${a.outcome}`

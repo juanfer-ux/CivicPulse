@@ -27,7 +27,7 @@ function Body({ c }: { c: CaseDraft }) {
   const rows: [string, ReactNode][] = [
     ['To', c.to],
     ['Subject', c.subject],
-    ...(c.recurrence ? [['Recurring problem', <p key="r" className="flex gap-2"><ArrowsClockwise weight="fill" className="mt-0.5 size-4 shrink-0 text-(--orange-500)" aria-hidden />{c.recurrence}</p>] as [string, ReactNode]] : []),
+    ...(c.recurrence ? [['Recurring problem', <p key="r" className="flex gap-2"><ArrowsClockwise weight="fill" className="fill-stroke mt-0.5 size-4 shrink-0 text-(--orange-500)" aria-hidden />{c.recurrence}</p>] as [string, ReactNode]] : []),
     ['Problem', c.problem],
     ['Proposed action', c.action],
     ['Evidence', <Bullets key="e" items={c.evidence} />],
@@ -68,8 +68,8 @@ export function CaseCard({ draft, state, onState, onSend }: { draft: CaseDraft; 
       <header className="flex items-center justify-between gap-3 border-b border-(--neutral-700) bg-(--neutral-800) p-4">
         <h3 className="text-body-sm-strong text-(--neutral-100)">Case for the authority</h3>
         <span role="status" className={`flex items-center gap-1.5 ${state === 'sent' ? 'text-(--green-400)' : state === 'rejected' ? 'text-(--red-300)' : 'text-(--neutral-300)'}`}>
-          {state === 'sent' && <Check weight="fill" className="size-4" aria-hidden />}
-          {state === 'rejected' && <Prohibit weight="fill" className="size-4" aria-hidden />}
+          {state === 'sent' && <Check weight="fill" className="fill-stroke size-4" aria-hidden />}
+          {state === 'rejected' && <Prohibit weight="fill" className="fill-stroke size-4" aria-hidden />}
           {status}
         </span>
       </header>

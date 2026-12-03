@@ -89,7 +89,7 @@ function Marker({ token, level, size = 28 }: { token: string; level: 'none' | 's
       className={`grid place-items-center rounded-full bg-(--neutral-700) text-(--neutral-100) ${level === 'pulse' ? 'glow-pulse' : ''}`}
       style={{ width: size, height: size, border: `1px solid var(${token})`, boxShadow: shadow, ['--c' as string]: `var(${token})` } as CSSProperties}
     >
-      <Warning weight="fill" className="size-3.5" aria-hidden style={{ color: `var(${token})` }} />
+      <Warning weight="fill" className="size-4" aria-hidden style={{ color: `var(${token})` }} />
     </span>
   )
 }

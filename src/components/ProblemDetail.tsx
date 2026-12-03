@@ -60,7 +60,7 @@ export function ProblemDetail({
             </p>
           </div>
           <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose}>
-            <X />
+            <X className="size-4" />
           </Button>
         </header>
         <ProblemStatusPill status={problem.status} />
@@ -105,7 +105,7 @@ export function CaseActions({ onClose, onShowHistory, ref, label, split }: { spl
       )}
       {on && <span className={split ? 'order-first mr-auto flex' : 'contents'}><ModulesButton /></span>}
       <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose} className="rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg hover:bg-(--neutral-700)">
-        <X />
+        <X className="size-4" />
       </Button>
     </div>
   )

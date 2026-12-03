@@ -38,7 +38,7 @@ function Section({ follow, actions, below, children }: { follow: boolean; action
       <ul className="flex flex-col gap-0.5 p-2">
         {ROWS.map(({ title, Icon }) => (
           <li key={title} className="flex items-center gap-2 rounded-sm px-1 py-1.5 text-body-sm hover:bg-(--neutral-800)">
-            <DotsSixVertical className="size-3.5 text-(--neutral-300)" aria-hidden />
+            <DotsSixVertical className="size-4 text-(--neutral-300)" aria-hidden />
             <Icon weight="regular" className="size-4 text-(--neutral-200)" aria-hidden />
             {title}
           </li>
@@ -70,7 +70,7 @@ function useDismiss(onClose: () => void) {
 
 const Radio = ({ label, on, pick }: { label: string; on: boolean; pick: () => void }) => (
   <Button role="menuitemradio" aria-checked={on} variant="ghost" className="h-8 w-full justify-start gap-2 px-2 text-body-sm hover:bg-(--neutral-800)" onClick={pick}>
-    <span className="flex size-4 items-center justify-center">{on && <Check className="size-3.5" aria-hidden />}</span>
+    <span className="flex size-4 items-center justify-center">{on && <Check className="size-4" aria-hidden />}</span>
     {label}
   </Button>
 )

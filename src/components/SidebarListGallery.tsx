@@ -52,7 +52,7 @@ const IncRow = ({ i, active }: { i: Inc; active?: boolean }) => <Row active={act
 
 const Head = ({ title, count, open = true, hint }: { title: string; count: string; open?: boolean; hint?: string }) => (
   <div className="flex h-8 shrink-0 items-center gap-1 px-2.5 text-caption-medium text-(--neutral-200)">
-    {open ? <CaretDown className="size-3" /> : <CaretRight className="size-3" />}
+    {open ? <CaretDown className="size-4" /> : <CaretRight className="size-4" />}
     <span className="flex-1">
       {title} <span className="text-(--neutral-300)">· {count}</span>
     </span>
@@ -63,7 +63,7 @@ const More = ({ children }: { children: ReactNode }) => <div className="mx-2.5 m
 const Chip = ({ children }: { children: ReactNode }) => (
   <span className="inline-flex h-6 items-center gap-1 rounded-sm bg-(--neutral-600) px-2 text-caption text-(--neutral-100)">
     {children}
-    <X className="size-3 text-(--neutral-200)" />
+    <X className="size-4 text-(--neutral-200)" />
   </span>
 )
 const Search = ({ value }: { value?: string }) => (
@@ -76,7 +76,7 @@ const Search = ({ value }: { value?: string }) => (
 const Conv = ({ s, c }: { s: string; c: string }) => (
   <span className="flex items-center gap-1">
     <span className="shrink-0">{s}</span>
-    <ChatCircle weight="regular" className="size-3 shrink-0 text-(--indigo-300)" />
+    <ChatCircle weight="regular" className="size-4 shrink-0 text-(--indigo-300)" />
     <span className="truncate text-(--indigo-200)">{c}</span>
   </span>
 )
@@ -87,7 +87,7 @@ const IncC = ({ i, c }: { i: Inc; c: string }) => <Row icon={<span className="mt
 /** A collapsed status group: its title with a caret and the count. */
 const Grp = ({ title }: { title: string }) => (
   <p className="flex shrink-0 items-center gap-1 px-3 py-1.5 text-caption-medium text-(--neutral-200)">
-    <CaretRight className="size-3" />
+    <CaretRight className="size-4" />
     {title}
   </p>
 )

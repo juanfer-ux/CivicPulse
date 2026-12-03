@@ -244,17 +244,17 @@ export function Gallery() {
         <div className="flex flex-wrap items-start gap-4">
           <Measured>
             <Button size="icon" aria-label="Add">
-              <Plus weight="fill" />
+              <Plus weight="fill" className="size-4" />
             </Button>
           </Measured>
           <Measured>
             <Button size="icon-lg" aria-label="Add">
-              <Plus weight="fill" />
+              <Plus weight="fill" className="size-4" />
             </Button>
           </Measured>
           <Measured>
             <Button>
-              <Plus weight="fill" /> With icon
+              <Plus weight="fill" className="size-4" /> With icon
             </Button>
           </Measured>
           <Measured>

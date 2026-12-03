@@ -44,6 +44,11 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   }, [onLanding])
 
   useEffect(() => void loadChart(), [])
+  useEffect(() => {
+    const on = (e: Event) => { setText((e as CustomEvent<string>).detail); document.querySelector<HTMLInputElement>('input[name="q"]')?.focus() }
+    window.addEventListener('civic:ask', on)
+    return () => window.removeEventListener('civic:ask', on)
+  }, [])
 
   useEffect(() => {
     const el = box.current
@@ -135,7 +140,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
               {t.error && <p className="text-incident">{t.error}</p>}
               {t.result?.solutions && (
                 <div className="flex flex-col gap-3">
-                  <SolutionsTurn key={chatId} text={t.result.text} solutions={t.result.solutions} picked={solution?.problemId === t.result.solutions.problemId ? solution.id : 0} onPick={(id) => onSolution?.(id ? { problemId: t.result!.solutions!.problemId, id } : null)} />
+                  <SolutionsTurn key={chatId} text={t.result.text} solutions={t.result.solutions} picked={solution?.problemId === t.result.solutions.problemId ? solution.id : 0} onPick={(id) => onSolution?.(id ? { problemId: t.result!.solutions!.problemId, id } : null)} onAsk={(q) => void ask(q)} />
                   <Feedback />
                 </div>
               )}

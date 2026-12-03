@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useState, type ReactNode, type RefObject } from 'react'
 import { CategoryMatch } from '@/components/CategoryMatch'
 import { NOTICE, Stamp, day } from '@/components/HistoryNotice'
@@ -81,6 +82,7 @@ export function HistoryColumn({ openAtStart, above, category, status, detail, op
                 </div>
               ))}
             </dl>
+            <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => window.dispatchEvent(new CustomEvent('civic:ask', { detail: `About report ${i.reference}: ` }))}>Ask about this</Button> {/* the report seeds the agent's message box (owner, 2026-12-02); the agent still answers about the open recurrence, so nothing is sent */}
           </div>}
         </Collapse>
       </li>
@@ -139,7 +141,7 @@ export function HistoryColumn({ openAtStart, above, category, status, detail, op
     <>
       {!sectioned && <ToolsWindowHeader title={PANEL_TITLE.history} onHide={onHide} />}
       {sectioned
-        ? <SidebarSections onHide={onHide} openAtStart={openAtStart} sections={[...above!, { id: 'history', title: PANEL_TITLE.history, icon: 'history', body: history, reveal: openReportId, viewportRef: viewport }]} />
+        ? <SidebarSections onHide={onHide} openAtStart={openAtStart} sections={[...above!, { id: 'history', title: PANEL_TITLE.history, icon: 'history', body: history, reveal: openReportId ?? detail?.events.findLast((e) => e.kind === 'case_sent')?.created_at ?? null /* a sent case opens History, so its entry is seen (owner, 2026-12-02) */, viewportRef: viewport }]} />
         : <ScrollArea viewportRef={viewport} className="min-h-0 flex-1" viewportClassName="max-desk:max-h-[40svh] [&>div]:!block">{history}</ScrollArea>}
     </>
   )

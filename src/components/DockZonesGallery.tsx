@@ -79,7 +79,7 @@ function Layout({ zones }: { zones: Zone[] }) {
           const { title, Icon, shapes } = MODULES[t]
           return (
             <Dragger key={t} onStart={start(t)} className="flex flex-col gap-0.5 rounded-sm px-1 py-1.5 hover:bg-(--neutral-800)">
-              <span className="flex items-center gap-2 text-body-sm"><DotsSixVertical className="size-3.5 text-(--neutral-300)" aria-hidden /><Icon weight="regular" className="size-4 text-(--neutral-200)" aria-hidden />{title}</span>
+              <span className="flex items-center gap-2 text-body-sm"><DotsSixVertical className="size-4 text-(--neutral-300)" aria-hidden /><Icon weight="regular" className="size-4 text-(--neutral-200)" aria-hidden />{title}</span>
               <span className="pl-9 text-meta text-muted-foreground">{[...shapes].sort((a, b) => RATIO[a] - RATIO[b]).join(' · ')}</span>
             </Dragger>
           )

@@ -99,7 +99,7 @@ export function FiltersPanel({
           <Fieldset title="Recurrence status">
             {PROBLEM_STATUSES.map((s) => (
               <Check key={s} checked={filters.problemStatuses.includes(s)} disabled={!problemCounts?.[s] && !filters.problemStatuses.includes(s)} hint={String(problemCounts?.[s] ?? 0)} onChange={(on) => set({ problemStatuses: toggle(filters.problemStatuses, s, on) })}>
-                <Warning weight="fill" className="size-4.5 shrink-0" style={{ color: `var(${PROBLEM_STATUS[s].token})` }} aria-hidden /> {/* the recurrence's warning triangle in its status color, as in the old status chip and on the map */}
+                <Warning weight="fill" className="fill-stroke size-4 shrink-0" style={{ color: `var(${PROBLEM_STATUS[s].token})` }} aria-hidden /> {/* the recurrence's warning triangle in its status color, as in the old status chip and on the map */}
                 {PROBLEM_STATUS[s].label}
               </Check>
             ))}
@@ -109,7 +109,7 @@ export function FiltersPanel({
           <Fieldset title="Incident status">
             {(Object.keys(GROUPS) as Group[]).map((g) => (
               <Check key={g} checked={filters.statuses.includes(g)} disabled={!counts[g] && !filters.statuses.includes(g)} hint={String(counts[g])} onChange={(on) => set({ statuses: toggle(filters.statuses, g, on) })}>
-                <span className="block size-3 shrink-0 rounded-full" style={{ background: `var(${GROUPS[g].swatch})` }} aria-hidden />
+                <span className="grid size-4 shrink-0 place-items-center" aria-hidden><span className="size-2 rounded-full" style={{ background: `var(${GROUPS[g].swatch})` }} /></span> {/* same 8 px dot in a 16 px slot as the sidebar's incident rows */}
                 {GROUPS[g].label}
               </Check>
             ))}

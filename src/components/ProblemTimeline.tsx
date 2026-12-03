@@ -63,7 +63,7 @@ export function ProblemTimeline({ detail, status, onSelectIncident, onPick }: { 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted-foreground" aria-hidden>
         {tl.lanes.map((l) => (
           <li key={l.lane} className="flex items-center gap-2">
-            {l.lane === 'intervention' ? <Warning weight="fill" className="size-4 shrink-0" style={{ color: statusColor }} aria-hidden /> : <span className={`size-2 shrink-0 ${l.lane === 'event' ? '' : 'rounded-full'}`} style={{ background: MARK[l.lane] }} />}
+            {l.lane === 'intervention' ? <Warning weight="fill" className="fill-stroke size-4 shrink-0" style={{ color: statusColor }} aria-hidden /> : <span className={`size-2 shrink-0 ${l.lane === 'event' ? '' : 'rounded-full'}`} style={{ background: MARK[l.lane] }} />}
             {l.label}
             <span className="text-meta-medium tabular-nums text-foreground">{inLane(l.lane).length}</span>
             {l.lane === 'report' && inLane('report').some((p) => p.proposed) && ' (hollow: needs review)'}
@@ -83,7 +83,7 @@ export function ProblemTimeline({ detail, status, onSelectIncident, onPick }: { 
               <ChartTooltip cursor={false} content={({ active, payload }) => (active && payload?.length ? <div className="max-w-[320px] rounded-lg border border-(--neutral-700) bg-background px-2.5 py-1.5 text-meta text-foreground shadow-xl">{(payload[0].payload as TimelinePoint).text}</div> : null)} />
               <Scatter isAnimationActive={false} data={inLane('occurrence')} zAxisId="reports" shape={dot(MARK.occurrence)} onClick={hit} />
               <Scatter isAnimationActive={false} data={inLane('report')} zAxisId="mark" shape={dot(MARK.report)} onClick={hit} />
-              <Scatter isAnimationActive={false} data={inLane('intervention')} zAxisId="mark" shape={({ cx = 0, cy = 0 }: ShapeProps) => <Warning x={cx - 8} y={cy - 8} width={16} height={16} weight="fill" color={statusColor} className="cursor-pointer" />} onClick={hit} />
+              <Scatter isAnimationActive={false} data={inLane('intervention')} zAxisId="mark" shape={({ cx = 0, cy = 0 }: ShapeProps) => <Warning x={cx - 8} y={cy - 8} width={16} height={16} weight="fill" color={statusColor} className="fill-stroke cursor-pointer" />} onClick={hit} />
               <Scatter isAnimationActive={false} data={inLane('event')} zAxisId="mark" fill={MARK.event} shape="square" onClick={hit} />
             </ScatterChart>
           </ChartContainer>

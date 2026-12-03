@@ -92,7 +92,7 @@ export function Content({ type, shape, c }: { type: ModuleType; shape: Shape; c:
 
 const Item = ({ label, on, pick }: { label: string; on: boolean; pick: () => void }) => (
   <Button role="menuitemradio" aria-checked={on} variant="ghost" className="h-8 w-full justify-start gap-2 px-2 text-body-sm hover:bg-(--neutral-800)" onClick={pick}>
-    <span className="flex size-4 items-center justify-center">{on && <Check className="size-3.5" aria-hidden />}</span>
+    <span className="flex size-4 items-center justify-center">{on && <Check className="size-4" aria-hidden />}</span>
     {label}
   </Button>
 )
@@ -191,10 +191,10 @@ export function ModulesGallery() {
             const { title, Icon } = MODULES[t]
             return (
               <Dragger key={t} onStart={start(t)} className="flex items-center gap-2 rounded-sm px-1 py-1.5 hover:bg-(--neutral-800)">
-                <DotsSixVertical className="size-3.5 text-(--neutral-300)" aria-hidden />
+                <DotsSixVertical className="size-4 text-(--neutral-300)" aria-hidden />
                 <Icon weight="regular" className="size-4 text-(--neutral-200)" aria-hidden />
                 <span className="flex-1 truncate text-body-sm">{title}</span>
-                {saved.includes(t) && <BookmarkSimple weight="fill" className="size-3.5 text-(--neutral-200)" aria-label="Saved" />}
+                {saved.includes(t) && <BookmarkSimple weight="fill" className="size-4 text-(--neutral-200)" aria-label="Saved" />}
               </Dragger>
             )
           })}
@@ -219,7 +219,7 @@ export function ModulesGallery() {
               <p className="text-meta text-muted-foreground">Numbers come from the database. The data is synthetic.</p>
               {offer === 'offer' && (
                 <div className="flex flex-col gap-2 rounded-sm border border-(--neutral-500) p-3">
-                  <p className="flex items-start gap-2 text-body-sm-medium"><Sparkle weight="fill" className="mt-0.5 size-4 shrink-0 text-(--indigo-200)" aria-hidden />Draw a {offered === '4:2' ? 'wide ' : ''}timeline of these occurrences?</p>
+                  <p className="flex items-start gap-2 text-body-sm-medium"><Sparkle weight="fill" className="fill-stroke mt-0.5 size-4 shrink-0 text-(--indigo-200)" aria-hidden />Draw a {offered === '4:2' ? 'wide ' : ''}timeline of these occurrences?</p>
                   <p className="text-meta text-muted-foreground">{offered === '4:2' ? 'Many reports, so it reads best in the wide strip along the bottom (4:2).' : 'A short history fits the 4:3 zone.'}</p>
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => setOffer('preview')}>Yes</Button>
@@ -236,7 +236,7 @@ export function ModulesGallery() {
                     <span className="text-meta text-muted-foreground">suggested {offered}</span>
                   </Dragger>
                   <Content type="timeline" shape={offered} c={CASES[1]} />
-                  <Button size="sm" variant="secondary" className="gap-1" onClick={() => place(ZONES.find((z) => z.id === suggested('timeline', offered))!, 'timeline')}><Plus className="size-3.5" />Add to side panel</Button>
+                  <Button size="sm" variant="secondary" className="gap-1" onClick={() => place(ZONES.find((z) => z.id === suggested('timeline', offered))!, 'timeline')}><Plus className="size-4" />Add to side panel</Button>
                   <p className="text-meta text-muted-foreground">Drag it to a lit zone, or press the button (it goes to the suggested one).</p>
                 </div>
               )}
