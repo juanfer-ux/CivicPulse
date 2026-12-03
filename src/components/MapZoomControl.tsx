@@ -19,10 +19,10 @@ export interface ZoomableMap {
 /** How far the map tilts when the tilt button is pressed (MapLibre's own limit is 60). */
 const TILT = 55
 
-const BTN = 'grid h-[30px] w-full place-items-center text-(--neutral-200) hover:bg-(--neutral-400) active:bg-(--neutral-600) focus-visible:shadow-[inset_0_0_0_1.5px_var(--foreground)] disabled:opacity-50 disabled:hover:bg-transparent outline-none'
+const BTN = 'group grid h-[30px] w-full place-items-center text-(--neutral-300) hover:bg-(--neutral-400) active:bg-(--neutral-600) focus-visible:shadow-[inset_0_0_0_1.5px_var(--foreground)] disabled:text-(--neutral-400) disabled:hover:bg-transparent outline-none'
 /* Icons are 20 px, regular (owner, 2026-11-28, a try: 14 looked crackled on a 1x screen and 16 was not enough). The button is 30 px high and the group's inside 34 px wide, so the icon sits on whole pixels. */
 /** The plus and minus are typed characters in Figma, not icons. */
-const GLYPH = 'text-[18px] leading-[25px] font-semibold text-(--primary)'
+const GLYPH = 'text-[18px] leading-[25px] font-semibold text-(--primary) group-disabled:text-(--fg-tertiary)'
 
 /**
  * The map's zoom control, like Google's (owner, 2026-11-07): a button that goes back to the default view, then plus, a vertical slider and minus.

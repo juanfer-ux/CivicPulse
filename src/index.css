@@ -369,7 +369,7 @@
   --green-200: #CEF3DA;
   --green-100: #E7FEEE;
   /* Brand colors (owner, 2026-11-02; Figma brand-primary and brand-secondary): the primary button's background, and its hover. Not aliases of other colors. */
-  --brand-primary: #D9D9DE; /* Figma (2026-11-12); it was #E3E3E7 */
+  --brand-primary: #D6D6DC; /* Figma (2026-12-03); #D9D9DE from 2026-11-12, #E3E3E7 before */
   --brand-secondary: #87DBC7;
 
   /* Usage names the components use, each pointing at one of the 57 colors. */
@@ -524,8 +524,8 @@ svg[viewBox='0 0 256 256']:not(.fill-stroke) path { stroke: currentColor; stroke
 @media (min-width: 90rem) { .map-col[data-rp] .map-zoom { right: calc(var(--col-right) + var(--case-right) - var(--filters-push, 0px)); } } /* a recurrence is open (owner, 2026-11-09): the history column is flush right and the zoom control sits inside the map, left of it */ /* the modules' right column (decision 0049) sits left of the zoom control */
 @media (min-width: 90rem) { [data-history] .map-zoom { bottom: calc(77px + 384px); } }
 .zoom-slider { appearance: none; -webkit-appearance: none; writing-mode: vertical-lr; direction: rtl; width: 34px; height: 100%; margin: 0; background: transparent; cursor: pointer; }
-.zoom-slider::-webkit-slider-runnable-track { width: 2px; border-radius: 1px; background: var(--neutral-300); }
-.zoom-slider::-moz-range-track { width: 2px; border-radius: 1px; background: var(--neutral-300); }
+.zoom-slider::-webkit-slider-runnable-track { width: 2px; border-radius: 1px; background: var(--neutral-400); }
+.zoom-slider::-moz-range-track { width: 2px; border-radius: 1px; background: var(--neutral-400); }
 .zoom-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 6px; margin-left: -7px; border-radius: 2px; background: var(--neutral-100); }
 .zoom-slider::-moz-range-thumb { width: 16px; height: 6px; border: 0; border-radius: 2px; background: var(--neutral-100); }
 .zoom-slider:focus-visible { outline: 1.5px solid var(--foreground); outline-offset: -1px; }
