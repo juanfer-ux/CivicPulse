@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
 import { DotsSixVertical, List, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-import { COLUMN_MIN_H, COLUMN_NATURAL_H, MODULES, OVERVIEW_W, dockedIn, fitsArea, shapeFor, suggestedArea, type Area, type Placed, HISTORY_W, homeModules, PANEL_TITLE } from '@/lib/modules'
+import { COLUMN_MIN_H, COLUMN_NATURAL_H, MODULES, OVERVIEW_W, dockedIn, fitsArea, shapeFor, suggestedArea, type Area, type Placed, HISTORY_W, homeModules, PANEL_TITLE, viewOfModule } from '@/lib/modules'
 import type { Incident } from '@/lib/incidents'
 import type { ProblemDetailData, ProblemRow } from '@/lib/problems'
 import { useModules } from '@/components/modules/ModulesProvider'
@@ -59,7 +59,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
             <p className="grid h-full place-items-center text-center text-meta text-muted-foreground">{m.type === 'numbers' ? 'Open a recurrence or an incident to fill this module.' : 'Open a recurrence to fill this module.'}</p>
           ) : (
             <Suspense fallback={<p className="text-meta text-muted-foreground">Loading…</p>}>
-              {m.type === 'numbers' ? <NumbersModule problem={problem} incident={incident} shape={shapeFor(area)} /> : problem && <TimelineModule problem={problem} openDetail={problem.id === openProblemId ? openDetail : null} />}
+              {m.type === 'numbers' ? <NumbersModule problem={problem} incident={incident} shape={shapeFor(area)} /> : problem && <TimelineModule problem={problem} openDetail={problem.id === openProblemId ? openDetail : null} view={viewOfModule(m.type)!} />}
             </Suspense>
           )}
         </div>
@@ -108,7 +108,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
       )}
       {sidebar}
       {bottom.length > 0 && (
-        <div data-col="bottom" data-float="" className="pointer-events-none absolute bottom-0 z-20 hidden gap-1.5 py-1.5 desk:flex" style={{ left: 'var(--col-left)', right: 'var(--col-right)', height: 'var(--strip-h)' }}>
+        <div data-col="bottom" data-float="" className="pointer-events-none absolute bottom-0 z-20 hidden gap-1.5 pb-1.5 desk:flex" style={{ left: 'var(--col-left)', right: 'var(--col-right)', height: 'var(--strip-h)' }}>
           {bottom.map((m) => card(m, 'bottom'))}
         </div>
       )}

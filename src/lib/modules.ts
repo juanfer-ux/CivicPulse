@@ -3,16 +3,21 @@
  *
  * How an area lays its modules out (owner's drawing, 2026-11-09): the bottom strip divides its width equally (one module fills it, two share it 50 / 50); a column keeps each module at its natural height and, when they do not fit, the modules already there shrink to make room (the right column also holds the recurrence's history, which shrinks first).
  */
-export type ModuleType = 'timeline' | 'numbers'
+import { TIMELINE_CHOICES, type TimelineView } from '@/lib/timelineViews'
+
+/** Each chart the agent draws is its own module (owner, 2026-12-04), so any of them can be added, whatever else was. */
+export type ModuleType = 'numbers' | `timeline-${TimelineView}`
+export const timelineModule = (view: TimelineView): ModuleType => `timeline-${view}`
+export const viewOfModule = (type: ModuleType): TimelineView | null => (type.startsWith('timeline-') ? (type.slice(9) as TimelineView) : null)
 export type Area = 'left' | 'right' | 'bottom'
 export type Shape = '4:4' | '4:3' | '4:2'
 
 /** Which areas a module can dock in (first choice first) and what it shows. */
 /** `about`: the timeline is for a recurrence only; the numbers are for a recurrence or an incident (owner, 2026-11-15). */
-export const MODULES: Record<ModuleType, { title: string; areas: Area[]; about: 'recurrence' | 'any' }> = {
-  timeline: { title: 'Recurrence timeline', areas: ['bottom', 'right', 'left'], about: 'recurrence' },
+export const MODULES = {
+  ...Object.fromEntries(TIMELINE_CHOICES.map((c) => [timelineModule(c.view), { title: c.title, areas: ['bottom', 'right', 'left'], about: 'recurrence' }])),
   numbers: { title: 'Numbers', areas: ['right', 'left', 'bottom'], about: 'any' },
-}
+} as Record<ModuleType, { title: string; areas: Area[]; about: 'recurrence' | 'any' }>
 
 /** The right sidebar's two columns: History, and AI modules beside it when its button opens it (owner, 2026-11-28). */
 export type PanelId = 'history' | 'modules'

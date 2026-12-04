@@ -4,7 +4,7 @@ import { ModulesProvider, useModules } from '@/components/modules/ModulesProvide
 import { AddToModules } from '@/components/AddToModules'
 
 const Open = () => <output>{String(useModules().sidebarOpen)}</output>
-const View = () => <output data-testid="view">{useModules().timelineView}</output>
+const Saved = () => <output data-testid="saved">{useModules().saved.join()}</output>
 
 describe('Add to my AI modules', () => {
   afterEach(cleanup)
@@ -30,10 +30,12 @@ describe('Add to my AI modules', () => {
     fireEvent.click(screen.getByText('leave'))
     expect(screen.getByText('false')).toBeTruthy()
   })
-  it('remembers which chart was added, for the module to draw', () => {
-    render(<ModulesProvider conversation={1}><AddToModules view="calendar" /><View /></ModulesProvider>)
-    expect(screen.getByTestId('view').textContent).toBe('vehicles')
-    fireEvent.click(screen.getByRole('button', { name: 'Add to my AI modules' }))
-    expect(screen.getByTestId('view').textContent).toBe('calendar')
+  it('adds every chart as its own module, whatever was added before', () => {
+    render(<ModulesProvider conversation={1}><AddToModules view="time" /><AddToModules view="vehicles" /><Saved /></ModulesProvider>)
+    const [time, vehicles] = screen.getAllByRole('button', { name: 'Add to my AI modules' })
+    fireEvent.click(time)
+    expect(screen.getByTestId('saved').textContent).toBe('timeline-time')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add to my AI modules' }).find((b) => b !== time && b.getAttribute('aria-disabled') !== 'true') ?? vehicles)
+    expect(screen.getByTestId('saved').textContent).toBe('timeline-time,timeline-vehicles')
   })
 })

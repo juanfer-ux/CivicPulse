@@ -5,36 +5,36 @@ import { dockedIn, homeModules, COLUMN_PUSH, MAX_PER_AREA, canDock, fitsArea, in
 describe('modules', () => {
   it('lights only the areas a module supports and suggests its first choice', () => {
     expect(['left', 'right', 'bottom'].filter((a) => fitsArea('numbers', a as never))).toEqual(['left', 'right', 'bottom'])
-    expect(['left', 'right', 'bottom'].filter((a) => fitsArea('timeline', a as never))).toEqual(['left', 'right', 'bottom'])
-    expect(suggestedArea('timeline')).toBe('bottom') // the wide strip
+    expect(['left', 'right', 'bottom'].filter((a) => fitsArea('timeline-calendar', a as never))).toEqual(['left', 'right', 'bottom'])
+    expect(suggestedArea('timeline-calendar')).toBe('bottom') // the wide strip
     expect(suggestedArea('numbers')).toBe('right')
     expect([shapeFor('bottom'), shapeFor('left'), shapeFor('right')]).toEqual(['4:2', '4:3', '4:3'])
   })
 
   it('docks into a fitting area and moves a module that was docked elsewhere', () => {
     let list: Placed[] = []
-    list = place(list, 'bottom', 'timeline', 'pr1')
+    list = place(list, 'bottom', 'timeline-calendar', 'pr1')
     list = place(list, 'right', 'numbers', 'pr1')
     expect(list.map((p) => p.area)).toEqual(['bottom', 'right'])
-    list = place(list, 'left', 'timeline', 'pr1') // the timeline moves to the left column
-    expect(list.map((p) => `${p.type}:${p.area}`)).toEqual(['numbers:right', 'timeline:left'])
+    list = place(list, 'left', 'timeline-calendar', 'pr1') // the timeline moves to the left column
+    expect(list.map((p) => `${p.type}:${p.area}`)).toEqual(['numbers:right', 'timeline-calendar:left'])
     expect(place(list, 'bottom', 'numbers', null).map((p) => p.area)).toEqual(['left', 'bottom']) // both share the strip
   })
 
   it('keeps at most MAX_PER_AREA modules in an area and drops the oldest', () => {
-    const types = ['timeline', 'numbers'] as const
+    const types = ['timeline-calendar', 'numbers'] as const
     expect(MAX_PER_AREA).toBeGreaterThanOrEqual(types.length)
-    let list: Placed[] = [{ area: 'right', type: 'numbers', target: null, pos: 1 }, { area: 'right', type: 'timeline', target: null, pos: 2 }]
+    let list: Placed[] = [{ area: 'right', type: 'numbers', target: null, pos: 1 }, { area: 'right', type: 'timeline-calendar', target: null, pos: 2 }]
     // fill past the cap with extra copies of the rule (a module type appears once, so the cap is tested on the helper directly)
-    list = [...list, { area: 'right', type: 'numbers', target: 'a', pos: 3 }, { area: 'right', type: 'timeline', target: 'b', pos: 4 }]
+    list = [...list, { area: 'right', type: 'numbers', target: 'a', pos: 3 }, { area: 'right', type: 'timeline-calendar', target: 'b', pos: 4 }]
     const next = place(list, 'right', 'numbers', 'c')
     expect(inArea(next, 'right', true, null).length).toBeLessThanOrEqual(MAX_PER_AREA)
   })
 
   it('refuses a recurrence module while an incident is open', () => {
-    expect(canDock('timeline', 'incident')).toBe(false)
-    expect(canDock('timeline', 'recurrence')).toBe(true)
-    expect(canDock('timeline', null)).toBe(true)
+    expect(canDock('timeline-calendar', 'incident')).toBe(false)
+    expect(canDock('timeline-calendar', 'recurrence')).toBe(true)
+    expect(canDock('timeline-calendar', null)).toBe(true)
   })
 
   it('follows the open case or stays with the one it was placed on', () => {
@@ -53,7 +53,7 @@ describe('modules', () => {
     const above = insertPos([mod, history], 300) // between the module and the history
     expect(above > -1 && above < 0).toBe(true)
     expect(insertPos([], 50)).toBe(1)
-    expect(inArea(place(place([], 'right', 'numbers', null, -1), 'right', 'timeline', null, 2), 'right', true, null).map((p) => p.type)).toEqual(['numbers', 'timeline']) // ordered by pos
+    expect(inArea(place(place([], 'right', 'numbers', null, -1), 'right', 'timeline-calendar', null, 2), 'right', true, null).map((p) => p.type)).toEqual(['numbers', 'timeline-calendar']) // ordered by pos
   })
 
   it('pushes the map content aside only while no recurrence is open', () => {
@@ -76,14 +76,14 @@ describe('History column width', () => {
 describe('the right sidebar', () => {
   it('keeps the added modules at home until one is dragged to the left or the bottom', () => {
     expect(homeModules('recurrence', [], true, 'p1', [])).toEqual(['numbers']) // the timeline only once added
-    expect(homeModules('recurrence', [], true, 'p1', ['timeline'])).toEqual(['timeline', 'numbers'])
-    expect(homeModules('recurrence', [{ type: 'timeline', area: 'bottom', target: 'p1', pos: 1 }], true, 'p1', ['timeline'])).toEqual(['numbers'])
-    expect(homeModules('incident', [], true, 'i1', ['timeline'])).toEqual(['numbers'])
+    expect(homeModules('recurrence', [], true, 'p1', ['timeline-calendar'])).toEqual(['timeline-calendar', 'numbers'])
+    expect(homeModules('recurrence', [{ type: 'timeline-calendar', area: 'bottom', target: 'p1', pos: 1 }], true, 'p1', ['timeline-calendar'])).toEqual(['numbers'])
+    expect(homeModules('incident', [], true, 'i1', ['timeline-calendar'])).toEqual(['numbers'])
   })
   it('hides a timeline left on the map while an incident is open, and brings it back on a recurrence', () => {
-    const left: Placed[] = [{ type: 'timeline', area: 'left', target: 'p1', pos: 1 }, { type: 'numbers', area: 'left', target: 'p1', pos: 2 }]
+    const left: Placed[] = [{ type: 'timeline-calendar', area: 'left', target: 'p1', pos: 1 }, { type: 'numbers', area: 'left', target: 'p1', pos: 2 }]
     expect(dockedIn('incident', left, 'left', true, null).map((p) => p.type)).toEqual(['numbers'])
-    expect(dockedIn('recurrence', left, 'left', true, 'p1').map((p) => p.type)).toEqual(['timeline', 'numbers'])
+    expect(dockedIn('recurrence', left, 'left', true, 'p1').map((p) => p.type)).toEqual(['timeline-calendar', 'numbers'])
     expect(dockedIn(null, left, 'left', true, null)).toEqual([])
   })
 })

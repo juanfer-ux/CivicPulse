@@ -3,6 +3,7 @@ import { useModules } from '@/components/modules/ModulesProvider'
 import { TimelineViewChart } from '@/components/TimelineViews'
 import { AddToModules } from '@/components/AddToModules'
 import type { Answer } from '@/lib/agent'
+import { timelineModule } from '@/lib/modules'
 import { TIMELINE_CHOICES } from '@/lib/timelineViews'
 import { useProblemDetail } from '@/lib/useProblemDetail'
 
@@ -30,7 +31,7 @@ export function TimelineAnswer({ result, onAsk }: { result: Answer; onAsk?: (que
 /** The answer charts' box, at the whole width of the conversation column: a time axis needs it (the other charts stop at --chart-max-w). "Add to my AI modules" shows when the pointer is on the chart or the keyboard reaches it, and always on touch (owner's try, 2026-11-30). */
 function Chart({ problemId, status, view }: NonNullable<Answer['timeline']>) {
   const detail = useProblemDetail(problemId)
-  const added = useModules().saved.includes('timeline') // an added chart keeps its confirmation in view
+  const added = useModules().saved.includes(timelineModule(view)) // an added chart keeps its confirmation in view
   return (
     <figure className="group flex w-full flex-col gap-2 rounded-lg border border-(--neutral-700) bg-(--neutral-900) p-[15px]">
       <figcaption className="flex min-h-8 items-center justify-between gap-3">
