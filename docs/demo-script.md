@@ -24,7 +24,7 @@
 | 8 | Type `Do you have any recommendations for solving this for good?` | The thinking steps, the AI note, three options with their efficacy. | 6 s | "Three ways to end it." |
 | 9 | Click **2 · Posts so cars cannot park**. | The card opens (pros, cons, what to check); the posts are drawn along the street. | 6 s | "I can see it before deciding." |
 | 10 | Click **Create case**. | "Preparing the case", then the draft marked "Draft, not sent". | 5 s | "The agent drafts; it sends nothing." |
-| 11 | **Claude stops and asks the owner.** On a yes: **Approve and send** (one click, no second confirmation). | "Sending (simulated)", **Sent (simulated)** and a notice on the map. | 5 s | "A person decides." |
+| 11 | **Claude stops and asks the owner.** On a yes: **Approve and send** (one click, no second confirmation). | "Sending (simulated)" with a progress bar and **Undo** for 5 s, then **Sent (simulated)** and a notice on the map ("Sent by {name} to …"). | 5 s | "A person decides." |
 | 12 | Click **View in History** in the notice. | History is back, with **Case Sent**. | 5 s | "It is on the record." |
 | 13 | Type `When do parking obstruction incidents occur most frequently in La Candelaria?` | The recurrence closes and the question and its answer open as a **new investigation**: a chart by time of day, with its incidents on the map. | 6 s | "Back to the whole locality." |
 | 14 | Type `Which parking obstruction recurrences need the most attention?` | A ranked list of recurrences under the chart; their incidents on the map. | 6 s | "And where to go next." |
