@@ -83,6 +83,7 @@ type Plan = { category: string | null } & (
   | { kind: 'recurring'; days: number | null }
   | { kind: 'candidates' }
   | { kind: 'attention' }
+  | { kind: 'summary' }
   | { kind: 'timeline'; view: TimelineView | null }
   | { kind: 'nearby' }
   | { kind: 'causes' }
@@ -148,11 +149,13 @@ export function plan(question: string, localities: Locality[]): Plan | null {
   if (/\bnearby (places|shops|stores|businesses|schools|things)\b/.test(q)) return { kind: 'nearby', category }
   if (/\battention\b/.test(q) && /\brecurr\w*/.test(q)) return { kind: 'attention', category }
   // What the person is trying to find out about the open recurrence's history (owner, 2026-11-30): each has its own view. Narrow on purpose, so area questions keep going to the investigations.
+  // The first question about a recurrence (owner, 2026-12-04): a spoken summary only, no chart; the timeline comes with the next question.
+  if (/\bwalk me through\b|\bbeen happening here\b/.test(q)) return { kind: 'summary', category }
   const view: TimelineView | null = /\bsame (vehicle|car|plate)\b|\bplates?\b|\bby vehicle\b/.test(q) ? 'vehicles'
     : /\bpatrols?\b|\btime of day\b/.test(q) ? 'time'
     : /\bhow often\b|\bcalendar\b|\bwhich (week)?days\b/.test(q) ? 'calendar'
     : null
-  if (view || /\b(timeline|been happening here|different way|another way|see (the )?occurrences|chart (of )?(the )?occurrences)\b/.test(q)) return { kind: 'timeline', view, category }
+  if (view || /\b(timeline|different way|another way|see (the )?occurrences|chart (of )?(the )?occurrences)\b/.test(q)) return { kind: 'timeline', view, category }
   if (/\b(tomorrow|tonight|next (shift|evening)|deserve\w*|recommend\w*|prioriti\w+)\b/.test(q)) return { kind: 'candidates', category }
   if (/\b(recurr\w*|repeat\w*|same (place|location))\b|which locations/.test(q)) return { kind: 'recurring', days, category }
   if (/\b(increase\w*|decrease\w*|chang\w+|trend\w*|compar\w+|versus|vs)\b/.test(q)) {
@@ -263,24 +266,24 @@ async function attention(category: string | null): Promise<Answer> {
 }
 
 /** The history of the open recurrence (owner, 2026-11-30): it draws a view straight away, never a menu first. Asked in general it is the calendar (how often, on which days) and the others are offered in a sentence. Dumping reports carry no plate, so that view is not offered for them. */
-async function timelineAnswer(recurrenceId: string | null, asked: TimelineView | null): Promise<Answer> {
+async function timelineAnswer(recurrenceId: string | null, asked: TimelineView | null, summary = false): Promise<Answer> {
   const view = asked ?? 'calendar'
   if (!recurrenceId) {
     return { text: 'Pick a recurrence first: open one on the map or from the list, then ask again and I can show its occurrences as a timeline.', bars: [], evidence: [], limitations: ['I do not guess: without an open recurrence there is no history to draw.'], highlightIds: [] }
   }
   const r = (await fetchProblems()).find((x) => x.id === recurrenceId)
   if (!r) return { text: 'I cannot find that recurrence in your scope.', bars: [], evidence: [], limitations: [], highlightIds: [] }
-  const choices = TIMELINE_CHOICES.map((c) => c.view).filter((v) => v !== view && !(v === 'vehicles' && r.category === 'illegal_dumping'))
+  const choices = summary ? undefined : TIMELINE_CHOICES.map((c) => c.view).filter((v) => v !== view && !(v === 'vehicles' && r.category === 'illegal_dumping'))
   const noPlates = view === 'vehicles' && r.category === 'illegal_dumping'
   const data = timelineData(await fetchProblemDetail(r.id), (code) => code)
-  const text = noPlates ? 'This recurrence has no plates to compare: dumping reports do not carry one.' : timelineTalk(view, data)
+  const text = noPlates ? 'This recurrence has no plates to compare: dumping reports do not carry one.' : summary || asked ? timelineTalk(view, data) : `Yes. Here is the same history on a calendar: the days with reports, and the actions along the line.` // a general "can I see it as a timeline?" gets the chart with a short lead; the counts were said by the summary
   return {
     text,
     bars: [],
     evidence: [{ tool: 'recurrence history (occurrences, reports, interventions)', scope: r.reference, period: r.first_seen && r.last_seen ? `${date(r.first_seen)} to ${date(r.last_seen)}` : 'all available data', incidentCount: r.reports_n, references: [r.reference] }],
     limitations: ['The history only shows what is recorded; a gap between occurrences does not mean the problem is solved.', SYNTHETIC],
     highlightIds: [],
-    timeline: noPlates ? undefined : { problemId: r.id, status: r.status, view },
+    timeline: noPlates || summary ? undefined : { problemId: r.id, status: r.status, view },
     choices,
   }
 }
@@ -398,6 +401,7 @@ export async function answer(question: string, localities: Locality[], ctx: AskC
   const p = plan(question, localities)
   if (!p) return unsupported()
   if (p.kind === 'attention') return withCategory(await attention(p.category), p.category)
+  if (p.kind === 'summary') return timelineAnswer(ctx.recurrenceId ?? null, null, true)
   if (p.kind === 'timeline') return timelineAnswer(ctx.recurrenceId ?? null, p.view)
   if (p.kind === 'nearby') return nearbyAnswer(ctx.recurrenceId ?? null)
   if (p.kind === 'causes') return causesAnswer(ctx.recurrenceId ?? null)

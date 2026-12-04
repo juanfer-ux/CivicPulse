@@ -66,15 +66,16 @@ The next question shows as a button above the composer (`lib/demoScript.ts`); **
 
 | Step | Question | What to show |
 |---|---|---|
-| 1 | Can you walk me through what’s been happening here? | A spoken summary and the **calendar** straight away; the other views as links (**check whether the same vehicle comes back**: one lane per vehicle). Point at a day, click it, click an action: the map follows (2026-12-01) |
-| 2 | What is around this recurrence? | The nearest places, on the map at once |
-| 3 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing, joined to the recurrence on the map |
-| 4 | Do you have any recommendations for solving this for good? | The thinking steps, three options; tap one to draw it, then create the case and send it (simulated) |
-| 5 | When do parking obstruction incidents occur most frequently in La Candelaria? | The day's chart; the recurrence closes, the question and answer open as a new investigation, and the map shows the locality (2026-12-01) |
-| 6 | Which parking obstruction recurrences need the most attention? | The ranked list |
+| 1 | Can you walk me through what’s been happening here? | **A spoken summary only, no chart** (owner, 2026-12-04): “This recurrence has been reported 14 times, on 6 different days over 11 weeks. …”, with what came after the first action |
+| 2 | Is there a way I can see that information in a timeline? | The **calendar** with a short lead (“Yes. Here is the same history on a calendar …”); the other views as links (**check whether the same vehicle comes back**: one lane per vehicle). Point at a day, click it, click an action: the map follows (2026-12-01) |
+| 3 | What is around this recurrence? | The nearest places, on the map at once |
+| 4 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing, joined to the recurrence on the map |
+| 5 | Do you have any recommendations for solving this for good? | The thinking steps, three options; tap one to draw it, then create the case and send it (simulated) |
+| 6 | When do parking obstruction incidents occur most frequently in La Candelaria? | The day's chart; the recurrence closes, the question and answer open as a new investigation, and the map shows the locality (2026-12-01) |
+| 7 | Which parking obstruction recurrences need the most attention? | The ranked list |
 
 ### 🕰️ The history of a recurrence: ask the goal first (owner, 2026-11-30)
-A general question about the history (“Can you walk me through what’s been happening here?”, or “show me a timeline”) **draws the calendar straight away** (owner, 2026-11-30, option C; a question with three rows before). **It reads as a conversation, not a chatbot menu:** the words above the chart say what it shows (`timelineTalk` in `lib/timelineViews.ts`; counted by code, a guess marked “suggests”), the other views are offered as links in a sentence (“If it helps, I can also …”), and **Add to my AI modules** sits in the chart's title row, shown on pointer or keyboard focus (always on touch).
+**Two questions, not one (owner, 2026-12-04):** “Can you walk me through what’s been happening here?” (kind `summary`) is answered **in words only** (the calendar's own counts, `timelineTalk`), with no chart; the next one, “Is there a way I can see that information in a timeline?” (or “show me a timeline”), **draws the calendar**, with a short lead and the other views as links. Before 2026-12-04 the first question drew the calendar at once. A general question about the history **draws the calendar straight away** (owner, 2026-11-30, option C; a question with three rows before). **It reads as a conversation, not a chatbot menu:** the words above the chart say what it shows (`timelineTalk` in `lib/timelineViews.ts`; counted by code, a guess marked “suggests”), the other views are offered as links in a sentence (“If it helps, I can also …”), and **Add to my AI modules** sits in the chart's title row, shown on pointer or keyboard focus (always on touch).
 
 | The person asks | View | Words the planner recognizes |
 |---|---|---|

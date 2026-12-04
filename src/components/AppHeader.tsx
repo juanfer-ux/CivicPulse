@@ -10,7 +10,7 @@ import { setRailSlot } from '@/lib/railSlot'
 export function AppHeader({ recurrence, incident }: { recurrence: SidebarRecurrence | null; incident: SidebarIncident | null }) {
   const open = recurrence ?? incident
   return (
-    <header className={`hidden h-(--agent-header-h) shrink-0 border-b-[0.5px] bg-(--neutral-800) ${open ? 'desk:flex border-(--neutral-700)' : 'border-(--neutral-600) [:root[data-sidebar-collapsed]_&]:desk:flex'}`}>
+    <header className={`hidden h-(--agent-header-h) shrink-0 border-b-[0.5px] border-(--neutral-500) bg-(--neutral-900) ${open ? 'desk:flex' : '[:root[data-sidebar-collapsed]_&]:desk:flex'}`}>
       <div ref={setRailSlot} className="hidden h-full shrink-0 [:root[data-sidebar-collapsed]_&]:desk:block" /> {/* the collapsed menu's logo box (56 x 56, `black`); empty while the menu is open */}
       <div className="flex min-w-0 flex-1 items-center gap-6 px-6">
         <div className="flex min-w-0 flex-1 items-center gap-4">
