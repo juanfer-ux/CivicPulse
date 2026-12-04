@@ -21,7 +21,7 @@ describe('case sent notice', () => {
   })
   it('names who sent it', () => {
     render(<CaseSentNotice to="x" by="Ana Ruiz" />)
-    expect(screen.getByRole('status').textContent).toContain('Ana Ruiz')
+    expect(screen.getByRole('status').textContent).toContain('Sent by Ana Ruiz to x (simulated)')
   })
   it('opens History and closes', () => {
     const show = vi.fn()

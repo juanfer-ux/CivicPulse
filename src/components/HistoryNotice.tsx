@@ -30,7 +30,7 @@ export const NOTICE: Record<string, { title: string; Icon: Icon; icon: string; t
 /**
  * The History Notification (owner's Figma, 2026-12-02): one row, 8 px all round (Figma Road Cleared, 2026-12-03; 12 / 16 / 12 / 12 before), 16 px between the content and the date, `neutral-900`, 6 px corners, no line under it (the 1 px status-color line is hidden in every variant now). Content: the icon (2 px around, at the top), then the title over the description (no gap). `who` is an operator: an avatar and a name instead of a description. `date` is the Date block at the right; `children` come after it (the snackbar's buttons).
  */
-export function HistoryNotice({ kind, note, who, date, step, className = '', children }: { kind: string; note?: string; who?: string; date: ReactNode; step?: string; className?: string; children?: ReactNode }) {
+export function HistoryNotice({ kind, note, who, by, date, step, className = '', children }: { kind: string; note?: string; who?: string; by?: string /* a sent case: the operator, named in the sentence */; date: ReactNode; step?: string; className?: string; children?: ReactNode }) {
   const v = NOTICE[kind] ?? NOTICE.unknown
   return (
     <div data-step={step} className={`flex items-start gap-4 rounded-md bg-(--neutral-900) p-2 ${className}`}>
@@ -38,7 +38,7 @@ export function HistoryNotice({ kind, note, who, date, step, className = '', chi
         <span className="flex items-start self-stretch p-0.5"><v.Icon className={`size-4 shrink-0 ${v.icon}`} aria-hidden /></span> {/* Icon */}
         <div className={`flex min-w-0 flex-1 flex-col ${who ? 'gap-1' : 'gap-0.5'}`}> {/* Text Content: 2 px between the title and the description (Figma Road Cleared, 2026-12-03; 4 until then); 4 px in Resolved by operator, which has the avatar row */}
           <p className={`text-body-sm-medium ${v.text}`}>{v.title}</p>
-          {note && <p className="text-caption text-(--fg-secondary)">{note}</p>}
+          {note && <p className="text-caption text-(--fg-secondary)">{by ? <>Sent by <span className="text-caption-medium text-(--fg-emphasis)">{by}</span> {note.charAt(0).toLowerCase() + note.slice(1)}</> : note}</p>} {/* "Sent by Ana Ruiz to the authority (simulated)": the name in the emphasis color (owner, 2026-12-04) */}
           {who && <p className="flex items-center gap-1 text-caption text-(--fg-secondary)"><Avatar name={who} size="sm" />{who}</p>} {/* "Resolved by operator": the title says who */}
         </div>
       </div>

@@ -42,7 +42,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
   // Figma: the date column is 52 px; it grows for a longer date such as "20 Sept", which stays on one line
   const when = (iso: string, time?: string, pad?: string) => <Stamp iso={iso} time={time} pad={pad} />
 
-  type Notice = { step: string; kind: string; who?: string; note?: string; at: string }
+  type Notice = { step: string; kind: string; who?: string; by?: string; note?: string; at: string }
   const report = (l: LinkRow, lines?: ReactNode, notices: Notice[] = []) => {
     const i = incidents.get(l.incident_id)!
     const source = detail?.sources[i.id] ?? 'Unknown source'
@@ -69,7 +69,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
         <Collapse open={open} onOpened={(el) => { const row = el.parentElement, box = viewport.current; if (row && box) box.scrollTo({ top: box.scrollTop + row.getBoundingClientRect().top - box.getBoundingClientRect().top, behavior: 'smooth' }) }}>
           {() => <div className="flex flex-col gap-5 bg-(--black) px-5 pt-4 pb-5"> {/* Figma Opened Report (2026-11-28, latest): the photo, then the facts only (no description, no media note), Source first, a line between rows */}
             <MediaGallery incidentId={i.id} carousel />
-            {notices.map((n) => <HistoryNotice key={n.step} kind={n.kind} note={n.note} who={n.who} date={<Stamp iso={n.at} pad="px-1.5" />} />)} {/* Figma Opened Report (2026-12-03): what was done is a History Notification between the photos and the facts */}
+            {notices.map((n) => <HistoryNotice key={n.step} kind={n.kind} note={n.note} who={n.who} by={n.by} date={<Stamp iso={n.at} pad="px-1.5" />} />)} {/* Figma Opened Report (2026-12-03): what was done is a History Notification between the photos and the facts */}
             <dl className="flex flex-col gap-5 p-1 text-meta"> {/* Figma Opened Report (2026-12-03): the facts are `meta` */}
               {([
                 ['Source', source],
@@ -105,7 +105,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           const rows = rowsOf(id)
           const notices = [
             ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', ev: false, who: undefined as string | undefined, note: v.agency.replace(' Distrital', '') as string | undefined, at: v.performed_at })),
-            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, ev: true, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : e.kind === 'case_sent' ? e.by : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? '' : 'By a new occurrence', at: e.created_at })),
+            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, ev: true, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : undefined, by: e.kind === 'case_sent' ? e.by : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? '' : 'By a new occurrence', at: e.created_at })),
           ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) // the latest on top
           const statusLines = notices.map((n) => {
             const v = NOTICE[n.kind] ?? NOTICE.unknown
