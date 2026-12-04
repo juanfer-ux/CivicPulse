@@ -93,6 +93,7 @@ export interface ProblemEvent {
   kind: string
   created_at: string
   to?: string // a sent case: who it went to
+  by?: string // a sent case: the operator who sent it
 }
 /** A case sent from the conversation (simulated): it lives only in the browser. */
 export type SentEvent = ProblemEvent & { problemId: string }

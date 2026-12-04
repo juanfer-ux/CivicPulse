@@ -105,7 +105,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
           const rows = rowsOf(id)
           const notices = [
             ...g.interventions.map((v) => ({ step: `v-${v.id}`, kind: v.outcome ?? 'not_recorded', ev: false, who: undefined as string | undefined, note: v.agency.replace(' Distrital', '') as string | undefined, at: v.performed_at })),
-            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, ev: true, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? '' : 'By a new occurrence', at: e.created_at })),
+            ...g.events.map((e) => ({ step: `e-${e.created_at}`, kind: e.kind, ev: true, who: e.kind === 'resolved' ? OPERATORS[Date.parse(e.created_at) % OPERATORS.length] : e.kind === 'case_sent' ? e.by : undefined, note: e.kind === 'case_sent' ? `To ${e.to} (simulated)` : e.kind === 'resolved' ? '' : 'By a new occurrence', at: e.created_at })),
           ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) // the latest on top
           const statusLines = notices.map((n) => {
             const v = NOTICE[n.kind] ?? NOTICE.unknown

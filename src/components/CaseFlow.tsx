@@ -18,15 +18,15 @@ const Note = ({ children }: { children: string }) => <span className="flex items
 /** The three options in the conversation and the case made from one of them (owner, 2026-11-29): create, review, approve and send. Simulated and not stored (prototype, 2026-11-30): a refresh, or leaving the conversation, puts the case back to not sent. */
 export function SolutionsTurn({ text, solutions, picked, onPick, onAsk }: { text: string; solutions: NonNullable<Answer['solutions']>; picked: SolutionId | 0; onPick: (id: SolutionId | 0) => void; onAsk?: (question: string) => void }) {
   const { problemId, facts, record } = solutions
-  const { can } = useAuth()
+  const { can, profile } = useAuth()
   const [made, setMade] = useState<SolutionId | null>(null)
   const [state, setState] = useState<'preparing' | CaseState>('preparing')
   const to = useRef('')
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (state !== 'sent') return
-    announce({ problemId, kind: 'case_sent', created_at: new Date().toISOString(), to: to.current }) // not taken back when the conversation goes: Dashboard drops it when the recurrence is left
-  }, [state, problemId])
+    announce({ problemId, kind: 'case_sent', created_at: new Date().toISOString(), to: to.current, by: profile?.full_name ?? undefined }) // not taken back when the conversation goes: Dashboard drops it when the recurrence is left
+  }, [state, problemId, profile?.full_name])
   const creating = !!made && state !== 'sent'
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('case-wide', { detail: creating })) // App takes the agent panel to 50 % and Dashboard puts the right sidebar away (owner, 2026-12-02)
