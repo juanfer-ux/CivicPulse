@@ -5,7 +5,7 @@ import { ModulesProvider, useModules } from '@/components/modules/ModulesProvide
 
 function Add() {
   const { save } = useModules()
-  return <button onClick={() => save('timeline')}>add</button>
+  return <button onClick={() => save('timeline-calendar')}>add</button>
 }
 const Screen = ({ conversation = 1, shown = true }: { conversation?: number; shown?: boolean }) => (
   <ModulesProvider conversation={conversation}>

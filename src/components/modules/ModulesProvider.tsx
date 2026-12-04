@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { DragGhost } from '@/components/DragGhost'
 import { followHeader, type Ghost } from '@/lib/dragGhost'
-import type { TimelineView } from '@/lib/timelineViews'
 import { MODULES, MODULES_ON, canDock, insertPos, place, type Area, type ModuleType, type Placed } from '@/lib/modules'
 
 /**
@@ -15,9 +14,8 @@ type Ctx = {
   follow: boolean
   /** Modules the person added to their AI modules from an answer: not offered again. */
   saved: ModuleType[]
-  save: (type: ModuleType, fromY?: number, view?: TimelineView) => void
+  save: (type: ModuleType, fromY?: number) => void
   /** The timeline view that was added (the answer's chart): the module draws that one. */
-  timelineView: TimelineView
   /** Where the Add button was (its centre, in the viewport's y) when the last module was added: the neon line to the AI modules button starts level with it. */
   addedY: number | null
   /** The AI modules sidebar shows, beside History (which moves left). */
@@ -36,7 +34,7 @@ type Ctx = {
   dockAt: (area: Area | null | undefined, type: ModuleType, pos?: number) => void
   remove: (p: Placed) => void
 }
-const OFF: Ctx = { on: false, saved: [], save: () => {}, timelineView: 'vehicles', addedY: null, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, rightHidden: false, setRightHidden: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
+const OFF: Ctx = { on: false, saved: [], save: () => {}, addedY: null, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, rightHidden: false, setRightHidden: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
 const ModulesContext = createContext<Ctx>(OFF)
 export const useModules = () => useContext(ModulesContext)
 
@@ -54,8 +52,7 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
   const [placed, setPlaced] = useState<Placed[]>([])
   const [saved, setSaved] = useState<ModuleType[]>([])
   const [addedY, setAddedY] = useState<number | null>(null)
-  const [timelineView, setTimelineView] = useState<TimelineView>('vehicles')
-  const save = useCallback((type: ModuleType, fromY?: number, view?: TimelineView) => { setAddedY(fromY ?? null); if (view) setTimelineView(view); setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
+  const save = useCallback((type: ModuleType, fromY?: number) => { setAddedY(fromY ?? null); setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
   const follow = true // the docked modules follow the open case (the "stay with each case" choice left with the Modules menu, 2026-11-29)
   const [sidebarOpen, setSidebarOpen] = useState(false) // the AI modules sidebar is hidden until its button asks for it (owner, 2026-11-28)
   const [rightHidden, setRightHidden] = useState(false)
@@ -110,7 +107,7 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
     [dockAt],
   )
   const remove = useCallback((p: Placed) => setPlaced((list) => list.filter((x) => x !== p)), [])
-  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, timelineView, addedY, sidebarOpen, toggleSidebar, rightHidden, setRightHidden, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, timelineView, addedY, sidebarOpen, toggleSidebar, rightHidden, drag, open, setOpen, message, rightSlot, startDrag, dockAt, remove])
+  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, addedY, sidebarOpen, toggleSidebar, rightHidden, setRightHidden, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, addedY, sidebarOpen, toggleSidebar, rightHidden, drag, open, setOpen, message, rightSlot, startDrag, dockAt, remove])
   return (
     <ModulesContext.Provider value={value}>
       {children}

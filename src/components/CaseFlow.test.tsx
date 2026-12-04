@@ -10,7 +10,7 @@ const record = { locality_code: 17, category: 'parking', address: 'Cl 12B #3-30'
 
 function Added() {
   const { saved, save } = useModules()
-  return <button onClick={() => save('timeline')}>{saved.join() || 'none'}</button>
+  return <button onClick={() => save('timeline-calendar')}>{saved.join() || 'none'}</button>
 }
 
 describe('prototype reset (owner, 2026-11-30)', () => {
@@ -21,7 +21,7 @@ describe('prototype reset (owner, 2026-11-30)', () => {
   it('forgets the added AI module in another conversation', () => {
     const view = render(<ModulesProvider conversation={1}><Added /></ModulesProvider>)
     fireEvent.click(screen.getByRole('button'))
-    expect(screen.getByRole('button').textContent).toBe('timeline')
+    expect(screen.getByRole('button').textContent).toBe('timeline-calendar')
     view.rerender(<ModulesProvider conversation={2}><Added /></ModulesProvider>)
     expect(screen.getByRole('button').textContent).toBe('none')
   })
