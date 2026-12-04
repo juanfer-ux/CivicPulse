@@ -4,7 +4,7 @@
 > 🔐 Who may move something between states: see [roles-and-permissions.md](roles-and-permissions.md).
 
 ## 🤖 vs 🧑 The most important rule
-- 🤖 The AI may **classify**, estimate **confidence** (shown as Likely / Possibly / Unsure, never a percentage, and only about the category, not whether the report is real), flag **uncertainty** and suggest **related incidents** (`ai_classification`, `ai_confidence`, `uncertainty_flags`).
+- 🤖 The AI may **classify**, estimate **confidence** (shown as Confident / Cautious / Doubtful, never a percentage, and only about the category, not whether the report is real), flag **uncertainty** and suggest **related incidents** (`ai_classification`, `ai_confidence`, `uncertainty_flags`).
 - 🧑 A **human** validates (`validation_status`) and makes every consequential decision.
 - The two are stored separately so you can always tell what the machine said from what a person decided.
 

@@ -6,7 +6,7 @@ import type { ProblemDetailData } from '@/lib/problems'
 import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
-const Act = ({ color }: { color: string }) => <Warning weight="fill" className="fill-stroke size-4 shrink-0" style={{ color }} aria-hidden />
+const Act = ({ color }: { color: string }) => <Warning weight="fill" className="fill-stroke fill-stroke-out size-4 shrink-0" style={{ color }} aria-hidden />
 
 /** The History column's "Trend" section (owner, 2026-11-30: C3 from `/#overview-chart`; "Reports over time" for part of that day), under the overview unless moved. */
 export function TrendSection({ detail, status }: { detail: ProblemDetailData | null; status: ProblemStatus }) {
@@ -24,7 +24,7 @@ export function RunningTotal({ series, color, today }: { series: Series; color: 
   const actions = afterEach(series).reverse()
   const rising = said.main.startsWith('No') ? false : !said.main.includes('no action')
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4"> {/* Figma Trend Section (2026-12-03): 16 px between the summary and the table */}
       <div className="flex flex-col">
         <p className="flex items-center gap-1">
           <span className="grid size-6 shrink-0 place-items-center">{rising && <ArrowUp className="size-4 text-(--red-400)" aria-hidden />}</span>
@@ -36,20 +36,22 @@ export function RunningTotal({ series, color, today }: { series: Series; color: 
         {series.reports.length > 0 && <Chart series={series} color={color} today={today} />}
       </div>
       {actions.length > 0 && (
-        <div className="overflow-hidden rounded-sm border border-(--neutral-700)"> {/* Figma Trend (2026-12-02, latest): the table is one box with 4 px corners and no fill; its header has a 1 px `neutral-800` line under it, the rows 1 px `neutral-800` lines between them */}
-          <div className="flex justify-between border-b border-(--neutral-800) px-3 py-2.5 text-caption text-(--fg-secondary)"><span>Action</span><span>Reports</span></div>
-          <ul aria-label="Actions" className="flex flex-col py-1.5">
-            {actions.map((a, i) => (
-              <li key={a.at} className={`flex items-center gap-1 px-2 py-3 ${i ? 'border-t border-(--neutral-800)' : ''}`}>
-                <span className="flex items-start self-stretch px-1 py-0.5"><Act color={color} /></span> {/* Figma: the mark is at the top of the row */}
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-body-sm text-(--fg-secondary)">{a.name}</span>
-                  <span className="text-caption-medium text-(--fg-tertiary)">{dayText(dayOf(a.at))}</span>
-                </span>
-                <span className="flex flex-col items-end gap-1 px-1 whitespace-nowrap">
-                  <span className="text-right text-body-sm-medium text-(--fg-emphasis)">{a.reports ? `${a.reports} New` : 'None after'}</span>
-                  {a.reports > 0 && <span className="text-caption text-(--fg-secondary)">After {plural(a.days, 'day')}</span>}
-                </span>
+        <div> {/* Figma Action Report List (2026-12-03, latest): no fill, no outline, no 4 px frame around it; 268 wide. The header keeps only a 1 px `neutral-500` line under it, the rows have no lines between them */}
+          <div className="flex justify-between gap-2.5 border-b border-(--neutral-500) px-1.5 py-2.5 text-caption text-(--fg-secondary)"><span>Action</span><span>Reports</span></div>
+          <ul aria-label="Actions" className="flex flex-col py-1">
+            {actions.map((a) => (
+              <li key={a.at} className="flex items-center gap-1 py-2.5"> {/* Figma Report Action Row: 10 px above and below, 4 px between the mark and the text */}
+                <span className="flex items-start self-stretch px-1 py-0.5"><Act color={color} /></span> {/* the mark is at the top of the row */}
+                <div className="flex min-w-0 flex-1 items-center gap-6">
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-body-sm text-(--fg-secondary)">{a.name}</span>
+                    <span className="text-caption-medium text-(--fg-tertiary)">{dayText(dayOf(a.at))}</span>
+                  </span>
+                  <span className="flex flex-col items-end gap-1 px-1.5 whitespace-nowrap">
+                    <span className="text-right text-body-sm-medium text-(--fg-emphasis)">{a.reports ? `${a.reports} New` : 'None after'}</span>
+                    {a.reports > 0 && <span className="text-caption text-(--fg-secondary)">After {plural(a.days, 'day')}</span>}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>
@@ -67,17 +69,17 @@ function Chart({ series, color, today }: { series: Series; color: string; today:
   const from = Math.min(days[0], ...acted)
   const to = Math.max(dayOf(today), days[n - 1], ...acted)
   const x = (day: number) => ((day - from) / (to - from || 1)) * 100
-  const y = (k: number) => 100 - (k / n) * 82 // room above the line for the total
+  const y = (k: number) => 100 - (k / n) * 85 // Figma: the line tops out 14 px down a 92 px plot (85 %), room above it for the total
   const upTo = (day: number) => days.filter((d) => d <= day).length
   const line = days.reduce((d, day, i) => `${d} H ${x(day)} V ${y(i + 1)}`, `M 0 ${y(0)}`) + ' H 100'
   return (
     <div role="img" aria-label={`Running total: ${plural(n, 'report')} from ${dayText(days[0])} to ${dayText(to)}.`} className="flex flex-col gap-1.5">
-      <div className="flex flex-col gap-3 p-2">
+      <div className="flex flex-col gap-3 px-2 pt-0.5 pb-2"> {/* Figma plot area: 8 px at the sides and bottom, 2 px above */}
         <span className="text-right text-subtitle-strong text-(--fg-emphasis)">{n}</span>
         <div className="relative h-[93px] border-b border-(--neutral-500)">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
-            <path d={`${line} V 100 H 0 Z`} fill="var(--cobalt-200)" opacity="0.2" />
-            <path d={line} fill="none" stroke="var(--cobalt-200)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <path d={`${line} V 100 H 0 Z`} fill="var(--cobalt-600)" opacity="0.35" />
+            <path d={line} fill="none" stroke="var(--cobalt-100)" strokeWidth="1.4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </svg>
           {/* each action sits on the line, where the total stood that day */}
           {actions.map((a) => (
@@ -87,7 +89,7 @@ function Chart({ series, color, today }: { series: Series; color: string; today:
           ))}
           {/* pointing at a day with reports shows its total */}
           {[...new Set(days)].map((d) => <span key={d} className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--cobalt-200) opacity-0 hover:opacity-100" style={{ left: `${x(d)}%`, top: `${y(upTo(d))}%` }} title={`${dayText(d)}: ${plural(upTo(d), 'report')} so far`} />)}
-          <span className="absolute right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-(--cobalt-200)" style={{ top: `${y(n)}%` }} />
+          <span className="absolute right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-(--cobalt-200) ring-1 ring-(--neutral-900)" style={{ top: `${y(n)}%` }} />
         </div>
       </div>
       <div className="flex justify-between text-caption text-(--fg-secondary)">

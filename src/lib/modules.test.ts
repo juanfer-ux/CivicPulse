@@ -67,7 +67,7 @@ describe('modules', () => {
 describe('History column width', () => {
   it('matches the room the map controls and the X leave for it', () => {
     const css = readFileSync('src/index.css', 'utf8') // the one place the width is repeated: one column, and two with the AI modules open
-    expect(css).toContain(`--case-right: calc(${HISTORY_W}px + 12px)`)
+    expect(css).toContain(`--case-right: calc(${HISTORY_W}px + 6px)`)
     expect(css).toContain(`--case-right: calc(${HISTORY_W * 2}px + 12px)`)
     expect(readFileSync('src/components/ProblemDetail.tsx', 'utf8')).toContain('var(--case-right)')
   })

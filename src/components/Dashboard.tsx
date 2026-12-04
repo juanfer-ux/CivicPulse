@@ -536,7 +536,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
         role="region"
         data-float
         aria-label="Busiest localities"
-        className={`${selected || selectedProblem ? 'hidden' : tab === 'explore' ? 'grid md:max-desk:hidden desk:grid' : 'hidden desk:grid'} grid-cols-2 gap-2 overflow-y-auto desk:overflow-visible desk:gap-3 desk:absolute desk:right-(--col-right) desk:left-(--col-left) desk:z-10 max-desk:[&>:nth-child(n+5)]:hidden ${statCols === 6 ? 'desk:grid-cols-6' : `desk:[&>:nth-child(n+5)]:hidden ${statCols === 4 ? 'desk:grid-cols-4' : 'desk:grid-cols-2'}`} desk:top-[calc(var(--section-header-h)+var(--map-pad))]`}
+        className={`${selected || selectedProblem ? 'hidden' : tab === 'explore' ? 'grid md:max-desk:hidden desk:grid' : 'hidden desk:grid'} grid-cols-2 gap-2 overflow-y-auto desk:overflow-visible desk:gap-1.5 desk:absolute desk:right-(--col-right) desk:left-(--col-left) desk:z-10 max-desk:[&>:nth-child(n+5)]:hidden ${statCols === 6 ? 'desk:grid-cols-6' : `desk:[&>:nth-child(n+5)]:hidden ${statCols === 4 ? 'desk:grid-cols-4' : 'desk:grid-cols-2'}`} desk:top-[calc(var(--section-header-h)+var(--map-pad))]`}
       >
         {statCards}
       </div>
@@ -568,6 +568,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
               categoryName={data?.categories.find((c) => c.code === item.problem.category)?.name}
               onClose={() => selectProblem(null)}
               onShowHistory={tuckHistory ? toggleHistory : undefined}
+              detail={item.detail}
             />
             {!tuckHistory && <ProblemTimelineCard onHide={mapClear ? toggleHistory : undefined} key={`h-${item.problem.id}`} problem={item.problem} detail={item.detail} onSelectIncident={select} openReportId={openReportId} />}
           </>
@@ -600,7 +601,7 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
       role="region"
       data-float="left"
       aria-label="Incident details"
-      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[320px] desk:[anchor-name:--overview] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): on the same top line as the buttons (owner, 2026-11-28) */
+      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-1.5 desk:left-(--col-left) desk:z-20 desk:max-h-[calc(100%-12px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:rounded-md desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): on the same top line as the buttons (owner, 2026-11-28) */
     >
       <div className="hidden desk:block"><IncidentOverview incident={incident} /></div>
       <div className="desk:hidden">

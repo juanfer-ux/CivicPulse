@@ -21,7 +21,6 @@ import { nextDemoQuestion } from '@/lib/demoScript'
 const loadChart = () => import('@/components/AnswerCharts')
 const AnswerChart = lazy(loadChart)
 
-const ASK_TOP = 24 // px between the panel's top and the question just asked
 export type Turn = { question: string; result?: Answer; error?: string }
 
 /** `turns` are this conversation's questions and answers; the app keeps one list per conversation (the sidebar's Investigations). `onTurns` edits the conversation with this id, even if the person has switched to another one meanwhile. */
@@ -31,8 +30,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   const [text, setText] = useState('')
   const [noteOpen, setNoteOpen] = useState(true) // the AI note under the greeting; its X closes it for this session
   const box = useRef<HTMLDivElement>(null) // the conversation's scrolling viewport
-  const lastTurn = useRef<HTMLDivElement>(null)
-  const [boxH, setBoxH] = useState(0)
+  const stick = useRef(true) // the view follows the end of the conversation until the person scrolls up
   const star = useRef<SVGSVGElement>(null)
   const onLanding = turns.length === 0
   const next = busy ? null : nextDemoQuestion(recurrence?.address, turns.map((t) => t.question)) // DEMO: the video's next question
@@ -49,22 +47,30 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
     window.addEventListener('civic:ask', on)
     return () => window.removeEventListener('civic:ask', on)
   }, [])
+  const sendRef = useRef<(q: string) => void>(() => {})
+  useEffect(() => { sendRef.current = (q) => void ask(q) }) // the latest ask, for the event below
+  useEffect(() => {
+    const on = (e: Event) => sendRef.current((e as CustomEvent<string>).detail) // a button elsewhere asks the agent outright (the Overviews' "Create case", owner 2026-12-04); `civic:ask` only fills the box
+    window.addEventListener('civic:send', on)
+    return () => window.removeEventListener('civic:send', on)
+  }, [])
 
+  // The conversation stays at the bottom, as in Claude (owner, 2026-12-04; before, a new question went to the top of the panel, 2026-12-02): a new question and a conversation just opened show the end, and the view follows the answer as it grows, until the person scrolls up to read (then it leaves them there). Only the viewport scrolls, never an ancestor.
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(() => setBoxH(el.clientHeight))
-    ro.observe(el)
-    return () => ro.disconnect()
+    const onScroll = () => { stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80 }
+    const ro = new ResizeObserver(() => { if (stick.current) el.scrollTo({ top: el.scrollHeight }) })
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    el.addEventListener('scroll', onScroll)
+    return () => { el.removeEventListener('scroll', onScroll); ro.disconnect() }
   }, [])
-  // A new question goes to the top of the panel at once and the answer fills below it (owner, 2026-12-02); the last turn is tall enough for that to be possible even while the answer is short. Opening a conversation that already has answers shows its end, as before. Only the viewport scrolls, never an ancestor.
   useLayoutEffect(() => {
     const el = box.current
-    const last = turns[turns.length - 1]
-    if (!el || !last) return
-    if (last.result || last.error) return void el.scrollTo({ top: el.scrollHeight })
-    el.scrollTo({ top: lastTurn.current!.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - ASK_TOP })
-  }, [turns.length, chatId]) // eslint-disable-line react-hooks/exhaustive-deps -- the answer arriving must not move the view
+    if (!el || !turns.length) return
+    stick.current = true
+    el.scrollTo({ top: el.scrollHeight })
+  }, [turns.length, chatId])
 
   /** Which steps to show: those of the kind of question, when it is about the open recurrence. */
   const stepsFor = (q: string) => (recurrenceId ? plan(q, [])?.kind : undefined)
@@ -134,7 +140,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
             </div>
           )}
           {turns.map((t, i) => (
-            <div key={i} ref={i === turns.length - 1 ? lastTurn : undefined} style={i === turns.length - 1 && boxH ? { minHeight: boxH - ASK_TOP - 40 } : undefined} className="flex flex-col gap-4 desk:gap-6"> {/* 24 px between a question and its answer on desktop (owner's Figma, 2026-11-24; it was 20, 16 before) */}
+            <div key={i} className="flex flex-col gap-4 desk:gap-6"> {/* 24 px between a question and its answer on desktop (owner's Figma, 2026-11-24; it was 20, 16 before) */}
               <Question text={t.question} />
               {!t.result && !t.error && <ThinkingSteps steps={thinkingSteps(stepsFor(t.question))} />}
               {t.error && <p className="text-incident">{t.error}</p>}
