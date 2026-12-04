@@ -26,7 +26,7 @@ function NeonLine({ fromY, getTarget }: { fromY: number; getTarget: () => HTMLEl
   })
   if (!line) return null
   return createPortal(
-    <div className="ai-neon-box pointer-events-none fixed z-50 w-[2px] overflow-hidden" style={{ left: line.x - 1, top: line.top, height: line.h }} aria-hidden>
+    <div className="ai-neon-box pointer-events-none fixed z-50 w-[2px] overflow-hidden" style={{ left: line.x - 2, top: line.top, height: line.h }} aria-hidden>
       <span className="ai-neon absolute top-0 left-0 block h-[170px] w-[2px] bg-gradient-to-t from-transparent via-(--cobalt-400) to-(--cobalt-100) shadow-[0_0_14px_3px_var(--cobalt-300)]" style={{ '--from': `${line.h}px` } as CSSProperties} />
     </div>,
     document.body,

@@ -21,3 +21,7 @@ it('sizes every Phosphor icon in the app on the Figma icon grid', () => {
   })
   expect([...new Set(bad)].sort()).toEqual(PENDING.sort())
 })
+
+it('draws the warning triangle\'s outside stroke: fill-stroke-out must outrank fill-stroke\'s 0.2 px', () => {
+  expect(readFileSync('src/index.css', 'utf8')).toMatch(/@utility fill-stroke-out \{[^}]*&\.fill-stroke path/) // as plain `& path` it lost by source order and no triangle had the stroke
+})

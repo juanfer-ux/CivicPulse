@@ -36,7 +36,7 @@ function Chart({ problemId, status, view }: NonNullable<Answer['timeline']>) {
       <figcaption className="flex min-h-8 items-center justify-between gap-3">
         <span className="text-body-sm-medium text-foreground">{TIMELINE_CHOICES.find((c) => c.view === view)?.title}</span>
         <span className={`${added ? 'opacity-100' : 'opacity-0'} transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none`} aria-live="polite">
-          <AddToModules />
+          <AddToModules view={view} />
         </span>
       </figcaption>
       {detail ? <TimelineViewChart detail={detail} status={status} view={view} /> : <p className="text-meta text-muted-foreground">Loading…</p>}

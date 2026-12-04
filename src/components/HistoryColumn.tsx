@@ -113,8 +113,8 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
             return (
               <span key={n.step} data-step={n.step} className={`flex items-center gap-3 rounded-md px-1 py-[3px] ${focus === n.step ? RING : ''}`}>
                 <v.Icon className={`size-4 shrink-0 ${icon}`} aria-hidden />
-                <span className={`min-w-0 flex-1 text-caption-medium ${text}`}>{v.title}</span>
-                {(n.who ?? n.note) && <span className="shrink-0 text-caption whitespace-nowrap text-(--fg-tertiary)">{n.who ?? n.note}</span>} {/* Figma (2026-12-02, newest): the title is `caption-medium` (12 px) and who did it (the agency, the operator, where it was sent) is at the right in `fg-tertiary` */}
+                <span className={`shrink-0 text-caption-medium whitespace-nowrap ${text}`}>{v.title}</span>
+                {(n.who ?? n.note) && <span title={n.who ?? n.note} className="ml-auto min-w-0 truncate text-caption text-(--fg-tertiary)">{n.who ?? n.note}</span>} {/* Figma (2026-12-02, newest): the title is `caption-medium` (12 px) and who did it (the agency, the operator, where it was sent) is at the right in `fg-tertiary` */}
               </span>
             )
           })

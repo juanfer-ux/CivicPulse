@@ -4,6 +4,7 @@ import { ModulesProvider, useModules } from '@/components/modules/ModulesProvide
 import { AddToModules } from '@/components/AddToModules'
 
 const Open = () => <output>{String(useModules().sidebarOpen)}</output>
+const View = () => <output data-testid="view">{useModules().timelineView}</output>
 
 describe('Add to my AI modules', () => {
   afterEach(cleanup)
@@ -28,5 +29,11 @@ describe('Add to my AI modules', () => {
     expect(screen.getByText('true')).toBeTruthy()
     fireEvent.click(screen.getByText('leave'))
     expect(screen.getByText('false')).toBeTruthy()
+  })
+  it('remembers which chart was added, for the module to draw', () => {
+    render(<ModulesProvider conversation={1}><AddToModules view="calendar" /><View /></ModulesProvider>)
+    expect(screen.getByTestId('view').textContent).toBe('vehicles')
+    fireEvent.click(screen.getByRole('button', { name: 'Add to my AI modules' }))
+    expect(screen.getByTestId('view').textContent).toBe('calendar')
   })
 })
