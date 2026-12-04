@@ -79,6 +79,7 @@ export function calendar(reports: Report[], actions: Action[]) {
     const done = actions.filter((a) => utc(a.day) === t)
     return {
       date: new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }),
+      full: new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }), // the hover card's title
       reports: that.length,
       ids: that.map((r) => r.id),
       actions: done,

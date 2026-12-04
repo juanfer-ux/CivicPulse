@@ -34,7 +34,7 @@ describe('the calendar and the map', () => {
     onPickReport(pick)
     setReportLink({ ids: ['i0', 'i1', 'i2'] })
     draw()
-    const day = screen.getByRole('button', { name: /^16 Sept/ })
+    const day = screen.getByRole('button', { name: /Wednesday 16 September/ })
     fireEvent.pointerEnter(day)
     expect(lit()).toBe('i0,i1')
     fireEvent.pointerLeave(day)
@@ -49,7 +49,7 @@ describe('the calendar and the map', () => {
   it('lights the reports that followed an action', () => {
     setReportLink({ ids: ['i0', 'i1', 'i2'] })
     draw()
-    const action = screen.getByRole('button', { name: /^20 Sept/ })
+    const action = screen.getByRole('button', { name: /Sunday 20 September/ })
     fireEvent.click(action)
     expect(lit()).toBe('i2')
     fireEvent.keyDown(action, { key: 'Escape' })
