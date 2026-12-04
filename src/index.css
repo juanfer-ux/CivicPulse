@@ -479,7 +479,7 @@
 /* The warning-fill icon's stroke is black, 1 px OUTSIDE (owner's Figma icon/warning-fill, 2026-12-03): a 2 px line drawn under the fill leaves 1 px showing outside it. Use with fill-stroke. */
 @utility fill-stroke-out {
   overflow: visible;
-  & path { stroke-width: 2px; paint-order: stroke; }
+  &.fill-stroke path { stroke-width: 2px; paint-order: stroke; } /* the extra class outranks fill-stroke's 0.2 px, which was winning by source order, so no triangle ever had the outside stroke (bug, owner 2026-12-04) */
 }
 
 /* Every other Phosphor icon (regular, neutral fill) gets a stroke in its own colour, 0.2 px, matching Figma icon/<name> (owner, 2026-12-03). The coloured filled ones use fill-stroke above. */

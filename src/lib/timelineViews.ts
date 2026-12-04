@@ -64,7 +64,7 @@ const utc = (day: string) => Date.parse(`${day}T00:00:00Z`)
 /** Whole weeks, Monday first, from the first thing on record to the last. */
 export function calendar(reports: Report[], actions: Action[]) {
   const days = [...reports, ...actions].map((x) => utc(x.day))
-  if (!days.length) return { text: 'No reports yet.', cells: [], weeks: 0 }
+  if (!days.length) return { text: 'No reports yet.', cells: [], weeks: 0, starts: [] as string[] }
   const first = Math.min(...days)
   const monday = first - ((new Date(first).getUTCDay() + 6) % 7) * DAY
   const weeks = Math.floor((Math.max(...days) - monday) / (7 * DAY)) + 1
@@ -85,10 +85,19 @@ export function calendar(reports: Report[], actions: Action[]) {
       followed: done.flatMap(followedBy),
     }
   })
+  /** A date over the first column and over each column where a new month starts (never closer than 3 weeks, so the labels do not touch): the Monday that column begins on. */
+  let last = -9
+  const starts = Array.from({ length: weeks }, (_, w) => {
+    const t = monday + w * 7 * DAY
+    const month = (x: number) => new Date(x).getUTCMonth()
+    if (w - last < 3 || (w > 0 && month(t) === month(t - 7 * DAY))) return ''
+    last = w
+    return new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' })
+  })
   const reportDays = byDay(reports)
   const after = actions.length ? reportDays.filter((d) => d[0].at > actions[0].at).length : 0
   const text = `Reports on ${plural(reportDays.length, 'day')} in ${plural(weeks, 'week')}${actions.length ? `, ${after || 'none'}${after ? ' of them' : ''} after the first action` : ''}.`
-  return { text, cells, weeks }
+  return { text, cells, weeks, starts }
 }
 
 /** What a view shows, in the agent's words: every number counted here, and what it cannot tell said plainly. */

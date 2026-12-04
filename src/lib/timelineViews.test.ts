@@ -37,5 +37,6 @@ describe('timeline views', () => {
     expect(c.cells[2].reports).toBe(2)
     expect(c.cells[6].actions).toHaveLength(1)
     expect(c.text).toBe('Reports on 2 days in 4 weeks, 1 of them after the first action.')
+    expect(c.starts).toEqual(['14 Sept', '', '', '5 Oct']) // the first Monday, then where a month begins
   })
 })
