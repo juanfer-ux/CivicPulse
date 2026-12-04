@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SEND_MS } from '@/components/CaseCard'
 import { SolutionsTurn } from '@/components/CaseFlow'
 import { ModulesProvider, useModules } from '@/components/modules/ModulesProvider'
 import { DEMO_FACTS } from '@/lib/solutions'
@@ -35,7 +36,7 @@ describe('prototype reset (owner, 2026-11-30)', () => {
     await act(() => vi.advanceTimersByTimeAsync(3000))
     fireEvent.click(screen.getByRole('button', { name: 'Approve and send' }))
     expect(heard).toEqual([]) // not before it is sent
-    await act(() => vi.advanceTimersByTimeAsync(3000))
+    await act(() => vi.advanceTimersByTimeAsync(SEND_MS + 500))
     expect(heard).toEqual([expect.objectContaining({ problemId: 'p1', kind: 'case_sent', to: 'Secretaría Distrital de Movilidad' })])
     expect(screen.getByText(/case is now with Secretaría Distrital de Movilidad/)).toBeTruthy() // the agent answers once it is sent
     view.unmount()
@@ -54,8 +55,24 @@ describe('prototype reset (owner, 2026-11-30)', () => {
     expect(wide.at(-1)).toBe(true)
     await act(() => vi.advanceTimersByTimeAsync(3000))
     fireEvent.click(screen.getByRole('button', { name: 'Approve and send' }))
-    await act(() => vi.advanceTimersByTimeAsync(3000))
+    await act(() => vi.advanceTimersByTimeAsync(SEND_MS + 500))
     expect(wide.at(-1)).toBe(false)
     window.removeEventListener('case-wide', listen)
+  })
+  it('takes a send back while it waits', async () => {
+    vi.useFakeTimers()
+    Element.prototype.scrollIntoView = () => {}
+    const heard: unknown[] = []
+    const listen = (e: Event) => heard.push((e as CustomEvent).detail)
+    window.addEventListener('civic:case', listen)
+    render(<SolutionsTurn text="Three options" solutions={{ problemId: 'p1', facts: DEMO_FACTS, record }} picked={1} onPick={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Create case' }))
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and send' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await act(() => vi.advanceTimersByTimeAsync(SEND_MS * 2))
+    expect(heard).toEqual([]) // nothing went out
+    expect(screen.getByRole('button', { name: 'Approve and send' })).toBeTruthy() // back to the draft
+    window.removeEventListener('civic:case', listen)
   })
 })

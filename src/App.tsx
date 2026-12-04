@@ -158,7 +158,17 @@ export default function App() {
   // DEMO (owner, 2026-11-28): this recurrence sits in row 1 of the Recurrences list, because the cause question has the most to say about it; one the person types on goes above it.
   const featured = rows.recurrences.find((r) => DEMO_ADDRESS.test(r.address ?? r.title))?.id
   const holderOf = (id: string) => (chats.some((c) => c.id === convOf[id]) ? convOf[id] : undefined)
+  const leftCase = useRef<string | undefined>(undefined)
   useEffect(() => {
+    // Closing a case, or going to another, wipes that case's conversation: reopening it starts from the beginning (owner, 2026-12-04). Last in each branch, after the new chat is made or the last turn moved out.
+    const gone = leftCase.current
+    leftCase.current = selection?.id
+    const wipe = () => {
+      const h = gone && gone !== selection?.id ? convOf[gone] : undefined
+      if (h === undefined) return
+      setChats((cs) => cs.filter((c) => c.id !== h))
+      setConvOf((m) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== gone)))
+    }
     setPlacesFor((p) => (p && p.problemId !== selection?.id ? null : p)) // leaving the recurrence takes its places off the map, so reopening it does not redraw them on its own // eslint-disable-line react-hooks/set-state-in-effect
     setSolution((p) => (p && p.problemId !== selection?.id ? null : p)) // eslint-disable-line react-hooks/set-state-in-effect
     setClearFor((p) => (p && p !== selection?.id ? null : p))
@@ -169,11 +179,13 @@ export default function App() {
         setChats((cs) => moveLastTurn(cs, active.id, id)) // eslint-disable-line react-hooks/set-state-in-effect
         setActiveId(id) // eslint-disable-line react-hooks/set-state-in-effect
       } else if (active.onCase) freshChat() // closing a case leaves its conversation with it: the next question is a new investigation (owner, 2026-11-28)
+      wipe()
       return
     }
     const h = holderOf(selection.id)
     // Only the conversation changes: `pick` would also put that conversation's last answer on the map (its incidents), and the open recurrence would turn into highlighted incidents (owner, 2026-11-24)
     if (h === undefined) { if (active.turns.length) freshChat() } else if (h !== activeId) { setChats((cs) => cs.filter((c) => c.id === h || c.turns.length)); setActiveId(h) }
+    wipe()
   }, [selection?.kind, selection?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const typed = (id: number, edit: (t: Turn[]) => Turn[]) => {
     editTurns(id, edit, !!selection)
