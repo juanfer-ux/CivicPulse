@@ -101,6 +101,32 @@ export function calendar(reports: Report[], actions: Action[]) {
   return { text, cells, weeks, starts }
 }
 
+const WEEKDAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']
+/** The first answer about a recurrence (owner, 2026-12-04), in words only: how often and over what period, when in the day and the week, which vehicles, and what was done and what followed. Every number is counted here, and a part with nothing to say is left out. Four short paragraphs. */
+export function timelineSummary({ tl, reports, actions }: ReturnType<typeof timelineData>) {
+  const n = reports.length
+  if (!n) return 'This recurrence has no reports to draw yet.'
+  const days = byDay(reports)
+  const first = reports[0], last = reports[n - 1]
+  const who: string[] = [`This recurrence has been reported ${n === 1 ? 'once' : `${n} times`}, on ${plural(days.length, 'different day')} over ${plural(calendar(reports, actions).weeks, 'week')}, from ${first.date} to ${last.date}.`]
+  const perDay = Math.max(...days.map((d) => d.length))
+  if (perDay > 1) who.push(`The busiest day had ${perDay} reports.`)
+  const when: string[] = [timeSummary(reports).text]
+  const byWeekday = WEEKDAYS.map((name, i) => ({ name, k: days.filter((d) => new Date(`${d[0].day}T00:00:00Z`).getUTCDay() === i).length })).sort((a, b) => b.k - a.k)
+  if (days.length >= 3 && byWeekday[0].k > byWeekday[1].k) when.push(`${byWeekday[0].name} come up the most: ${byWeekday[0].k} of those ${days.length} days.`)
+  const paras = [who.join(' '), when.join(' ')]
+  const back = tl.vehicles.filter((v) => v.days > 1)
+  if (tl.vehicles.length === 1) paras.push(`One plate is on record, reported on ${plural(tl.vehicles[0].days, 'day')}.`)
+  else if (tl.vehicles.length) paras.push(`${tl.vehicles.length} plates are on record, ${back.length ? `${back.length} of them reported on more than one day` : 'each on a single day'}.`)
+  if (!actions.length) paras.push('No action is on record yet.')
+  else {
+    const after = days.filter((d) => d[0].at > actions[0].at).length
+    const done = actions.slice(0, 3).map((a) => `${a.name.toLowerCase()} on ${a.date}`).join(', ')
+    paras.push(`${plural(actions.length, 'action')} on record: ${done}${actions.length > 3 ? ' and more' : ''}. ${after ? `Reports came on ${plural(after, 'day')} after the first one, so it has not gone quiet.` : 'No report came after the first action.'}`)
+  }
+  return paras.join('\n\n')
+}
+
 /** What a view shows, in the agent's words: every number counted here, and what it cannot tell said plainly. */
 export function timelineTalk(view: TimelineView, { tl, reports, actions }: ReturnType<typeof timelineData>) {
   const n = reports.length

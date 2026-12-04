@@ -7,7 +7,7 @@ import { timeBlockLabel } from '@/lib/utils'
 import { fetchLinkedIncidentIds, fetchProblemDetail, fetchProblems, type ProblemRow } from '@/lib/problems'
 import { fetchRecurrencePlaces } from '@/lib/placesDb'
 import { RADIUS_M, causeGroups, causePlaces, causeTiming, niceLabel, shownCount, type Place, type PlaceKind } from '@/lib/places'
-import { TIMELINE_CHOICES, timelineData, timelineTalk, type TimelineView } from '@/lib/timelineViews'
+import { TIMELINE_CHOICES, timelineData, timelineSummary, timelineTalk, type TimelineView } from '@/lib/timelineViews'
 import type { ProblemStatus } from '@/lib/statusColors'
 
 /**
@@ -276,7 +276,7 @@ async function timelineAnswer(recurrenceId: string | null, asked: TimelineView |
   const choices = summary ? undefined : TIMELINE_CHOICES.map((c) => c.view).filter((v) => v !== view && !(v === 'vehicles' && r.category === 'illegal_dumping'))
   const noPlates = view === 'vehicles' && r.category === 'illegal_dumping'
   const data = timelineData(await fetchProblemDetail(r.id), (code) => code)
-  const text = noPlates ? 'This recurrence has no plates to compare: dumping reports do not carry one.' : summary || asked ? timelineTalk(view, data) : `Yes. Here is the same history on a calendar: the days with reports, and the actions along the line.` // a general "can I see it as a timeline?" gets the chart with a short lead; the counts were said by the summary
+  const text = noPlates ? 'This recurrence has no plates to compare: dumping reports do not carry one.' : summary ? timelineSummary(data) : asked ? timelineTalk(view, data) : `Yes. Here is the same history on a calendar: the days with reports, and the actions along the line.` // a general "can I see it as a timeline?" gets the chart with a short lead; the counts were said by the summary
   return {
     text,
     bars: [],

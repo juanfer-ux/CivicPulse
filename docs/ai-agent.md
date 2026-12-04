@@ -66,7 +66,7 @@ The next question shows as a button above the composer (`lib/demoScript.ts`); **
 
 | Step | Question | What to show |
 |---|---|---|
-| 1 | Can you walk me through what’s been happening here? | **A spoken summary only, no chart** (owner, 2026-12-04): “This recurrence has been reported 14 times, on 6 different days over 11 weeks. …”, with what came after the first action |
+| 1 | Can you walk me through what’s been happening here? | **A spoken summary only, no chart** (owner, 2026-12-04): four short paragraphs (`timelineSummary`, owner 2026-12-04, “give more detail”): how often and over what period (“This recurrence has been reported 14 times, on 6 different days over 11 weeks, from … to …”, the busiest day), when in the day and the week, how many plates and whether they come back, and the actions on record with what came after the first one |
 | 2 | Is there a way I can see that information in a timeline? | The **calendar** with a short lead (“Yes. Here is the same history on a calendar …”); the other views as links (**check whether the same vehicle comes back**: one lane per vehicle). Point at a day, click it, click an action: the map follows (2026-12-01) |
 | 3 | What is around this recurrence? | The nearest places, on the map at once |
 | 4 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing, joined to the recurrence on the map |

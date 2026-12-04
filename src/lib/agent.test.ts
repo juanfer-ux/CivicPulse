@@ -312,4 +312,3 @@ describe('the demo script', () => {
     expect(nextDemoQuestion(undefined, [])).toBeNull()
   })
 })
-

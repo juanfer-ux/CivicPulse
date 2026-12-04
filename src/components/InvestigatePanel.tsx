@@ -238,7 +238,7 @@ export function AnswerView({ onAsk, result, shown, onToggle, onFocusArea, onZoom
   const link = shown && result.areas?.length ? { onFocus: onFocusArea, onPick: onZoomArea } : {}
   return (
     <div className="flex flex-col gap-3">
-      {result.bars.length === 0 && <p className="text-muted-foreground">{result.text}</p>}
+      {result.bars.length === 0 && <p className="whitespace-pre-line text-muted-foreground">{result.text}</p>}
       {result.bars.length > 0 && (
         <div className="w-full max-w-(--chart-max-w)"> {/* charts and graphs in the conversation are narrower than the text column (owner, 2026-11-15) */}
           {result.chart ? (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendar, timeSummary, timelineData, timelineTalk } from '@/lib/timelineViews'
+import { calendar, timeSummary, timelineData, timelineSummary, timelineTalk } from '@/lib/timelineViews'
 import type { ProblemDetailData } from '@/lib/problems'
 
 // Bogotá is UTC-5: 17:35Z is 12:35 there.
@@ -38,5 +38,13 @@ describe('timeline views', () => {
     expect(c.cells[6].actions).toHaveLength(1)
     expect(c.text).toBe('Reports on 2 days in 4 weeks, 1 of them after the first action.')
     expect(c.starts).toEqual(['14 Sept', '', '', '5 Oct']) // the first Monday, then where a month begins
+  })
+  it('gives the first answer in four short paragraphs, from its own numbers (owner, 2026-12-04)', () => {
+    const text = timelineSummary(timelineData(detail, (c) => c))
+    const [how, when, who, done] = text.split('\n\n')
+    expect(how).toBe('This recurrence has been reported 3 times, on 2 different days over 4 weeks, from 16 Sept to 8 Oct. The busiest day had 2 reports.')
+    expect(when).toBe('3 of 3 reports are around lunch (12–3 PM) or early evening (6–9 PM).')
+    expect(who).toBe('One plate is on record, reported on 2 days.')
+    expect(done).toBe('1 action on record: warning on 20 Sept. Reports came on 1 day after the first one, so it has not gone quiet.')
   })
 })
