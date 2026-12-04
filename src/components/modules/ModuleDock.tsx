@@ -16,14 +16,14 @@ const LABEL: Record<Area, string> = { left: 'Left column', right: 'Sidebar', bot
  * The three docking areas on the map of an open case (decision 0049; places redrawn by the owner, 2026-11-29): the left column is the Overview card's column (modules stack under an incident's card), the right one is the sidebar (History and the AI modules, every module's home), and the bottom strip runs the map's full width; the side panels end above it while it holds modules. While a module is dragged the areas show: the ones it fits light up, the others fade, its first choice says "Suggested". The strip divides its width equally; the left column keeps each module at its natural height and they shrink when they do not fit. An incident's modules sit exactly where a recurrence's do (owner, 2026-11-27). Desktop only for now.
  */
 export function ModuleDock({ problems, openProblemId, openDetail, openKind, openIncident, hideHistory = false }: { hideHistory?: boolean; problems: ProblemRow[]; openProblemId: string | null; openDetail: ProblemDetailData | null; openKind: 'recurrence' | 'incident' | null; openIncident: Incident | null }) {
-  const { on, placed, saved, follow, drag, message, sidebarOpen, setOpen, remove, setRightSlot, startDrag } = useModules()
+  const { on, placed, saved, follow, drag, message, sidebarOpen, rightHidden, setOpen, remove, setRightSlot, startDrag } = useModules()
   const recurrenceOpen = openKind === 'recurrence'
   useEffect(() => setOpen({ id: openProblemId, kind: openKind }), [openProblemId, openKind, setOpen])
   const mods = (a: Area) => dockedIn(openKind, placed, a, follow, openProblemId) // modules show only while a recurrence or an incident is open, and take no room otherwise (owner, 2026-11-20); the layout is kept and saved
   const [left, bottom] = [mods('left'), mods('bottom')]
   const home = openKind ? homeModules(openKind, placed, follow, openProblemId, saved) : [] // the right sidebar's Modules window
-  const showModules = openKind !== null && sidebarOpen
-  const history = recurrenceOpen && !hideHistory // put away while a solution is drawn (owner, 2026-11-29)
+  const showModules = openKind !== null && sidebarOpen && !rightHidden
+  const history = recurrenceOpen && !hideHistory && !rightHidden // put away while a solution is drawn (owner, 2026-11-29)
   const columns = (history ? 1 : 0) + (showModules ? 1 : 0) // the right sidebar: History, then the AI modules when their button opened them
   useEffect(() => void window.dispatchEvent(new CustomEvent('modules-open', { detail: showModules })), [showModules]) // the agent panel and the sidebar make room (App, Sidebar)
   // the map recentres in the free area when a column appears or goes (the map itself does not resize)

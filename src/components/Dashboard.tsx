@@ -320,13 +320,20 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   useEffect(() => {
     if (!mapClear) setKeptHistory(false) // eslint-disable-line react-hooks/set-state-in-effect
   }, [mapClear])
-  const toggleHistory = () => setKeptHistory((k) => !k)
+  const { setRightHidden } = modules
+  const toggleHistory = () => {
+    setRightHidden(false)
+    setKeptHistory((k) => !k)
+  }
   const sentHere = !!sentCase && sentCase.problemId === selectedProblemId // a sent case brings History back beside the conversation, which stays as it is (owner, 2026-12-02)
+  useEffect(() => {
+    if (sentHere) setRightHidden(false) // the sent case is shown in History, so a collapsed sidebar opens
+  }, [sentHere, setRightHidden])
   const tuckHistory = ((mapClear && !keptHistory) || casing) && !sentHere
   // What the right sidebar is for: a recurrence's is there from the tap on (the camera frames around it while it flies), its panel only after the flight; an incident's with its panel. Everything that places that sidebar reads this, or the column sits inset until the panel arrives (owner's bug, 2026-11-30).
   const dockKind = item?.kind === 'incident' ? ('incident' as const) : selectedProblem ? ('recurrence' as const) : null
   // An open case has its right sidebar (History and Modules; owner, 2026-11-29): the X and the map controls sit beside it. With modules off (/?modules=0) only a recurrence has one.
-  const rightCols = (dockKind === 'recurrence' && !tuckHistory ? 1 : 0) + (dockKind && modules.on && modules.sidebarOpen ? 1 : 0) // History, and the AI modules when open
+  const rightCols = modules.rightHidden ? 0 : (dockKind === 'recurrence' && !tuckHistory ? 1 : 0) + (dockKind && modules.on && modules.sidebarOpen ? 1 : 0) // History, and the AI modules when open
   useEffect(() => {
     const t = setTimeout(() => onInspect(open), open && !selected ? 0 : SIDEBAR_DELAY_MS)
     return () => clearTimeout(t)
@@ -570,14 +577,14 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
               onShowHistory={tuckHistory ? toggleHistory : undefined}
               detail={item.detail}
             />
-            {!tuckHistory && <ProblemTimelineCard onHide={mapClear ? toggleHistory : undefined} key={`h-${item.problem.id}`} problem={item.problem} detail={item.detail} onSelectIncident={select} openReportId={openReportId} />}
+            {!tuckHistory && !modules.rightHidden && <ProblemTimelineCard onHide={mapClear ? toggleHistory : undefined} key={`h-${item.problem.id}`} problem={item.problem} detail={item.detail} onSelectIncident={select} openReportId={openReportId} />}
           </>
         )
       )}
       </div>
       {/* Always there, so a screen reader hears the notice when it arrives. */}
       <div role="status" className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) right-[calc(var(--col-right)+var(--case-right,0px))] z-30 flex justify-center px-4">
-        {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} onShowHistory={tuckHistory ? toggleHistory : undefined} />}
+        {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} by={sentCase.by} onShowHistory={tuckHistory ? toggleHistory : undefined} />}
       </div>
       {openReportId && !selectedId && problemDetail?.incidents.find((i) => i.id === openReportId) && ( // the opened report's dot asks about itself (owner, 2026-12-02): same prefill as its History row
         <div className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) z-20 px-4">
