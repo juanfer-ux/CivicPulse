@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ModulesProvider, useModules } from '@/components/modules/ModulesProvider'
-import { AddToModules } from '@/components/TimelineAnswer'
+import { AddToModules } from '@/components/AddToModules'
 
 const Open = () => <output>{String(useModules().sidebarOpen)}</output>
 

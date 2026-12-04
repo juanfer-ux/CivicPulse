@@ -1,8 +1,7 @@
-import { Fragment, useEffect, useState } from 'react'
-import { ArrowUp, Check, Plus } from '@phosphor-icons/react'
+import { Fragment } from 'react'
 import { useModules } from '@/components/modules/ModulesProvider'
 import { TimelineViewChart } from '@/components/TimelineViews'
-import { Button } from '@/components/ui/button'
+import { AddToModules } from '@/components/AddToModules'
 import type { Answer } from '@/lib/agent'
 import { TIMELINE_CHOICES } from '@/lib/timelineViews'
 import { useProblemDetail } from '@/lib/useProblemDetail'
@@ -42,36 +41,5 @@ function Chart({ problemId, status, view }: NonNullable<Answer['timeline']>) {
       </figcaption>
       {detail ? <TimelineViewChart detail={detail} status={status} view={view} /> : <p className="text-meta text-muted-foreground">Loading…</p>}
     </figure>
-  )
-}
-
-/** How long after the click the Add button confirms (owner, 2026-12-04: it must be sequential): the neon line runs, the AI modules button celebrates on the map (~1 s in, the last spark fades at ~3 s), and a beat later (0.3 s, owner: a subtle one) this button changes. */
-const CONFIRM_MS = 3300
-
-/** Keeps the recurrence timeline in the AI modules for later (owner, 2026-11-30). One button for both states, so the keyboard keeps its place. */
-export function AddToModules() {
-  const { on, placed, saved, save, sidebarOpen, toggleSidebar } = useModules()
-  const saving = saved.includes('timeline') // clicked: the line and the celebration run first
-  const [added, setAdded] = useState(saving) // then this button confirms, and the cue shows
-  if (!saving && added) setAdded(false) // the modules started again
-  useEffect(() => {
-    if (!saving || added) return
-    const t = setTimeout(() => setAdded(true), CONFIRM_MS)
-    return () => clearTimeout(t)
-  }, [saving, added])
-  if (!on || placed.some((p) => p.type === 'timeline')) return null
-  return (
-    <span className="flex flex-wrap items-center justify-end gap-3">
-      {/* Once added (owner, 2026-12-04, option D6): the button itself confirms where the eyes are (it pulses cobalt twice), and a cue opens the AI modules, where the module now lives. The AI modules button on the map celebrates too, far from here. */}
-      <Button size="sm" variant={added ? 'ghost' : 'secondary'} className={`gap-1 ${added ? 'ai-local border border-(--cobalt-300) bg-(--cobalt-600)/30 text-(--cobalt-100) hover:bg-(--cobalt-600)/30' : ''}`} aria-disabled={saving} onClick={(e) => { if (saving) return; const r = e.currentTarget.getBoundingClientRect(); save('timeline', r.top + r.height / 2) }}>
-        {added ? <Check weight="fill" className="fill-stroke size-4 text-(--cobalt-300)" aria-hidden /> : <Plus weight="regular" className="size-4" aria-hidden />}
-        {added ? 'Added to my AI modules' : 'Add to my AI modules'}
-      </Button>
-      {added && !sidebarOpen && (
-        <button type="button" onClick={toggleSidebar} className="sx-pop inline-flex items-center gap-1 rounded-sm px-1 text-caption-medium text-(--cobalt-200) underline-offset-4 hover:text-(--cobalt-100) hover:underline focus-visible:outline-2 focus-visible:outline-(--cobalt-300)" style={{ animationDelay: '.4s' }}>
-          <ArrowUp weight="regular" className="size-4" aria-hidden />See it in AI modules
-        </button>
-      )}
-    </span>
   )
 }
