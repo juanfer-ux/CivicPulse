@@ -215,7 +215,7 @@ const moment = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'nu
 export function IncidentOverview({ incident }: { incident: Incident }) {
   return (
     <div className="flex flex-col overflow-hidden rounded-md border border-(--neutral-700) bg-(--neutral-900)"> {/* Figma Incident Overview, 300 px, 6 px corners (owner, 2026-12-03): header, description, photos, the two boxes, three dated rows with a line under each */}
-      <ToolsWindowHeader title="Overview" /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
+      <ToolsWindowHeader title="Overview" plain /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
       <div className="flex flex-col gap-4 p-4">
         <OverviewSaid tight title="What reports say" text={incident.description} />
         <MediaGallery incidentId={incident.id} cover />
@@ -263,7 +263,7 @@ function LineRows({ rows, iconClass = 'text-(--neutral-400)' }: { rows: { Icon: 
   )
 }
 
-/** The two buttons at the foot of both Overviews (Figma Actions, owner 2026-12-04; the Figma's labels were both "Create case", so the owner chose): "Create case" asks the agent for the solutions, whose options each carry the real Create case; "Ask the agent" puts the cursor in its message box. */
+/** The two buttons at the foot of both Overviews (Figma Actions, owner 2026-12-04; the Figma's labels were both "Create case", so the owner chose): no "Create case" here since 2026-12-04 (the options of the agent's solutions carry the real one); "Ask the agent" puts the cursor in its message box. */
 function OverviewActions({ sent }: { sent?: string }) {
   /** A sent case (owner, voice call, 2026-12-04): the Overview's first button takes you to its entry in History instead of starting another case. History's own scroll area scrolls, nothing else (as the opened report). */
   const viewSent = () => {
@@ -277,11 +277,7 @@ function OverviewActions({ sent }: { sent?: string }) {
         <Button className="w-full" onClick={viewSent}>
           <ClockCounterClockwise weight="fill" className="size-4" aria-hidden />View sent case
         </Button>
-      ) : (
-        <Button className="w-full" onClick={() => window.dispatchEvent(new CustomEvent('civic:send', { detail: 'Do you have any recommendations for solving this for good?' }))}>
-          <Sparkle weight="fill" className="size-4" aria-hidden />Create case
-        </Button>
-      )}
+      ) : null}
       <Button variant="secondary" className="w-full" onClick={() => document.querySelector<HTMLInputElement>('input[name="q"]')?.focus()}>
         <Sparkle weight="fill" className="size-4" aria-hidden />Ask the agent
       </Button>
@@ -301,7 +297,7 @@ export function RecurrenceOverview({ problem, detail }: { problem: ProblemRow; d
   const sent = detail?.events.findLast((e) => e.kind === 'case_sent')?.created_at // a case sent from the conversation (simulated)
   return (
     <div role="region" data-float="left" aria-label="Recurrence overview" className="hidden desk:absolute desk:top-11 desk:left-(--col-left) desk:z-20 desk:block desk:max-h-[calc(100%-50px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:overflow-y-auto desk:overflow-hidden desk:rounded-md desk:border desk:border-(--neutral-700) desk:bg-(--neutral-900) desk:shadow-lg">
-      <ToolsWindowHeader title="Overview" /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
+      <ToolsWindowHeader title="Overview" plain /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
       <div className="flex flex-col gap-4 p-4">
         {newest && <OverviewSaid tight title="What reports say" text={newest.description} />}
         {newest && <div className="py-2"><MediaGallery key={newest.id} incidentId={newest.id} cover /></div>} {/* Figma: the recurrence's carousel has 8 px above and below, the incident's none */}

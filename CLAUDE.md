@@ -64,6 +64,9 @@ Rules:
 ## Panel header (owner, 2026-11-30, history)
 - **The header is part of the agent panel** (`PanelHeader.tsx`, Figma **Header** inside the Agent Panel cases, 56 px; for part of that day it spanned the whole app). With a recurrence or an incident open it shows **only that case’s street** (it belongs to the case the person tapped), over a `neutral-700` line: no reference, locality, category, status or Back (the close X is on the map); leaving them off is confirmed (owner, 2026-11-30). With nothing open: New Investigation and All localities. The collapsed menu’s logo box (`black`) is its first cell. **No collapse button** (the 44 px rail is gone). Phones keep their panel title.
 
+## Overview cards (owner, 2026-12-04)
+- **No grip in the Overview header and no "Create case" button in either Overview card** (recurrence and incident): the Overview does not move, and a case starts from the options of the agent's solutions. It keeps "Ask the agent", and "View sent case" once a case is sent (`OverviewActions`, `ToolsWindowHeader` `plain`).
+
 ## Opening a case narrows the panel late (owner, 2026-12-04)
 - Opening a recurrence or an incident from the landing does **not** shrink the agent panel straight away: it stays at its wide width for 700 ms (`CASE_NARROW_DELAY` in `App.tsx`, so the case can load), then glides to the case width (85 %) over 0.6 s. Closing a case widens it at once (0.3 s). Moving from one case to another keeps the narrow width. **Extra large (2,560 px and up) never narrows it** (owner, 2026-12-04): the panel keeps its width with a case open.
 
