@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
-import { DotsSixVertical, X } from '@phosphor-icons/react'
+import { DotsSixVertical, List, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { COLUMN_MIN_H, COLUMN_NATURAL_H, MODULES, OVERVIEW_W, dockedIn, fitsArea, shapeFor, suggestedArea, type Area, type Placed, HISTORY_W, homeModules, PANEL_TITLE } from '@/lib/modules'
 import type { Incident } from '@/lib/incidents'
@@ -37,15 +37,16 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
     const { title } = MODULES[m.type]
     const style: CSSProperties = area === 'bottom' ? { flex: '1 1 0' } : athome ? { flex: `0 0 ${COLUMN_NATURAL_H}px` } : { flex: `0 1 ${COLUMN_NATURAL_H}px`, minHeight: COLUMN_MIN_H }
     return (
-      <div key={m.type} data-pos={m.pos} data-type={m.type} className="pointer-events-auto flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-lg border border-(--neutral-900) bg-[color-mix(in_srgb,var(--neutral-700)_95%,transparent)] p-3" style={style}>
-        <div className="flex items-center gap-1" data-drag-header>
+      <div key={m.type} data-pos={m.pos} data-type={m.type} className={`pointer-events-auto flex min-h-0 min-w-0 flex-col overflow-hidden ${athome ? 'gap-2 rounded-lg border border-(--neutral-900) bg-[color-mix(in_srgb,var(--neutral-700)_95%,transparent)] p-3' : 'rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg'}`} style={style}> {/* a module on the map is a card like the Overview, Trend and History (owner, 2026-12-04): neutral-900, 6 px corners, 1 px neutral-600 line, shadow, the 40 px Tools Window Header and 16 px around the body; the sidebar's own cards (athome) keep the older look */}
+        <div className={`flex items-center ${athome ? 'gap-1' : 'h-10 shrink-0 gap-2 pr-2.5 pl-4'}`} data-drag-header>
           {/* The title is the drag handle: a docked module can be moved to another area, or above or below its neighbours, without going back to the sidebar. */}
           <div role="button" tabIndex={0} aria-label={`${title}: drag to move it`} onPointerDown={startDrag(m.type)} className="flex min-w-0 flex-1 cursor-grab touch-none select-none items-center gap-1 active:cursor-grabbing">
-            <DotsSixVertical className="size-4 shrink-0 text-(--neutral-300)" aria-hidden />
-            <h3 className="flex-1 truncate text-caption-medium text-(--fg-secondary)">
+            {athome && <DotsSixVertical className="size-4 shrink-0 text-(--neutral-300)" aria-hidden />}
+            <h3 className={`flex-1 truncate ${athome ? 'text-caption-medium' : 'text-label'} text-(--fg-secondary)`}>
               {title}
               {problem ? ` · ${problem.reference}` : incident ? ` · ${incident.reference}` : ''}
             </h3>
+            {!athome && <List weight="regular" className="size-4 shrink-0 text-(--neutral-300)" aria-hidden />} {/* the grip that marks every header (Figma Tools Window Header) */}
           </div>
           {!athome && (
             <Button size="icon" variant="ghost" aria-label={`Close ${title}`} className="size-6" onPointerDown={(e) => e.stopPropagation()} onClick={() => remove(m)}>
@@ -53,7 +54,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
             </Button>
           )} {/* a module at home in the sidebar cannot be closed; one dragged out goes back home when closed */}
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden">
+        <div className={`min-h-0 flex-1 overflow-hidden ${athome ? '' : 'px-4 pb-4'}`}>
           {!problem && !(incident && m.type === 'numbers') ? (
             <p className="grid h-full place-items-center text-center text-meta text-muted-foreground">{m.type === 'numbers' ? 'Open a recurrence or an incident to fill this module.' : 'Open a recurrence to fill this module.'}</p>
           ) : (
