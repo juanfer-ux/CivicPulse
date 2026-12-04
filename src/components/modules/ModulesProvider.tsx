@@ -14,7 +14,9 @@ type Ctx = {
   follow: boolean
   /** Modules the person added to their AI modules from an answer: not offered again. */
   saved: ModuleType[]
-  save: (type: ModuleType) => void
+  save: (type: ModuleType, fromY?: number) => void
+  /** Where the Add button was (its centre, in the viewport's y) when the last module was added: the neon line to the AI modules button starts level with it. */
+  addedY: number | null
   /** The AI modules sidebar shows, beside History (which moves left). */
   sidebarOpen: boolean
   toggleSidebar: () => void
@@ -29,7 +31,7 @@ type Ctx = {
   dockAt: (area: Area | null | undefined, type: ModuleType, pos?: number) => void
   remove: (p: Placed) => void
 }
-const OFF: Ctx = { on: false, saved: [], save: () => {}, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
+const OFF: Ctx = { on: false, saved: [], save: () => {}, addedY: null, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
 const ModulesContext = createContext<Ctx>(OFF)
 export const useModules = () => useContext(ModulesContext)
 
@@ -46,13 +48,15 @@ function dropPos(area: Area, type: ModuleType, x: number, y: number) {
 export function ModulesProvider({ conversation, children }: { conversation: number; children: ReactNode }) {
   const [placed, setPlaced] = useState<Placed[]>([])
   const [saved, setSaved] = useState<ModuleType[]>([])
-  const save = useCallback((type: ModuleType) => { setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
+  const [addedY, setAddedY] = useState<number | null>(null)
+  const save = useCallback((type: ModuleType, fromY?: number) => { setAddedY(fromY ?? null); setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
   const follow = true // the docked modules follow the open case (the "stay with each case" choice left with the Modules menu, 2026-11-29)
   const [sidebarOpen, setSidebarOpen] = useState(false) // the AI modules sidebar is hidden until its button asks for it (owner, 2026-11-28)
   const toggleSidebar = useCallback(() => setSidebarOpen((v) => !v), [])
   const [drag, setDrag] = useState<Drag | null>(null)
   const [ghost, setGhost] = useState<Ghost | null>(null)
-  const [open, setOpen] = useState<Open>({ id: null, kind: null })
+  const [open, setOpenState] = useState<Open>({ id: null, kind: null })
+  const setOpen = useCallback((o: Open) => { setOpenState(o); if (o.id === null) setSidebarOpen(false) }, []) // leaving a case hides the AI modules: the next one opens without them (owner, 2026-12-04)
   const [message, setMessage] = useState('')
   const [rightSlot, setRightSlot] = useState<HTMLElement | null>(null)
 
@@ -99,7 +103,7 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
     [dockAt],
   )
   const remove = useCallback((p: Placed) => setPlaced((list) => list.filter((x) => x !== p)), [])
-  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, sidebarOpen, toggleSidebar, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, sidebarOpen, toggleSidebar, drag, open, message, rightSlot, startDrag, dockAt, remove])
+  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, addedY, sidebarOpen, toggleSidebar, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, addedY, sidebarOpen, toggleSidebar, drag, open, setOpen, message, rightSlot, startDrag, dockAt, remove])
   return (
     <ModulesContext.Provider value={value}>
       {children}

@@ -110,12 +110,21 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     fetchProblems().then(setProblems, () => setProblems([]))
     fetchLinkedIncidentIds().then(setLinked, () => setLinked(new Map()))
   }, [])
+  const [casing, setCasing] = useState(false) // a case is being made: the right sidebar steps aside (owner, 2026-12-02)
+  useEffect(() => {
+    const on = (e: Event) => setCasing((e as CustomEvent<boolean>).detail)
+    window.addEventListener('case-wide', on)
+    return () => window.removeEventListener('case-wide', on)
+  }, [])
   const [sentCase, setSentCase] = useState<SentEvent | null>(null) // a case sent from the open conversation (simulated, not stored): History shows it
   useEffect(() => {
     const sent = (e: Event) => setSentCase((e as CustomEvent<SentEvent | null>).detail)
     window.addEventListener('civic:case', sent)
     return () => window.removeEventListener('civic:case', sent)
   }, [])
+  useEffect(() => {
+    setSentCase((c) => (c && c.problemId !== selectedProblemId ? null : c)) // leaving the recurrence takes its sent case back (owner, 2026-12-02; before, leaving the conversation did) // eslint-disable-line react-hooks/set-state-in-effect
+  }, [selectedProblemId])
   useEffect(() => {
     if (!selectedProblemId) return
     let live = true
@@ -299,20 +308,21 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   const closedModules = useRef(false)
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('map-clear', { detail: mapClear })) // the menu sidebar (Sidebar.tsx)
-    if (mapClear && modules.sidebarOpen) {
+    if ((mapClear || casing) && modules.sidebarOpen) {
       closedModules.current = true
       modules.toggleSidebar()
-    } else if (!mapClear && closedModules.current) {
+    } else if (!mapClear && !casing && closedModules.current) {
       closedModules.current = false
       if (!modules.sidebarOpen) modules.toggleSidebar()
     }
-  }, [mapClear]) // eslint-disable-line react-hooks/exhaustive-deps -- only the change of mode moves them; what the person opens afterwards stays
+  }, [mapClear, casing]) // eslint-disable-line react-hooks/exhaustive-deps -- only the change of mode moves them; what the person opens afterwards stays
   const [keptHistory, setKeptHistory] = useState(false)
   useEffect(() => {
     if (!mapClear) setKeptHistory(false) // eslint-disable-line react-hooks/set-state-in-effect
   }, [mapClear])
   const toggleHistory = () => setKeptHistory((k) => !k)
-  const tuckHistory = mapClear && !keptHistory
+  const sentHere = !!sentCase && sentCase.problemId === selectedProblemId // a sent case brings History back beside the conversation, which stays as it is (owner, 2026-12-02)
+  const tuckHistory = ((mapClear && !keptHistory) || casing) && !sentHere
   // What the right sidebar is for: a recurrence's is there from the tap on (the camera frames around it while it flies), its panel only after the flight; an incident's with its panel. Everything that places that sidebar reads this, or the column sits inset until the panel arrives (owner's bug, 2026-11-30).
   const dockKind = item?.kind === 'incident' ? ('incident' as const) : selectedProblem ? ('recurrence' as const) : null
   // An open case has its right sidebar (History and Modules; owner, 2026-11-29): the X and the map controls sit beside it. With modules off (/?modules=0) only a recurrence has one.
@@ -444,7 +454,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       {/* Conversation mode banner (Figma Answer Banner): while an answer is on the map, filters narrow it; the button ends the mode. The banner sits under the filters row (owner, 2026-11-15; it was above the stat cards, then between them and the filters row); while an incident or recurrence is open the stat cards and filters are hidden, so it goes back to the top and the panel sits below it (`--banner-offset`, owner, 2026-11-07). */}
       {chatMode && (
         <div data-float className={`fixed inset-x-0 top-[53px] ${!selected && !selectedProblem ? 'md:max-desk:top-[221px]' : ''} z-10 flex h-(--answer-banner-h) items-center gap-1 bg-(--cobalt-800) px-2 text-meta text-(--cobalt-100) justify-center desk:absolute ${selected || selectedProblem ? 'desk:top-(--map-pad)' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px+var(--control-default)+16px)]'} desk:right-(--col-right) desk:left-(--col-left) desk:inset-x-auto desk:rounded-sm`}>
-          <span className="grid size-9 shrink-0 place-items-center"><ChatCircleDots weight="fill" className="size-5 text-(--cobalt-200)" aria-hidden /></span>
+          <span className="grid size-9 shrink-0 place-items-center"><ChatCircleDots weight="fill" className="fill-stroke size-5 text-(--cobalt-200)" aria-hidden /></span>
           <span>While showing the agent's answer on the map, filters will narrow it down.</span>
           <Button size="sm" variant="outline" className="ml-7 border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3" onClick={onClearHighlight}> {/* Figma (owner, 2026-11-17): outline, small (32 px), `neutral-900` fill, a 0.5 px `neutral-400` line, 12 px at the sides */}
             Clear agent results
@@ -474,11 +484,11 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       {!selected && !selectedProblem && data && (
         <div data-float className={`fixed right-3 ${chatMode ? 'top-[calc(53px+var(--answer-banner-h))]' : 'top-[53px]'} ${!selected && !selectedProblem ? (chatMode ? 'md:max-desk:top-[calc(221px+var(--answer-banner-h))]' : 'md:max-desk:top-[221px]') : ''} z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto ${chatMode ? 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]'} desk:right-(--col-right)`}>
           {filterCount(filters) > 0 && ( // the Recurrences / Incidents toggles are not filters: switching them never shows Clear filters (owner, 2026-11-15)
-            <Chip icon={<X aria-hidden />} onClick={() => setFilters({ ...NO_FILTERS, types: filters.types })}>
+            <Chip icon={<X className="size-4" aria-hidden />} onClick={() => setFilters({ ...NO_FILTERS, types: filters.types })}>
               Clear filters
             </Chip>
           )}
-          <Chip className="border-(--neutral-500)" icon={<SlidersHorizontal aria-hidden />} count={filterCount(filters) || undefined} pressed={filterCount(filters) > 0} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
+          <Chip className="border-(--neutral-500)" icon={<SlidersHorizontal className="size-4" aria-hidden />} count={filterCount(filters) || undefined} pressed={filterCount(filters) > 0} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
             Filters
           </Chip>
         </div>
@@ -516,7 +526,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
             </Button>
           ))}
           <Button size="icon" variant="ghost" aria-label={collapsed ? 'Expand panel' : 'Collapse panel'} onClick={() => setCollapsed((c) => !c)}>
-            {collapsed ? <CaretUp /> : <CaretDown />}
+            {collapsed ? <CaretUp className="size-4" /> : <CaretDown className="size-4" />}
           </Button>
         </div>
 
@@ -526,7 +536,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
         role="region"
         data-float
         aria-label="Busiest localities"
-        className={`${selected || selectedProblem ? 'hidden' : tab === 'explore' ? 'grid md:max-desk:hidden desk:grid' : 'hidden desk:grid'} grid-cols-2 gap-2 overflow-y-auto desk:overflow-visible desk:gap-3 desk:absolute desk:right-(--col-right) desk:left-(--col-left) desk:z-10 max-desk:[&>:nth-child(n+5)]:hidden ${statCols === 6 ? 'desk:grid-cols-6' : `desk:[&>:nth-child(n+5)]:hidden ${statCols === 4 ? 'desk:grid-cols-4' : 'desk:grid-cols-2'}`} desk:top-[calc(var(--section-header-h)+var(--map-pad))]`}
+        className={`${selected || selectedProblem ? 'hidden' : tab === 'explore' ? 'grid md:max-desk:hidden desk:grid' : 'hidden desk:grid'} grid-cols-2 gap-2 overflow-y-auto desk:overflow-visible desk:gap-1.5 desk:absolute desk:right-(--col-right) desk:left-(--col-left) desk:z-10 max-desk:[&>:nth-child(n+5)]:hidden ${statCols === 6 ? 'desk:grid-cols-6' : `desk:[&>:nth-child(n+5)]:hidden ${statCols === 4 ? 'desk:grid-cols-4' : 'desk:grid-cols-2'}`} desk:top-[calc(var(--section-header-h)+var(--map-pad))]`}
       >
         {statCards}
       </div>
@@ -558,6 +568,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
               categoryName={data?.categories.find((c) => c.code === item.problem.category)?.name}
               onClose={() => selectProblem(null)}
               onShowHistory={tuckHistory ? toggleHistory : undefined}
+              detail={item.detail}
             />
             {!tuckHistory && <ProblemTimelineCard onHide={mapClear ? toggleHistory : undefined} key={`h-${item.problem.id}`} problem={item.problem} detail={item.detail} onSelectIncident={select} openReportId={openReportId} />}
           </>
@@ -568,6 +579,11 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       <div role="status" className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) right-[calc(var(--col-right)+var(--case-right,0px))] z-30 flex justify-center px-4">
         {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} onShowHistory={tuckHistory ? toggleHistory : undefined} />}
       </div>
+      {openReportId && !selectedId && problemDetail?.incidents.find((i) => i.id === openReportId) && ( // the opened report's dot asks about itself (owner, 2026-12-02): same prefill as its History row
+        <div className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) z-20 px-4">
+          <Button type="button" variant="outline" size="sm" className="pointer-events-auto" onClick={() => window.dispatchEvent(new CustomEvent('civic:ask', { detail: `About report ${problemDetail.incidents.find((i) => i.id === openReportId)!.reference}: ` }))}>Ask about this</Button>
+        </div>
+      )}
       <ModuleDock hideHistory={tuckHistory} problems={problems} openProblemId={item?.kind === 'incident' ? item.incident.id : selectedProblem?.id ?? null} openIncident={item?.kind === 'incident' ? item.incident : null} openDetail={problemDetail} openKind={dockKind} />
     </div>
   )
@@ -585,12 +601,12 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
       role="region"
       data-float="left"
       aria-label="Incident details"
-      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-3 desk:left-[calc(var(--col-left)+12px)] desk:z-20 desk:max-h-[calc(100%-24px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[320px] desk:[anchor-name:--overview] desk:rounded-lg desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): on the same top line as the buttons (owner, 2026-11-28) */
+      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-1.5 desk:left-(--col-left) desk:z-20 desk:max-h-[calc(100%-12px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:rounded-md desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): on the same top line as the buttons (owner, 2026-11-28) */
     >
       <div className="hidden desk:block"><IncidentOverview incident={incident} /></div>
       <div className="desk:hidden">
       <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose} className="absolute top-5 right-5 z-10 desk:hidden">
-        <X />
+        <X className="size-4" />
       </Button>
       <CaseHeader title={incident.title} category={categoryName ?? label(incident.category)} reference={incident.reference} locality={localityName} pill={<Badge variant="secondary">{label(incident.status)}</Badge>} />
       <CardContent className="flex flex-col gap-3 pt-4 text-body-sm">

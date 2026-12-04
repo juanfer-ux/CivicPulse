@@ -15,7 +15,7 @@ const Tile = ({ n, className = '' }: { n: number; className?: string }) => (
 
 const Arrow = ({ dir, disabled, onClick }: { dir: 'left' | 'right'; disabled: boolean; onClick: () => void }) => (
   <button type="button" aria-label={dir === 'left' ? 'Previous' : 'Next'} disabled={disabled} onClick={onClick} className={`absolute top-1/2 ${dir === 'left' ? 'left-1' : 'right-1'} grid size-7 -translate-y-1/2 place-items-center rounded-full bg-(--neutral-900) text-(--neutral-100) disabled:opacity-0`}>
-    {dir === 'left' ? <CaretLeft className="size-3.5" /> : <CaretRight className="size-3.5" />}
+    {dir === 'left' ? <CaretLeft className="size-4" /> : <CaretRight className="size-4" />}
   </button>
 )
 
@@ -97,7 +97,7 @@ const Row = ({ initials, source, reference, day, time, open = false }: { initial
       <span className="text-body-sm">{day}</span>
       <span className="text-meta tabular-nums text-muted-foreground">{time}</span>
     </span>
-    <CaretDown className={`size-3.5 shrink-0 text-(--neutral-300) ${open ? 'rotate-180' : ''}`} aria-hidden />
+    <CaretDown className={`size-4 shrink-0 text-(--neutral-300) ${open ? 'rotate-180' : ''}`} aria-hidden />
   </div>
 )
 

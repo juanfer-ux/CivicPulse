@@ -10,7 +10,7 @@ const ICONS = Object.entries(Phosphor as unknown as Record<string, ComponentType
   .filter(([name, c]) => /^[A-Z]/.test(name) && !name.endsWith('Icon') && !['IconBase', 'IconContext', 'SSR'].includes(name) && (typeof c === 'function' || typeof c === 'object'))
   .sort(([a], [b]) => a.localeCompare(b))
 const WEIGHTS = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'] as const
-const SIZES = [24, 32, 40, 48] as const
+const SIZES = [16, 20, 24, 32, 40, 48] as const
 const COLORS = [['neutral-100', 'var(--neutral-100)'], ['neutral-300', 'var(--neutral-300)'], ['indigo-400', 'var(--indigo-400)'], ['indigo-300', 'var(--indigo-300)']] as const
 const PAGE = 240
 

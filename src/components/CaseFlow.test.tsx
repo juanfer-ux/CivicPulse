@@ -24,7 +24,7 @@ describe('prototype reset (owner, 2026-11-30)', () => {
     view.rerender(<ModulesProvider conversation={2}><Added /></ModulesProvider>)
     expect(screen.getByRole('button').textContent).toBe('none')
   })
-  it('tells History about a sent case and takes it back when the conversation is left', async () => {
+  it('tells History about a sent case and keeps it when the conversation is left', async () => {
     vi.useFakeTimers()
     Element.prototype.scrollIntoView = () => {}
     const heard: unknown[] = []
@@ -34,12 +34,28 @@ describe('prototype reset (owner, 2026-11-30)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create case' }))
     await act(() => vi.advanceTimersByTimeAsync(3000))
     fireEvent.click(screen.getByRole('button', { name: 'Approve and send' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(heard).toEqual([]) // not before it is sent
     await act(() => vi.advanceTimersByTimeAsync(3000))
     expect(heard).toEqual([expect.objectContaining({ problemId: 'p1', kind: 'case_sent', to: 'Secretaría Distrital de Movilidad' })])
+    expect(screen.getByText(/case is now with Secretaría Distrital de Movilidad/)).toBeTruthy() // the agent answers once it is sent
     view.unmount()
-    expect(heard.at(-1)).toBeNull()
+    expect(heard.at(-1)).not.toBeNull() // the sent case outlives the conversation (owner, 2026-12-02)
     window.removeEventListener('civic:case', listen)
+  })
+  it('asks for the wide panel while a case is made and gives it back when it is sent', async () => {
+    vi.useFakeTimers()
+    Element.prototype.scrollIntoView = () => {}
+    const wide: boolean[] = []
+    const listen = (e: Event) => wide.push((e as CustomEvent<boolean>).detail)
+    window.addEventListener('case-wide', listen)
+    render(<SolutionsTurn text="Three options" solutions={{ problemId: 'p1', facts: DEMO_FACTS, record }} picked={1} onPick={() => {}} />)
+    expect(wide.at(-1)).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Create case' }))
+    expect(wide.at(-1)).toBe(true)
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    fireEvent.click(screen.getByRole('button', { name: 'Approve and send' }))
+    await act(() => vi.advanceTimersByTimeAsync(3000))
+    expect(wide.at(-1)).toBe(false)
+    window.removeEventListener('case-wide', listen)
   })
 })

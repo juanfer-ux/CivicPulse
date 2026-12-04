@@ -6,7 +6,7 @@ export function ProblemStatusPill({ status }: { status: ProblemStatus }) {
   const s = PROBLEM_STATUS[status]
   return (
     <span className="inline-flex h-7 w-fit items-center gap-2 rounded-sm px-3 text-body-sm-strong leading-[13px]" style={{ background: `var(${s.pill.bg})`, color: `var(${s.pill.text})` }}>
-      <Warning weight="fill" className="size-4 shrink-0" style={{ color: `var(${s.token})` }} aria-hidden />
+      <Warning weight="fill" className="fill-stroke size-4 shrink-0" style={{ color: `var(${s.token})` }} aria-hidden />
       {s.label}
     </span>
   )

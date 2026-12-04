@@ -16,7 +16,7 @@ const Screen = ({ conversation = 1, shown = true }: { conversation?: number; sho
 
 describe('AI modules button', () => {
   afterEach(cleanup)
-  const sparks = () => document.querySelectorAll('.ai-ring, .ai-spark').length
+  const sparks = () => document.querySelectorAll('.ai-spark').length
   it('sparkles when a module is added, not before, and again in another conversation', () => {
     const view = render(<Screen />)
     expect(sparks()).toBe(0)
@@ -26,6 +26,14 @@ describe('AI modules button', () => {
     expect(sparks()).toBe(0)
     fireEvent.click(screen.getByText('add'))
     expect(sparks()).toBeGreaterThan(1)
+  })
+  it('says what happened in a callout, with many sparks and the star still', () => {
+    render(<Screen />)
+    expect(screen.queryByRole('status')).toBeNull()
+    fireEvent.click(screen.getByText('add'))
+    expect(screen.getByRole('status').textContent).toContain('Added to your AI modules')
+    expect(sparks()).toBeGreaterThan(40)
+    expect(document.querySelector('.ai-star, .ai-ring')).toBeNull()
   })
   it('does not sparkle again just because it reappears', () => {
     const view = render(<Screen />)

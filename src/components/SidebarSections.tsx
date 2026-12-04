@@ -7,19 +7,19 @@ import { followHeader, type Ghost } from '@/lib/dragGhost'
 import type { HeaderIcon } from '@/lib/modules'
 import { arrange, moveTo } from '@/lib/sections'
 
-export type Section = { id: string; title: string; icon: HeaderIcon; body: ReactNode; reveal?: string | null /* a new value opens the section, so what it names is seen */; viewportRef?: RefObject<HTMLDivElement | null> /* the section's own scroll area */ }
+export type Section = { hug?: boolean /* always its full height, never scrolls inside (the Trend): the others scroll when the column is full */; id: string; title: string; icon: HeaderIcon; body: ReactNode; reveal?: string | null /* a new value opens the section, so what it names is seen */; viewportRef?: RefObject<HTMLDivElement | null> /* the section's own scroll area */ }
 
 /** The order and the closed sections, kept for every open recurrence until a refresh (the prototype stores nothing). */
-const kept = { order: [] as string[], open: null as string | null }
+const kept = { order: [] as string[], closed: [] as string[] }
 const keep = (next: Partial<typeof kept>) => void Object.assign(kept, next)
 const LINE = 'before:absolute before:inset-x-0 before:z-20 before:h-0.5 before:bg-(--cobalt-300)' // where the dragged section will land
 
 /**
  * The right sidebar's containers (owner, 2026-11-30): each opens and closes from its title, and moves above or below the others by dragging its title row, or with the up and down arrows on its grip. The title stays at the top while its own content scrolls.
  */
-export function SidebarSections({ sections, onHide, openAtStart }: { sections: Section[]; onHide?: () => void /* puts the whole column away: on the top title */; openAtStart?: string /* the one open the first time (the first section when not said) */ }) {
+export function SidebarSections({ sections, onHide }: { sections: Section[]; onHide?: () => void /* puts the whole column away: on the top title */}) {
   const [order, setOrder] = useState(kept.order)
-  const [openId, setOpenId] = useState(() => kept.open ?? openAtStart ?? sections[0]?.id ?? '')
+  const [closed, setClosed] = useState(kept.closed) // every card is open until its title closes it (owner, 2026-12-03: both at once)
   const [drag, setDrag] = useState<{ id: string; to: number } | null>(null)
   const [ghost, setGhost] = useState<Ghost | null>(null)
   const [said, setSaid] = useState('')
@@ -28,7 +28,7 @@ export function SidebarSections({ sections, onHide, openAtStart }: { sections: S
   const [revealed, setRevealed] = useState<string | null>(null)
   if ((asked?.reveal ?? null) !== revealed) {
     setRevealed(asked?.reveal ?? null)
-    if (asked) { setOpenId(asked.id); keep({ open: asked.id }) } // what a report names opens its section (and so closes the other)
+    if (asked) { const next = closed.filter((c) => c !== asked.id); setClosed(next); keep({ closed: next }) } // what a report names opens its section
   }
   const dragged = useRef(false) // the click that ends a drag must not open or close the section
   const shown = arrange(sections, order)
@@ -38,10 +38,11 @@ export function SidebarSections({ sections, onHide, openAtStart }: { sections: S
     keep({ order: next })
     setOrder(next)
   }
-  const fold = (id: string) => { // exactly ONE section is open, always (owner, 2026-12-02): opening one closes the other, and the open one stays open
+  const fold = (id: string) => {
     if (dragged.current) return
-    setOpenId(id)
-    keep({ open: id })
+    const next = closed.includes(id) ? closed.filter((c) => c !== id) : [...closed, id]
+    setClosed(next)
+    keep({ closed: next })
   }
 
   /** Pointer events, no library (as the modules' drag). The new place is the number of other sections whose middle is above the pointer; letting go outside the column changes nothing. */
@@ -76,14 +77,14 @@ export function SidebarSections({ sections, onHide, openAtStart }: { sections: S
 
   const others = ids.filter((id) => id !== drag?.id)
   return (
-    <div ref={box} className="flex min-h-0 flex-1 flex-col"> {/* Figma (2026-12-02, newest): the sidebar is filled top to bottom: an open section takes the free height (two open share it) and scrolls inside; a closed one is only its title */}
+    <div ref={box} className="flex h-full min-h-0 flex-col gap-1.5"> {/* Cards hug their content and scroll only when the column is full (owner, 2026-12-03: no longer filling the height). Floating (owner, 2026-12-03): each section is its own card, 6 px apart. Figma (2026-12-02, newest): the sidebar is filled top to bottom: an open section takes the free height (two open share it) and scrolls inside; a closed one is only its title */}
       {shown.map((s, i) => {
-        const open = s.id === (ids.includes(openId) ? openId : ids[0])
+        const open = !closed.includes(s.id)
         const before = drag && others[drag.to] === s.id
         const after = drag && drag.to === others.length && others.at(-1) === s.id
         return (
-          <div key={s.id} data-section={s.id} className={`relative flex min-h-0 flex-col border-b border-(--neutral-600) ${open ? 'flex-1' : 'shrink-0'} ${drag?.id === s.id ? 'opacity-50' : ''} ${before ? `${LINE} before:top-0` : ''} ${after ? `${LINE} before:bottom-0` : ''}`}>
-            <div className="h-10 shrink-0 [&>*]:h-full"> {/* Figma: 40 px, no line under it */}
+          <div key={s.id} data-section={s.id} className={`pointer-events-auto relative flex min-h-0 flex-col overflow-hidden rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg ${open && !s.hug ? 'shrink' : 'shrink-0'} ${drag?.id === s.id ? 'opacity-50' : ''} ${before ? `${LINE} before:top-0` : ''} ${after ? `${LINE} before:bottom-0` : ''}`}>
+            <div className="h-10 shrink-0 [&>*]:h-full"> {/* Figma: 40 px, no line under it (its stroke is off, 2026-12-03) */}
               <ToolsWindowHeader
                 title={s.title}
                 onHide={i === 0 ? onHide : undefined}
@@ -100,7 +101,7 @@ export function SidebarSections({ sections, onHide, openAtStart }: { sections: S
                 }}
               />
             </div>
-            {open && <ScrollArea viewportRef={s.viewportRef} className="min-h-0 flex-1" viewportClassName="[&>div]:!block">{s.body}</ScrollArea>}
+            {open && (s.hug ? s.body : <ScrollArea viewportRef={s.viewportRef} className="min-h-0" viewportClassName="[&>div]:!block">{s.body}</ScrollArea>)}
           </div>
         )
       })}

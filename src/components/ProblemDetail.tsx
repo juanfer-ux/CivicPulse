@@ -3,14 +3,14 @@ import { useModules } from '@/components/modules/ModulesProvider'
 import type { ReactNode, Ref } from 'react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
-import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll } from '@phosphor-icons/react'
+import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Sparkle, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
 import { MediaGallery } from '@/components/MediaGallery'
-import { CategoryMatch } from '@/components/CategoryMatch'
+import { CategoryMatch, ValidationStatus } from '@/components/CategoryMatch'
 import { label, type Incident } from '@/lib/incidents'
-import type { ProblemRow, ProblemEvent } from '@/lib/problems'
+import type { ProblemRow, ProblemEvent, ProblemDetailData } from '@/lib/problems'
 import { useDesk } from '@/lib/useDesk'
 import { useRestoreFocus } from '@/lib/useRestoreFocus'
 
@@ -21,7 +21,7 @@ const WIDE = HEADER === '1' || HEADER === '3'
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
 /**
- * The recurrence (decision 0030). On desktop it is only the two buttons at the map's top right: its overview and history live in the right sidebar (the floating Overview card went on 2026-11-30, owner). Phones, and `/?header=0`, show the facts card.
+ * The recurrence (decision 0030). On desktop it is the two buttons on the map's top line plus the floating Overview card at the top left (back since 2026-12-03, owner; it had gone to the History column on 2026-11-30, where it is off now); History lives in the right sidebar. Phones, and `/?header=0`, show the facts card.
  */
 export function ProblemDetail({
   problem,
@@ -29,7 +29,9 @@ export function ProblemDetail({
   categoryName,
   onClose,
   onShowHistory,
+  detail,
 }: {
+  detail?: ProblemDetailData | null // its newest report and latest status event fill the floating Overview
   onShowHistory?: () => void // offered while History is put away (a solution is drawn, owner 2026-11-29)
   problem: ProblemRow
   localityName: string | undefined
@@ -42,6 +44,7 @@ export function ProblemDetail({
   return (
     <>
     {WIDE && <CaseActions split ref={actionsOnly ? panel : undefined} label="Recurrence" onClose={onClose} onShowHistory={onShowHistory} />}
+    {WIDE && <RecurrenceOverview problem={problem} detail={detail} />}
     <Card
       ref={actionsOnly ? undefined : panel}
       tabIndex={-1}
@@ -60,7 +63,7 @@ export function ProblemDetail({
             </p>
           </div>
           <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose}>
-            <X />
+            <X className="size-4" />
           </Button>
         </header>
         <ProblemStatusPill status={problem.status} />
@@ -96,7 +99,7 @@ const MAP_BUTTON = 'h-(--control-icon) gap-1.5 rounded-md border border-(--neutr
 export function CaseActions({ onClose, onShowHistory, ref, label, split }: { split?: boolean /* AI modules at the map's left */; onClose: () => void; onShowHistory?: () => void; ref?: Ref<HTMLDivElement> /* takes the focus when the buttons are all the case shows */; label?: string }) {
   const { on } = useModules()
   return (
-    <div ref={ref} tabIndex={ref ? -1 : undefined} role={label ? 'group' : undefined} aria-label={label} className={`hidden items-center justify-end gap-2 outline-none desk:absolute desk:top-3 desk:right-[calc(var(--col-right)+var(--case-right))] desk:z-20 desk:flex ${split ? 'desk:pointer-events-none desk:left-[calc(var(--col-left)+12px)] desk:*:pointer-events-auto' : ''}`}> {/* split: the row spans the map, so only its buttons take the pointer */}
+    <div ref={ref} tabIndex={ref ? -1 : undefined} role={label ? 'group' : undefined} aria-label={label} className={`hidden items-center justify-end gap-2 outline-none desk:absolute desk:top-1.5 desk:right-[calc(var(--col-right)+var(--case-right))] ${split ? 'desk:z-[21]' : 'desk:z-20'} desk:flex ${split ? 'desk:pointer-events-none desk:left-(--col-left) desk:*:pointer-events-auto' : ''}`}> {/* split: the row spans the map, so only its buttons take the pointer */}
       {onShowHistory && (
         <Button variant="ghost" onClick={onShowHistory} className={MAP_BUTTON}>
           <Scroll weight="regular" className="size-4" aria-hidden />
@@ -105,7 +108,7 @@ export function CaseActions({ onClose, onShowHistory, ref, label, split }: { spl
       )}
       {on && <span className={split ? 'order-first mr-auto flex' : 'contents'}><ModulesButton /></span>}
       <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose} className="rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg hover:bg-(--neutral-700)">
-        <X />
+        <X className="size-4" />
       </Button>
     </div>
   )
@@ -206,21 +209,65 @@ const moment = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'nu
 /** The summary of an open incident (Figma **Incident Overview**, owner 2026-12-01, exactly): what the reports say, the photos, three dated rows (occurred, reported, vehicle) and two tiles (AI category match, validation). The address is in the agent panel's header; the Figma has no reference, status pill, outcome, uncertainty flags or AI classification line, so they are not here any more. */
 export function IncidentOverview({ incident }: { incident: Incident }) {
   return (
-    <div className="flex flex-col rounded-lg bg-(--neutral-900)">
-      <div className="border-b border-(--neutral-600)"><ToolsWindowHeader title="Overview" /></div>
+    <div className="flex flex-col overflow-hidden rounded-md border border-(--neutral-600) bg-(--neutral-900)"> {/* Figma Incident Overview, 300 px, 6 px corners (owner, 2026-12-03): header, description, photos, the two boxes, three dated rows with a line under each */}
+      <ToolsWindowHeader title="Overview" /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
       <div className="flex flex-col gap-4 p-4">
-        <OverviewSaid title="What reports say" text={incident.description} />
-        <OverviewTileRows gap="gap-2" rows={[
+        <OverviewSaid tight title="What reports say" text={incident.description} />
+        <MediaGallery incidentId={incident.id} cover />
+        <OverviewBoxes confidence={incident.ai_confidence} validation={incident.validation_status} />
+        <LineRows iconClass="text-(--neutral-400)" rows={[
           { Icon: Calendar, label: 'Occurred', value: moment(incident.occurred_at) },
           { Icon: CalendarCheck, label: 'Reported', value: moment(incident.reported_at) },
           { Icon: VEHICLE_ICON[incident.vehicle_type] ?? SteeringWheel, label: 'Vehicle', value: label(incident.vehicle_type) },
         ]} />
-        <MediaGallery incidentId={incident.id} cover />
-        <OverviewTiles compact tiles={[
-          { label: 'AI category match', value: <CategoryMatch confidence={incident.ai_confidence} gap="gap-2.5" />, big: true },
-          { label: 'Validation', value: label(incident.validation_status), big: true },
-        ]} />
+        <OverviewActions />
       </div>
+    </div>
+  )
+}
+
+/** The two outlined boxes of an Overview (Figma): "AI category match" and "Human validation", each a label over its value. */
+function OverviewBoxes({ confidence, validation }: { confidence: number | null; validation: string }) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {[
+        { label: 'AI category match', value: <CategoryMatch confidence={confidence} /> },
+        { label: 'Human validation', value: <ValidationStatus status={validation} /> },
+      ].map((x) => (
+        <div key={x.label} className="flex flex-col gap-1 rounded-sm border border-(--neutral-700) px-[11px] py-[9px]"> {/* Figma (2026-12-04): 12 / 10 px inside with the line excluded from the layout, so 11 / 9 here; 4 px between the label and the word */}
+          <span className="text-body-sm-medium text-(--fg-secondary)">{x.label}</span>
+          <span className="flex py-1">{x.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The 40 px rows of an Overview (Figma, 2026-12-04, both overviews): icon 6 px in, 12 px to the label, a neutral-700 line under each but the last. The line is excluded from the Figma layout (10 px above and below, the line inside the lower one), so the CSS row has 9 px below its line, and the last row, with none, 10. A `strong` value is SemiBold, the others Medium (the recurrence's last two). */
+function LineRows({ rows, iconClass = 'text-(--neutral-400)' }: { rows: { Icon: Icon; label: string; value: ReactNode; strong?: boolean }[]; iconClass?: string }) {
+  return (
+    <div className="flex flex-col">
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-center gap-3 border-b border-(--neutral-700) pt-2.5 pr-2 pb-[9px] pl-1.5 last:border-b-0 last:pb-2.5">
+          <r.Icon weight="fill" className={`size-5 shrink-0 ${iconClass}`} aria-hidden />
+          <span className="flex-1 text-body-sm text-(--fg-secondary)">{r.label}</span>
+          <span className={`whitespace-nowrap text-(--fg-primary) ${r.strong ? 'text-body-sm-strong' : 'text-body-sm-medium'}`}>{r.value}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The two buttons at the foot of both Overviews (Figma Actions, owner 2026-12-04; the Figma's labels were both "Create case", so the owner chose): "Create case" asks the agent for the solutions, whose options each carry the real Create case; "Ask the agent" puts the cursor in its message box. */
+function OverviewActions() {
+  return (
+    <div className="flex flex-col gap-2 py-2"> {/* Figma Actions: 8 px above and below and between */}
+      <Button className="w-full" onClick={() => window.dispatchEvent(new CustomEvent('civic:send', { detail: 'Do you have any recommendations for solving this for good?' }))}>
+        <Sparkle weight="fill" className="size-4" aria-hidden />Create case
+      </Button>
+      <Button variant="secondary" className="w-full" onClick={() => document.querySelector<HTMLInputElement>('input[name="q"]')?.focus()}>
+        <Sparkle weight="fill" className="size-4" aria-hidden />Ask the agent
+      </Button>
     </div>
   )
 }
@@ -230,6 +277,31 @@ const overviewRows = (problem: ProblemRow, event?: ProblemEvent) => {
   const last = stats(problem)[4]
   return [...(event ? [{ Icon: event.kind === 'resolved' ? UserCheck : last.Icon, label: event.kind === 'resolved' ? 'Resolved on' : 'Reopened on', value: day(event.created_at) }] : []), { Icon: last.Icon, label: last.label, value: last.value }] // the status first, as in the Figma
 }
+/** The Overview card floating at the map's top left on a recurrence (owner, 2026-12-03; Figma **Recurrence Overview**: header, description, photos, AI match and Human validation boxes, six icon rows with lines between, 16 px apart). It sits 44 px down (6 px under the row), under the top row that holds the AI modules button (left) and the close X (right) (`CaseActions`, owner 2026-12-04), 300 px wide (the Figma's). */
+export function RecurrenceOverview({ problem, detail }: { problem: ProblemRow; detail?: ProblemDetailData | null }) {
+  const event = detail?.events.filter((e) => e.kind === 'resolved' || e.kind === 'reopened').sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
+  const newest = detail?.incidents.at(-1)
+  return (
+    <div role="region" data-float="left" aria-label="Recurrence overview" className="hidden desk:absolute desk:top-11 desk:left-(--col-left) desk:z-20 desk:block desk:max-h-[calc(100%-50px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:overflow-y-auto desk:overflow-hidden desk:rounded-md desk:border desk:border-(--neutral-700) desk:bg-(--neutral-900) desk:shadow-lg">
+      <ToolsWindowHeader title="Overview" /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
+      <div className="flex flex-col gap-4 p-4">
+        {newest && <OverviewSaid tight title="What reports say" text={newest.description} />}
+        {newest && <div className="py-2"><MediaGallery key={newest.id} incidentId={newest.id} cover /></div>} {/* Figma: the recurrence's carousel has 8 px above and below, the incident's none */}
+        {newest && <OverviewBoxes confidence={newest.ai_confidence} validation={newest.validation_status} />}
+        <LineRows rows={[ // the Figma's six rows and icons (2026-12-03): calendar, calendar-check, motorcycle twice, calendar, user-check
+          { Icon: Calendar, label: 'Occurrences', value: String(problem.occurrences_n) },
+          { Icon: CalendarCheck, label: 'Returns (Came back)', value: `${problem.recurrences_n} ${problem.recurrences_n === 1 ? 'Time' : 'Times'}` },
+          { Icon: Motorcycle, label: 'Reports', value: String(problem.reports_n) },
+          { Icon: Motorcycle, label: 'Interventions', value: String(problem.interventions_n) },
+          { ...stats(problem)[4], strong: true },
+          ...overviewRows(problem, event).filter((r) => r.label !== 'Last reported').map((r) => ({ ...r, strong: true })),
+        ]} />
+        <OverviewActions />
+      </div>
+    </div>
+  )
+}
+
 /** The overview in the History column (owner's Figma **Overview Section**, 2026-11-30; the only one since the floating card went, the same day): the description ("Reports mention"), its photos, the status and last-reported rows and the numbers, 16 px apart (owner's Figma, 2026-12-01). No address (owner, the same day): the agent panel's header names it. Desktop only. */
 export function HistoryOverview({ problem, event, newest }: { problem: ProblemRow; event?: ProblemEvent; newest?: Incident }) {
   return (

@@ -100,9 +100,8 @@ The picked option becomes a **case** that a person approves and sends. The agent
 |---|---|
 | 1 | In the open option: **Create case** |
 | 2 | A case card in the conversation: **To** (default: the agency of the past actions), subject, the problem with its counts, the proposed action, evidence (reports, past actions, places, photos), what to check on site, efficacy, the AI note |
-| 3 | **Edit** (recipient and message), **Reject** (with a reason), or **Approve and send** |
-| 4 | A confirmation: who it goes to, and that the send is a simulation |
-| 5 | **Sent (simulated)**, date and who approved; a **snackbar** at the bottom of the map (“Case sent to … (simulated)”; 8 s, waiting while pointed at or focused). The History column shows the entry; while History is put away the snackbar offers “View in History”. The recurrence **stays Active**: nothing has been done on the street yet |
+| 3 | **Edit** (recipient and message), **Reject** (with a reason), or **Approve and send**: approving is sending, with no second confirmation (owner, 2026-12-02); the send says “Sending (simulated)…” |
+| 4 | **Sent (simulated)**, date and who approved; a **snackbar** at the bottom of the map (“Case sent to … (simulated)”; 8 s, waiting while pointed at or focused). The History column shows the entry; while History is put away the snackbar offers “View in History”. The recurrence **stays Active**: nothing has been done on the street yet |
 
 - **Nothing is stored (prototype, owner 2026-11-30).** The case and the decision live in the open conversation only: **a refresh, or going to another conversation, puts the case back to not sent**, and History drops its “Case Sent” entry. Before, a case was written to `recommendations` and `decisions`; rows written then are no longer read.
 - **Sent** shows in History while that conversation is open; nothing writes the problems layer (decision 0030), so the status does not change.

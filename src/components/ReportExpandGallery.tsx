@@ -61,7 +61,7 @@ function Detail({ r, variant }: { r: Report; variant: Variant }) {
           <Badge variant="secondary">{r.validation}</Badge>
           <Badge variant="outline">{r.vehicle === 'None' ? 'No vehicle' : r.vehicle}</Badge>
           <Button size="sm" variant="ghost" className="ml-auto gap-1">
-            Open <ArrowSquareOut className="size-3.5" />
+            Open <ArrowSquareOut className="size-4" />
           </Button>
         </div>
       </div>
@@ -79,7 +79,7 @@ function Detail({ r, variant }: { r: Report; variant: Variant }) {
       <p className="text-body-sm text-foreground">{r.text}</p>
       <Facts r={r} />
       <Button size="sm" variant="ghost" className="w-fit gap-1 px-0">
-        Open full incident <ArrowSquareOut className="size-3.5" />
+        Open full incident <ArrowSquareOut className="size-4" />
       </Button>
     </div>
   )
@@ -128,7 +128,7 @@ function Demo({ variant }: { variant: Variant }) {
                         <span className="text-body-sm">{r.day}</span>
                         <span className="text-meta tabular-nums text-muted-foreground">{r.time}</span>
                       </span>
-                      <CaretDown className={`size-3.5 shrink-0 text-(--neutral-300) transition-transform ${on ? 'rotate-180' : ''}`} aria-hidden />
+                      <CaretDown className={`size-4 shrink-0 text-(--neutral-300) transition-transform ${on ? 'rotate-180' : ''}`} aria-hidden />
                     </button>
                     {on && <Detail r={r} variant={variant} />}
                   </li>

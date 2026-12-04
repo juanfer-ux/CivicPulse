@@ -54,6 +54,7 @@ const AgentCollapseGallery = lazy(() => import('@/components/AgentCollapseGaller
 const DockZonesGallery = lazy(() => import('@/components/DockZonesGallery').then((m) => ({ default: m.DockZonesGallery })))
 const ModuleOptionGallery = lazy(() => import('@/components/ModuleOptionGallery').then((m) => ({ default: m.ModuleOptionGallery })))
 const ModulesGallery = lazy(() => import('@/components/ModulesGallery').then((m) => ({ default: m.ModulesGallery })))
+const ModulesAddedPreview = lazy(() => import('@/components/ModulesAddedPreview').then((m) => ({ default: m.ModulesAddedPreview })))
 const PhotoCarouselGallery = lazy(() => import('@/components/PhotoCarouselGallery').then((m) => ({ default: m.PhotoCarouselGallery })))
 const ReportExpandGallery = lazy(() => import('@/components/ReportExpandGallery').then((m) => ({ default: m.ReportExpandGallery })))
 const HeaderGallery = lazy(() => import('@/components/HeaderGallery').then((m) => ({ default: m.HeaderGallery })))
@@ -83,6 +84,7 @@ const agentCollapse = location.hash === '#agent-collapse' // ways to collapse th
 const dockZones = location.hash === '#dock-zones' // docking zones of different ratios and places
 const moduleOptions = location.hash === '#module-options' // where the modules' apply-and-pin option lives
 const modules = location.hash === '#modules' // agent-offered modules, the dock and the Modules library
+const modulesAdded = location.hash.startsWith('#modules-added') // options for the moment a module is added to my AI modules (owner, 2026-12-03)
 const photoCarousel = location.hash === '#photo-carousel' // ways to show a report's photos in its open card
 const reportExpand = location.hash === '#report-expand' // opening a report from the map inside the recurrence
 const header = location.hash === '#header' // ways to lay out the Recurrence Panel as a wide header
@@ -130,6 +132,10 @@ createRoot(document.getElementById('root')!).render(
         ) : moduleOptions ? (
           <Suspense fallback={null}>
             <ModuleOptionGallery />
+          </Suspense>
+        ) : modulesAdded ? (
+          <Suspense fallback={null}>
+            <ModulesAddedPreview />
           </Suspense>
         ) : modules ? (
           <Suspense fallback={null}>

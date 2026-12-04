@@ -29,7 +29,7 @@ export function AuthLayout({ children, mobileLogo, footer }: { children: ReactNo
   }, [])
   const pauseButton = (className: string) => (
     <Button variant="ghost" size="icon" onClick={toggle} aria-label={playing ? 'Pause background animation' : 'Play background animation'} className={cn('absolute text-muted-foreground', className)}>
-      {playing ? <Pause /> : <Play />}
+      {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
     </Button>
   )
 

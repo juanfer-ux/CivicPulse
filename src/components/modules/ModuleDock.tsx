@@ -68,7 +68,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   /** The drop areas, shown while dragging, over everything on the map: lit when the module fits, faded when not (data-area). Drawn by the owner (2026-11-29): the left column is the Overview card's column at the map's left edge, the sidebar is the right column, both the map's full height, and the bottom strip runs under both, the map's full width. Where they overlap, the strip (last) takes the drop. */
   const zone = (area: Area, style: CSSProperties) =>
     drag && (
-      <div data-area={area} style={style} className={`pointer-events-auto absolute z-30 m-1 hidden place-items-center rounded-lg border-2 border-dashed text-meta transition-opacity desk:grid ${fitsArea(drag.type, area) ? 'border-(--cobalt-300) bg-(--cobalt-300)/10 text-(--cobalt-100)' : 'border-(--neutral-500) opacity-30'}`}>
+      <div data-area={area} style={style} className={`pointer-events-auto absolute z-30 m-1.5 hidden place-items-center rounded-lg border-2 border-dashed text-meta transition-opacity desk:grid ${fitsArea(drag.type, area) ? 'border-(--cobalt-300) bg-(--cobalt-300)/10 text-(--cobalt-100)' : 'border-(--neutral-500) opacity-30'}`}>
         <span className="flex flex-col items-center gap-0.5">
           <span>{LABEL[area]}</span>
           {fitsArea(drag.type, area) && suggestedArea(drag.type) === area && <span className="rounded-sm bg-(--cobalt-600) px-1.5 py-0.5 text-caption-strong text-(--cobalt-100)">Suggested</span>}
@@ -80,10 +80,10 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   const sidebarW = columns * HISTORY_W
   /** The right sidebar of an open case (owner, 2026-11-28): History alone (a recurrence only); the AI modules are hidden until their button opens them at the right edge, which moves History left. It ends above the bottom strip while modules are docked there (`--dock-b`). While History is still to come (the camera is flying to the recurrence) it keeps its room but is not seen, so it never shows empty. */
   const sidebar = columns > 0 && (
-    <div data-col="right" data-float="right" className="pointer-events-auto absolute z-20 hidden border-l border-l-(--neutral-500) bg-(--neutral-900) has-[>div:empty]:invisible desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'calc(var(--map-pad) + var(--dock-b, 0px))', width: sidebarW }}>
-      {history && <div ref={setRightSlot} className="min-h-0 min-w-0 flex-1 [&>*]:h-full" />}
+    <div data-col="right" data-float="right" className="pointer-events-none absolute z-20 hidden gap-1.5 has-[>div:empty]:invisible desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'calc(var(--map-pad) + var(--dock-b, 0px))', width: sidebarW + (columns - 1) * 6 }}>
+      {history && <div ref={setRightSlot} className="flex h-full min-h-0 min-w-0 flex-1 flex-col [&>*]:h-full" />}
       {showModules && (
-        <section aria-label={PANEL_TITLE.modules} className={`flex min-h-0 min-w-0 flex-1 flex-col ${history ? 'border-l border-(--neutral-600)' : ''}`}>
+        <section aria-label={PANEL_TITLE.modules} className="pointer-events-auto flex max-h-full min-h-0 min-w-0 flex-1 flex-col self-start overflow-hidden rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg">
           <ToolsWindowHeader title={PANEL_TITLE.modules} />
           <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
             <div className="flex flex-col gap-3 p-4">
@@ -100,18 +100,18 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   return (
     <>
       {left.length > 0 && (
-        // Docked at the left, modules stack in their column: under the incident's Overview card (CSS anchor positioning), and on a recurrence, which has none, under the AI modules button at the top left.
-        <div data-col="left" data-float="left" className="pointer-events-none absolute z-20 hidden flex-col gap-3 desk:flex" style={{ left: 'calc(var(--col-left) + 12px)', width: OVERVIEW_W, top: 'calc(anchor(--overview bottom, 44px) + 12px)', bottom: 'calc(var(--dock-b, 0px) + 12px)' }}>
+        // Docked at the left, modules stack in their column: under the incident's Overview card (CSS anchor positioning), and on a recurrence too (its Overview is anchored the same way, owner 2026-12-04: it had been placed under the AI modules button, which now sits above the Overview, so the module covered it).
+        <div data-col="left" data-float="left" className="pointer-events-none absolute z-20 hidden flex-col gap-1.5 desk:flex" style={{ left: 'var(--col-left)', width: OVERVIEW_W, top: 'calc(anchor(--overview bottom, 44px) + 6px)', bottom: 'calc(var(--dock-b, 0px) + 6px)' }}>
           {left.map((m) => card(m, 'left'))}
         </div>
       )}
       {sidebar}
       {bottom.length > 0 && (
-        <div data-col="bottom" data-float="" className="pointer-events-none absolute bottom-0 z-20 hidden gap-3 p-3 desk:flex" style={{ left: 'var(--col-left)', right: 'var(--col-right)', height: 'var(--strip-h)' }}>
+        <div data-col="bottom" data-float="" className="pointer-events-none absolute bottom-0 z-20 hidden gap-1.5 py-1.5 desk:flex" style={{ left: 'var(--col-left)', right: 'var(--col-right)', height: 'var(--strip-h)' }}>
           {bottom.map((m) => card(m, 'bottom'))}
         </div>
       )}
-      {zone('left', { left: 'var(--col-left)', width: OVERVIEW_W + 24, top: 'var(--banner-offset, 0px)', bottom: 0 })}
+      {zone('left', { left: 'var(--col-left)', width: OVERVIEW_W + 6, top: 'var(--banner-offset, 0px)', bottom: 0 })}
       {columns > 0 && zone('right', { right: 'var(--col-right)', width: sidebarW, top: columnTop, bottom: 0 })}
       {zone('bottom', { left: 'var(--col-left)', right: 'var(--col-right)', height: 'var(--strip-h)', bottom: 0 })}
       {message && <p className="absolute top-24 right-(--map-pad) z-30 hidden rounded-sm border border-(--neutral-500) bg-(--neutral-800) p-2 text-meta desk:block">{message}</p>}

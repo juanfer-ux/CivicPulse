@@ -32,10 +32,10 @@ export const AllVariants: Story = {
               </Button>
             ))}
             <Button variant={v} size="icon" aria-label="Add">
-              <Plus />
+              <Plus className="size-4" />
             </Button>
             <Button variant={v} size="icon-lg" aria-label="Add">
-              <Plus />
+              <Plus className="size-4" />
             </Button>
           </div>
         </div>

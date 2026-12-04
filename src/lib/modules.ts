@@ -26,9 +26,9 @@ export const homeModules = (kind: 'recurrence' | 'incident', placed: Placed[], f
 export const modulesFor = (kind: 'recurrence' | 'incident') => (Object.keys(MODULES) as ModuleType[]).filter((t) => MODULES[t].about === 'any' || kind === 'recurrence')
 
 export const COLUMN_W = 360 // px: a column's width
-export const HISTORY_W = 360 // owner, 2026-12-01, as the Filters panel (320 since 2026-11-30, 331 before); px: the right column while a recurrence is open (Figma History), and the AI modules column beside it. The map controls and the X sit beside it (`--case-right` in index.css)
+export const HISTORY_W = 320 // owner, 2026-12-03, the Figma Trend, History and Opened Report cards (300 for an hour, 320 before); px: the right column while a recurrence is open (Figma History), and the AI modules column beside it. The map controls and the X sit beside it (`--case-right` in index.css)
 export const DOCK_GAP = 12
-export const OVERVIEW_W = 320 // (330 until 2026-11-30) px: the incident's Overview card, and the left docking column
+export const OVERVIEW_W = 300 // (320 until 2026-12-03, the Figma Overview; 330 until 2026-11-30) px: the incident's Overview card, and the left docking column
 /** With the AI modules open the map gets at least this much (owner, 2026-11-28): room for the two buttons, both columns and the left docking column. The agent panel narrows to leave it. */
 export const MODULES_MAP_W = 1200
 /** An open recurrence keeps the two top buttons beside History on one line (owner, 2026-11-28; the floating Overview card left that line on 2026-11-30): the map needs at least this much, 12 px apart, so the agent panel narrows where it is short. */
@@ -80,4 +80,4 @@ export const dockedIn = (kind: 'recurrence' | 'incident' | null, list: Placed[],
 export const pushOf = (list: Placed[], area: 'left' | 'right', follow: boolean, openId: string | null, recurrenceOpen: boolean) => (!recurrenceOpen && inArea(list, area, follow, openId).length ? COLUMN_PUSH : 0)
 
 /** Modules are on for everyone (owner, 2026-11-09); /?modules=0 turns them off for a look at the page without them. */
-export const MODULES_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('modules') === '1' // off for now (owner, 2026-12-02): /?modules=1 brings the AI modules back; before, they were on unless /?modules=0
+export const MODULES_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('modules') !== '0' // back on (owner, 2026-12-03; off from 2026-12-02 unless /?modules=1)

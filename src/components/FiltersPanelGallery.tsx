@@ -36,7 +36,7 @@ export function FiltersPanelGallery() {
         <div className="absolute inset-0 opacity-40 [background:radial-gradient(circle_at_30%_40%,var(--neutral-500),transparent_55%),radial-gradient(circle_at_70%_70%,var(--neutral-600),transparent_50%)]" aria-hidden />
         <div className="absolute top-5 right-5">
           <Button type="button" variant="outline" onClick={() => setOpen(true)} aria-expanded={open}>
-            <SlidersHorizontal aria-hidden /> Filters{n ? ` · ${n}` : ''}
+            <SlidersHorizontal className="size-4" aria-hidden /> Filters{n ? ` · ${n}` : ''}
           </Button>
         </div>
         <div className={`absolute inset-y-0 right-0 transition-transform duration-300 ease-out ${open ? 'translate-x-0' : 'translate-x-full'}`} aria-hidden={!open} inert={!open}>
