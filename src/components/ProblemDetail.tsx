@@ -3,7 +3,7 @@ import { useModules } from '@/components/modules/ModulesProvider'
 import type { ReactNode, Ref } from 'react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
-import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Sparkle, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll } from '@phosphor-icons/react'
+import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, ClockCounterClockwise, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Sparkle, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
@@ -259,12 +259,24 @@ function LineRows({ rows, iconClass = 'text-(--neutral-400)' }: { rows: { Icon: 
 }
 
 /** The two buttons at the foot of both Overviews (Figma Actions, owner 2026-12-04; the Figma's labels were both "Create case", so the owner chose): "Create case" asks the agent for the solutions, whose options each carry the real Create case; "Ask the agent" puts the cursor in its message box. */
-function OverviewActions() {
+function OverviewActions({ sent }: { sent?: string }) {
+  /** A sent case (owner, voice call, 2026-12-04): the Overview's first button takes you to its entry in History instead of starting another case. History's own scroll area scrolls, nothing else (as the opened report). */
+  const viewSent = () => {
+    const row = document.querySelector<HTMLElement>(`[data-step="e-${sent}"]`)
+    const area = row?.closest<HTMLElement>('[data-radix-scroll-area-viewport]')
+    if (row && area) area.scrollTo({ top: area.scrollTop + row.getBoundingClientRect().top - area.getBoundingClientRect().top - 8, behavior: 'smooth' })
+  }
   return (
     <div className="flex flex-col gap-2 py-2"> {/* Figma Actions: 8 px above and below and between */}
-      <Button className="w-full" onClick={() => window.dispatchEvent(new CustomEvent('civic:send', { detail: 'Do you have any recommendations for solving this for good?' }))}>
-        <Sparkle weight="fill" className="size-4" aria-hidden />Create case
-      </Button>
+      {sent ? (
+        <Button className="w-full" onClick={viewSent}>
+          <ClockCounterClockwise weight="fill" className="size-4" aria-hidden />View sent case
+        </Button>
+      ) : (
+        <Button className="w-full" onClick={() => window.dispatchEvent(new CustomEvent('civic:send', { detail: 'Do you have any recommendations for solving this for good?' }))}>
+          <Sparkle weight="fill" className="size-4" aria-hidden />Create case
+        </Button>
+      )}
       <Button variant="secondary" className="w-full" onClick={() => document.querySelector<HTMLInputElement>('input[name="q"]')?.focus()}>
         <Sparkle weight="fill" className="size-4" aria-hidden />Ask the agent
       </Button>
@@ -281,6 +293,7 @@ const overviewRows = (problem: ProblemRow, event?: ProblemEvent) => {
 export function RecurrenceOverview({ problem, detail }: { problem: ProblemRow; detail?: ProblemDetailData | null }) {
   const event = detail?.events.filter((e) => e.kind === 'resolved' || e.kind === 'reopened').sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
   const newest = detail?.incidents.at(-1)
+  const sent = detail?.events.findLast((e) => e.kind === 'case_sent')?.created_at // a case sent from the conversation (simulated)
   return (
     <div role="region" data-float="left" aria-label="Recurrence overview" className="hidden desk:absolute desk:top-11 desk:left-(--col-left) desk:z-20 desk:block desk:max-h-[calc(100%-50px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:overflow-y-auto desk:overflow-hidden desk:rounded-md desk:border desk:border-(--neutral-700) desk:bg-(--neutral-900) desk:shadow-lg">
       <ToolsWindowHeader title="Overview" /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
@@ -296,7 +309,7 @@ export function RecurrenceOverview({ problem, detail }: { problem: ProblemRow; d
           { ...stats(problem)[4], strong: true },
           ...overviewRows(problem, event).filter((r) => r.label !== 'Last reported').map((r) => ({ ...r, strong: true })),
         ]} />
-        <OverviewActions />
+        <OverviewActions sent={sent} />
       </div>
     </div>
   )
