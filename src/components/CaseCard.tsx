@@ -120,7 +120,7 @@ export function CaseCard({ draft, state, onState, onSend }: { draft: CaseDraft; 
                   <span className="flex items-center gap-2"><CircleNotch className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />Sending to {c.to} (simulated)…</span>
                   <Button size="sm" variant="outline" onClick={undo}>Undo</Button>
                 </div>
-                <div className="relative h-0.5 overflow-hidden bg-(--neutral-700)"><span className="sx-run absolute top-0 block h-0.5 w-[170px] bg-gradient-to-r from-transparent via-(--cobalt-400) to-(--cobalt-100) shadow-[0_0_14px_3px_var(--cobalt-300)]" style={{ animationDuration: `${SEND_MS}ms` }} /></div> {/* the AI modules' neon line (owner, 2026-12-04): the same streak, 170 px, laid on its side and run along the bar once */}
+                <div className="relative h-0.5 overflow-hidden bg-(--neutral-700)"><span className="sx-fill absolute top-0 left-0 block h-0.5 bg-gradient-to-r from-(--cobalt-400) to-(--cobalt-100) shadow-[0_0_14px_3px_var(--cobalt-300)]" style={{ animationDuration: `${SEND_MS}ms` }} /></div> {/* the AI modules' neon line (owner, 2026-12-04): its gradient and glow, but one bar from A to B: the start stays put and the bar widens once */}
               </div>
             ) : (
               <>
