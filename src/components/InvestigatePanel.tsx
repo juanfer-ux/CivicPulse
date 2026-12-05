@@ -7,7 +7,6 @@ import type { SidebarIncident, SidebarRecurrence } from '@/components/Sidebar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ABOUT, Composer, ReferenceTag } from '@/components/Composer'
-import { PanelHeader } from '@/components/PanelHeader'
 import { TimelineAnswer } from '@/components/TimelineAnswer'
 import { answer, plan, type Answer, type Area, type PlacesShown } from '@/lib/agent'
 import { ThinkingSteps } from '@/components/SolutionsAnswer'
@@ -101,9 +100,9 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
     </Alert>
   )
   const form = (
-    <form onSubmit={onSubmit} className={`flex w-full max-w-[800px] items-center gap-2 max-desk:flex-row desk:flex-col desk:items-stretch desk:gap-3 max-desk:mx-auto desk:mx-auto desk:shrink-0 ${home ? '' : 'desk:py-5'} ${turns.length ? 'desk:px-9 desk:max-w-[calc(var(--agent-content-w)+80px)]' : emptyFor ? 'desk:px-12 desk:max-w-[calc(var(--agent-content-w)+96px)]' : ''}`}> {/* The message box's visible edges are the content's (owner, 2026-11-30): the Composer has a 4 px invisible rim, so its padding is the content's inset less 4 (landing 74, conversation 40); except in a recurrence's or incident's conversation, where the box stays at 40 and the content sits 32 inside it (owner, 2026-12-01). An empty case panel has no content and keeps 48 */}
+    <form onSubmit={onSubmit} className={`flex w-full max-w-[800px] items-center gap-2 desk:flex-col desk:items-stretch desk:gap-3 desk:mx-auto desk:shrink-0 ${home ? '' : 'desk:py-5'} ${turns.length ? 'desk:px-9 desk:max-w-[calc(var(--agent-content-w)+80px)]' : emptyFor ? 'desk:px-12 desk:max-w-[calc(var(--agent-content-w)+96px)]' : ''}`}> {/* The message box's visible edges are the content's (owner, 2026-11-30): the Composer has a 4 px invisible rim, so its padding is the content's inset less 4 (landing 74, conversation 40); except in a recurrence's or incident's conversation, where the box stays at 40 and the content sits 32 inside it (owner, 2026-12-01). An empty case panel has no content and keeps 48 */}
           {next && (
-            <Button type="button" variant="outline" className="relative z-10 h-auto min-h-9 max-w-full desk:mx-1 justify-start gap-2 self-start border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3 py-2 text-left whitespace-normal max-desk:hidden" onClick={() => void ask(next)}> {/* DEMO (owner, 2026-11-28): the suggested next question, see lib/demoScript.ts */}
+            <Button type="button" variant="outline" className="relative z-10 h-auto min-h-9 max-w-full desk:mx-1 justify-start gap-2 self-start border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3 py-2 text-left whitespace-normal" onClick={() => void ask(next)}> {/* DEMO (owner, 2026-11-28): the suggested next question, see lib/demoScript.ts */}
               <Sparkle weight="regular" className="size-4 shrink-0 text-(--neutral-200)" aria-hidden />
               {next}
             </Button>
@@ -113,7 +112,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   )
 
   return (
-    <Card className="isolate min-h-0 flex-1 gap-3 overflow-visible bg-ai desk:flex-row desk:gap-0 max-md:gradient-border md:max-desk:rounded-none md:max-desk:border-0 md:max-desk:bg-transparent desk:rounded-none desk:border-0 desk:bg-transparent desk:[--card-spacing:0px]">
+    <Card className="isolate min-h-0 flex-1 gap-3 overflow-visible bg-ai desk:flex-row desk:gap-0 desk:rounded-none desk:border-0 desk:bg-transparent desk:[--card-spacing:0px]">
       {/* Dotted texture (owner, 2026-11-15; whole panel 2026-11-16): a dot every 8 px (about 2 px wide), colored by a gradient from neutral-900 at the top to neutral-600 at the bottom, made by masking the gradient with the dots; behind everything, from the top of the panel to the bottom (title row, chat and composer), not only the chat area. */}
         {turns.length === 0 && (
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"> {/* Figma Star (owner's Figma, 2026-11-17, it replaced the ellipse): a four-pointed star, 502 x 502, centered, 305 px below the panel's bottom edge (so only its top points show), a gradient at about 50 degrees from `cobalt-400` (10 %) through `red-300` (61 %) to `yellow-300`, 20 % opacity (40, then 30, until 2026-11-30), blurred 120 in Figma (60 px in CSS); the landing only, it goes once a conversation starts; behind the dots and everything else. Since 2026-11-30 (owner's Figma) the landing with nothing open has it at the top left, turned 180 degrees, its box 170 px left of and 129 px above the panel; with a recurrence or incident open it stays at the bottom */}
@@ -132,7 +131,6 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
         )}
         <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--neutral-900),var(--neutral-600))] ${turns.length ? 'opacity-40' : 'opacity-60'}`} style={{ maskImage: 'radial-gradient(#000 1px, transparent 1.5px)', maskSize: '8px 8px', WebkitMaskImage: 'radial-gradient(#000 1px, transparent 1.5px)', WebkitMaskSize: '8px 8px' }} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <PanelHeader recurrence={recurrence} incident={incident} />
       <CardContent className={`flex min-h-0 flex-1 flex-col gap-3 desk:gap-0 desk:p-0`}> {/* the body and the chat area are centered in the whole panel (the sidebar's rail is a header cell now, owner's Figma 2026-11-20, so nothing is reserved at a side). The padding is on the content INSIDE the scroll area, never on the scroll area: the scrollbar stays on the panel's own edge. */}
         {/* The scrollbar sits on the panel's own edge (owner, 2026-11-05): the scroll area is full width and the centered column is inside it. */}
         {home && noteOpen && (
@@ -143,7 +141,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
         <div className="relative min-h-0 flex-1">
         <ScrollArea className="relative h-full" viewportRef={box} viewportClassName={turns.length === 0 ? '[&>div]:!flex [&>div]:min-h-full [&>div]:flex-col' : '[&>div]:!block'}> {/* the landing's group is centered vertically between the strip and the composer (owner, 2026-11-17, with a screenshot; Figma's body is centered both ways); taller content scrolls from the top; a conversation starts at the top */}
         <div className={`flex w-full flex-1 flex-col`}>
-        <div className={`flex w-full flex-col gap-3 text-body ${turns.length === 0 ? 'flex-1' : ''} max-desk:mx-auto max-desk:max-w-[800px] desk:mx-auto ${turns.length ? `desk:gap-8 desk:max-w-[calc(var(--agent-content-w)+80px)] ${emptyFor ? 'desk:px-[72px]' : 'desk:px-10'} desk:py-10` : emptyFor ? 'desk:gap-0 desk:max-w-[calc(var(--agent-content-w)+148px)] desk:px-16 desk:py-8' : 'desk:max-w-[800px] desk:px-10 desk:justify-center desk:gap-8'}`}> {/* Figma Conversation body (owner's Figma, 2026-11-29): the landing has 32 px above and below and 64 at the sides (48 all round before), a conversation 40 all round; the content is at most --agent-content-w (840) wide in both; a recurrence's or incident's conversation has 32 px more inside, 72 at the sides (owner, 2026-12-01) (the landing's maximum adds the Dashboard's 10 px sides); the landing is centered vertically (AgentHome) */}
+        <div className={`flex w-full flex-col gap-3 text-body ${turns.length === 0 ? 'flex-1' : ''} desk:mx-auto ${turns.length ? `desk:gap-8 desk:max-w-[calc(var(--agent-content-w)+80px)] ${emptyFor ? 'desk:px-[72px]' : 'desk:px-10'} desk:py-10` : emptyFor ? 'desk:gap-0 desk:max-w-[calc(var(--agent-content-w)+148px)] desk:px-16 desk:py-8' : 'desk:max-w-[800px] desk:px-10 desk:justify-center desk:gap-8'}`}> {/* Figma Conversation body (owner's Figma, 2026-11-29): the landing has 32 px above and below and 64 at the sides (48 all round before), a conversation 40 all round; the content is at most --agent-content-w (840) wide in both; a recurrence's or incident's conversation has 32 px more inside, 72 at the sides (owner, 2026-12-01) (the landing's maximum adds the Dashboard's 10 px sides); the landing is centered vertically (AgentHome) */}
           {home && <><AgentHome />{form}</>}
           {turns.length === 0 && emptyFor && (
             <div className="flex flex-1 items-center justify-center px-8 text-center"> {/* Empty state (owner, 2026-11-23): a recurrence with no conversation and no history shows an empty agent panel with one hint line (Figma Agent Panel · Empty) */}
@@ -196,10 +194,10 @@ function Feedback() {
   const pick = (v: 'up' | 'down') => setVote((cur) => (cur === v ? null : v))
   return (
     <div className="flex">
-      <Button size="icon" variant="ghost" className="size-5 max-desk:size-8" aria-label="Helpful" aria-pressed={vote === 'up'} onClick={() => pick('up')}>
+      <Button size="icon" variant="ghost" className="size-5" aria-label="Helpful" aria-pressed={vote === 'up'} onClick={() => pick('up')}>
         <ThumbsUp className={`size-4 ${vote === 'up' ? 'text-foreground' : 'text-muted-foreground'}`} />
       </Button>
-      <Button size="icon" variant="ghost" className="size-5 max-desk:size-8" aria-label="Not helpful" aria-pressed={vote === 'down'} onClick={() => pick('down')}>
+      <Button size="icon" variant="ghost" className="size-5" aria-label="Not helpful" aria-pressed={vote === 'down'} onClick={() => pick('down')}>
         <ThumbsDown className={`size-4 ${vote === 'down' ? 'text-foreground' : 'text-muted-foreground'}`} />
       </Button>
     </div>

@@ -61,7 +61,7 @@
 
 On the sign-in screen the desktop version adds the picture, logo and headline on the left; mobile is the card alone.
 
-The switch is at **1,440 px** (owner's decision): any narrower window, including a half-width laptop browser and a tablet, gets the layout of the Mobile column for now. In code it is the `desk:` breakpoint in `src/index.css`. What a tablet gets will be decided with the owner.
+**Superseded (owner, 2026-12-05): the mobile column is deleted from the code; `desk:` is 0 and applies everywhere.** Old text: the switch was at **1,440 px** (owner's decision): any narrower window, including a half-width laptop browser and a tablet, gets the layout of the Mobile column for now. In code it is the `desk:` breakpoint in `src/index.css`. What a tablet gets will be decided with the owner.
 
 ## 🖼️ Figma ↔ code workflow
 1. Change the design in Figma (a token, a component, or a screen built from components).

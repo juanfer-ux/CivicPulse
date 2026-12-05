@@ -2,13 +2,14 @@ import { onPickReport, setReportLink, useReportLink } from '@/lib/reportLink'
 import type { PickedSolution } from '@/lib/solutions'
 import { titleCase } from '@/lib/titleCase'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { CaretDown, CaretUp, ChatCircleDots, SlidersHorizontal, X } from '@phosphor-icons/react'
+import { ChatCircleDots, SlidersHorizontal, X } from '@phosphor-icons/react'
 import { CaseSentNotice } from '@/components/CaseSentNotice'
 import { ModuleDock } from '@/components/modules/ModuleDock'
 import { useModules } from '@/components/modules/ModulesProvider'
 import { pushOf } from '@/lib/modules'
 import { IncidentMap } from '@/components/IncidentMap'
 import { StatCard } from '@/components/ui/stat-card'
+import { ChartSidebar } from '@/components/ChartSidebar'
 import { statColumns } from '@/lib/breakpoints'
 import { rolling30 } from '@/lib/sparkline'
 import { trendOf } from '@/lib/trend'
@@ -43,13 +44,15 @@ import { PROBLEM_STATUSES, type ProblemStatus } from '@/lib/statusColors'
 import type { SidebarIncident, SidebarRecurrence, SidebarSelection } from '@/components/Sidebar'
 import { useRestoreFocus } from '@/lib/useRestoreFocus'
 
+// The desktop stat cards (busiest localities) and the Recurrences / Incidents chips at the top of the map are hidden for now (owner, 2026-12-05); set to true to bring them back. Tablet and phone are untouched.
+const TOP_CARDS = false
+
 const SIDEBAR_DELAY_MS = 1000 // how long the sidebar waits before collapsing or expanding when an incident or problem opens or closes
 
 const DAY = 86_400_000
 
 type Data = { incidents: Incident[]; localities: Locality[]; categories: Category[] }
 
-export type Tab = 'explore' | 'ask'
 
 interface Props {
   highlightIds: string[]
@@ -67,8 +70,6 @@ interface Props {
   /** A new investigation was started (owner, 2026-11-24): the open recurrence or incident closes, so the agent panel shows the landing. Only a new number does it. */
   closeCase?: number
   /** Active panel on mobile (on desktop everything is visible). */
-  tab: Tab
-  onTab: (tab: Tab) => void
   focus?: { kind: 'recurrence' | 'incident'; id: string; n: number } | null // the sidebar asked for a row: the map flies to it and its panel opens, as after a click on the map (owner, 2026-11-06)
   onSelection?: (s: SidebarSelection | null) => void // what is open on the map, so the sidebar highlights its row
   onRows?: (rows: { recurrences: SidebarRecurrence[]; incidents: SidebarIncident[] }) => void // the real rows for the sidebar lists
@@ -80,7 +81,7 @@ interface Props {
 const FILTERS_PUSH = true
 const FILTERS_W = 360 // the Filters panel's width (owner, 2026-11-27; 420 before); FiltersPanel.tsx draws the same
 
-export function Dashboard({ clearFor = null, solution = null, placesFor: askedPlaces = null, highlightIds, areas, spots, focusCode, zoomTo, onZoomLocality, onClearHighlight, closeCase, tab, onTab, onInspect, focus, onRows, onSelection, children }: Props) {
+export function Dashboard({ clearFor = null, solution = null, placesFor: askedPlaces = null, highlightIds, areas, spots, focusCode, zoomTo, onZoomLocality, onClearHighlight, closeCase, onInspect, focus, onRows, onSelection, children }: Props) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [now] = useState(() => Date.now())
@@ -96,7 +97,6 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     return () => document.removeEventListener('keydown', esc)
   }, [filtersOpen])
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [collapsed, setCollapsed] = useState(false) // mobile bottom sheet only
   // Recurrences (decision 0030). If the database does not have the layer yet, the list stays empty and the map shows incidents exactly as before.
   const [problems, setProblems] = useState<ProblemRow[]>([])
   const [linked, setLinked] = useState<Map<string, string>>(() => new Map()) // incident -> problem it is confirmed into: the loose layers hide it, the problem's dots show it up close
@@ -292,6 +292,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     return [...(showIncidents ? filtered : []), ...linkedDots, ...problemIncidents].filter((i) => !seen.has(i.id) && seen.add(i.id))
   }, [showIncidents, filtered, linkedDots, problemIncidents])
   const selected = mapIncidents.find((i) => i.id === selectedId) ?? null
+  const chartsOn = !!data && !filtersOpen && !selected && !selectedProblem // the Chart Sidebar shows while nothing is open (owner's Figma, 2026-12-05); it takes the filters' place in the map column, so they never overlap
   // The problem panel waits until the camera has finished flying to the problem, then slides in from under the agent panel (owner, 2026-11-01). The sidebar collapses at the same moment; for an incident, or when closing, it still changes SIDEBAR_DELAY_MS after the camera starts, so the map does not change width in the first frames of the flight.
   const [shownProblemId, setShownProblemId] = useState<string | null>(null)
   const selectedProblemIdNow = useRef<string | null>(null)
@@ -360,7 +361,6 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     }
     if (id && id === selectedId) return // a second click on the open incident does nothing (owner, 2026-11-01)
     setSelectedId(id)
-    if (id) setCollapsed(false)
   }
   // The calendar in the conversation opens and previews this recurrence's reports (owner, 2026-12-01), see lib/reportLink.ts
   useEffect(() => setReportLink({ ids: selectedProblemId && !selectedId ? problemIncidentIds : [], open: openReportId }), [selectedProblemId, selectedId, problemIncidentIds, openReportId])
@@ -385,7 +385,6 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     setSelectedProblemId(id)
     setShownProblemId(null) // the panel waits for the camera again
     setSelectedId(null)
-    if (id) setCollapsed(false)
   }
   useEffect(() => {
     onRows?.({
@@ -404,10 +403,6 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     if (focus.kind === 'recurrence') selectProblem(focus.id)
     else select(focus.id)
   }, [focus]) // eslint-disable-line react-hooks/exhaustive-deps -- reacts to a new request only
-  const pick = (t: Tab) => {
-    onTab(t)
-    setCollapsed(false)
-  }
 
   const mapBase = 'calc(var(--agent-w) + var(--panel-gap))'
   // Both detail panels float over the map (owner, 2026-11-05), so the map and the controls over it never move for them.
@@ -431,7 +426,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
 
 
   return (
-    <div className="contents map-col" data-history={item?.kind === 'problem' && HEADER !== '3' ? '' : undefined} data-rp={dockKind && HEADER === '3' ? '' : undefined} data-rcol={rightCols || undefined} style={{ '--map-base': mapBase, '--map-left': mapBase, '--dock-w': `${dockW + filtersPush}px`, '--filters-push': `${filtersPush}px`, '--stat-row-h': statCols === 2 ? '276px' : '132px' /* two rows of Stat Cards, 12 px apart (16 until 2026-11-30): 2 x 132 + 16 */, '--dock-l': `${dockL}px`, '--banner-offset': chatMode ? 'calc(var(--answer-banner-h) + var(--page-pad))' : '0px' } as CSSProperties}>
+    <div className="contents map-col" data-history={item?.kind === 'problem' && HEADER !== '3' ? '' : undefined} data-rp={dockKind && HEADER === '3' ? '' : undefined} data-rcol={rightCols || undefined} style={{ '--map-base': mapBase, '--map-left': mapBase, '--dock-w': `calc(${dockW + filtersPush}px + ${chartsOn ? 'var(--chart-w)' : '0px'})`, '--filters-push': `${filtersPush}px`, '--stat-row-h': statCols === 2 ? '276px' : '132px' /* two rows of Stat Cards, 12 px apart (16 until 2026-11-30): 2 x 132 + 16 */, '--dock-l': `${dockL}px`, '--banner-offset': chatMode ? 'calc(var(--answer-banner-h) + var(--page-pad))' : '0px' } as CSSProperties}>
       <h1 className="sr-only">Civic Pulse incident map and investigations</h1>
       <IncidentMap
         incidents={mapIncidents}
@@ -460,7 +455,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
 
       {/* Conversation mode banner (Figma Answer Banner): while an answer is on the map, filters narrow it; the button ends the mode. The banner sits under the filters row (owner, 2026-11-15; it was above the stat cards, then between them and the filters row); while an incident or recurrence is open the stat cards and filters are hidden, so it goes back to the top and the panel sits below it (`--banner-offset`, owner, 2026-11-07). */}
       {chatMode && (
-        <div data-float className={`fixed inset-x-0 top-[53px] ${!selected && !selectedProblem ? 'md:max-desk:top-[221px]' : ''} z-10 flex h-(--answer-banner-h) items-center gap-1 bg-(--cobalt-800) px-2 text-meta text-(--cobalt-100) justify-center desk:absolute ${selected || selectedProblem ? 'desk:top-(--map-pad)' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px+var(--control-default)+16px)]'} desk:right-(--col-right) desk:left-(--col-left) desk:inset-x-auto desk:rounded-sm`}>
+        <div data-float className={`z-10 flex h-(--answer-banner-h) items-center gap-1 bg-(--cobalt-800) px-2 text-meta text-(--cobalt-100) justify-center desk:absolute ${selected || selectedProblem ? 'desk:top-(--map-pad)' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px+var(--control-default)+16px)]'} desk:right-(--col-right) desk:left-(--col-left) desk:inset-x-auto desk:rounded-sm`}>
           <span className="grid size-9 shrink-0 place-items-center"><ChatCircleDots weight="fill" className="fill-stroke size-5 text-(--cobalt-200)" aria-hidden /></span>
           <span>While showing the agent's answer on the map, filters will narrow it down.</span>
           <Button size="sm" variant="outline" className="ml-7 border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3" onClick={onClearHighlight}> {/* Figma (owner, 2026-11-17): outline, small (32 px), `neutral-900` fill, a 0.5 px `neutral-400` line, 12 px at the sides */}
@@ -481,15 +476,15 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       )}
 
       {/* Recurrences and Incidents chips (owner, 2026-11-14): at the top left of the same row as the Filters button, where they were at the bottom left. */}
-      {hasProblems && !selected && !selectedProblem && (
-        <div data-float className={`fixed left-3 ${chatMode ? 'top-[calc(53px+var(--answer-banner-h))]' : 'top-[53px]'} ${!selected && !selectedProblem ? (chatMode ? 'md:max-desk:top-[calc(221px+var(--answer-banner-h))]' : 'md:max-desk:top-[221px]') : ''} z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto ${chatMode ? 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]'} desk:left-(--col-left) desk:transition-[left] desk:duration-300`}>
+      {TOP_CARDS && hasProblems && !selected && !selectedProblem && (
+        <div data-float className={`z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto ${chatMode ? 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]'} desk:left-(--col-left) desk:transition-[left] desk:duration-300`}>
           <MapTypeChips filters={filters} onChange={setFilters} problemCount={problemsFiltered.length} incidentCount={filtered.length} />
         </div>
       )}
 
       {/* The Filters button (owner, 2026-11-14): it replaces the chip bar and sits at the right of the same row; it opens the Filters side panel. Hidden while an incident is open, like the bar was. */}
       {!selected && !selectedProblem && data && (
-        <div data-float className={`fixed right-3 ${chatMode ? 'top-[calc(53px+var(--answer-banner-h))]' : 'top-[53px]'} ${!selected && !selectedProblem ? (chatMode ? 'md:max-desk:top-[calc(221px+var(--answer-banner-h))]' : 'md:max-desk:top-[221px]') : ''} z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto ${chatMode ? 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]'} desk:right-(--col-right)`}>
+        <div data-float className={`z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto ${chatMode ? 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]'} desk:right-(--col-right)`}>
           {filterCount(filters) > 0 && ( // the Recurrences / Incidents toggles are not filters: switching them never shows Clear filters (owner, 2026-11-15)
             <Chip icon={<X className="size-4" aria-hidden />} onClick={() => setFilters({ ...NO_FILTERS, types: filters.types })}>
               Clear filters
@@ -511,45 +506,21 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
         </>
       )}
 
-      {/* Tablet (768 to 1,439 px, owner 2026-11-15): the stat cards float over the map in one row, above the filters row and the chips, like desktop. They cannot live in the bottom sheet below (its backdrop blur makes `fixed` relative to the sheet), so this is a second copy of the cards, shown on tablet only; the sheet's own copy is hidden there. */}
-      <div role="region" data-float aria-label="Busiest localities" className={`${selected || selectedProblem ? 'hidden' : 'hidden md:max-desk:grid'} fixed inset-x-3 top-[53px] z-10 grid-cols-4 gap-2 [&>:nth-child(n+5)]:hidden`}>
-        {statCards}
-      </div>
-
-      {/* Mobile: bottom sheet over the map. Desktop (1440 px and wider): `contents`, so the two columns float over the map. */}
-      <div
-        className={`fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 rounded-t-2xl border-t bg-sidebar/95 p-2 backdrop-blur desk:contents ${collapsed ? 'max-desk:[&>:not(:first-child)]:hidden' : 'h-[62svh] md:max-desk:h-[50svh]'}`}
-      >
-        <div className="flex shrink-0 items-center gap-1 md:max-desk:justify-between desk:hidden">
-          <span className="hidden px-2 text-label text-(--fg-secondary) md:max-desk:block">Explore</span> {/* tablet: the panel's own title row is hidden, so its title sits here, on the row of the collapse button (owner, 2026-11-15) */} {/* tablet (owner, 2026-11-15): no tabs, only the collapse button; the sheet always shows the agent (Explore) panel, 50 % of the screen high */}
-          {(
-            [
-              ['explore', 'Explore'],
-              ['ask', 'Investigate'],
-            ] as const
-          ).map(([t, text]) => (
-            <Button key={t} size="sm" className="flex-1 md:max-desk:hidden" variant={tab === t && !collapsed ? 'secondary' : 'ghost'} onClick={() => pick(t)}>
-              {text}
-            </Button>
-          ))}
-          <Button size="icon" variant="ghost" aria-label={collapsed ? 'Expand panel' : 'Collapse panel'} onClick={() => setCollapsed((c) => !c)}>
-            {collapsed ? <CaretUp className="size-4" /> : <CaretDown className="size-4" />}
-          </Button>
-        </div>
-
       {/* The four localities with most incidents (Figma Stat Card), in a row above the filters; hidden while an incident is open, like the filters (owner, 2026-10-30); a click filters the map to that locality. On phones they sit in the Explore tab, two by two. */}
+      {TOP_CARDS && (
       <div
-        ref={setStatsEl}
+          ref={setStatsEl}
         role="region"
         data-float
         aria-label="Busiest localities"
-        className={`${selected || selectedProblem ? 'hidden' : tab === 'explore' ? 'grid md:max-desk:hidden desk:grid' : 'hidden desk:grid'} grid-cols-2 gap-2 overflow-y-auto desk:overflow-visible desk:gap-1.5 desk:absolute desk:right-(--col-right) desk:left-(--col-left) desk:z-10 max-desk:[&>:nth-child(n+5)]:hidden ${statCols === 6 ? 'desk:grid-cols-6' : `desk:[&>:nth-child(n+5)]:hidden ${statCols === 4 ? 'desk:grid-cols-4' : 'desk:grid-cols-2'}`} desk:top-[calc(var(--section-header-h)+var(--map-pad))]`}
+        className={`${selected || selectedProblem ? 'hidden' : 'grid'} gap-1.5 absolute desk:right-(--col-right) desk:left-(--col-left) desk:z-10 ${statCols === 6 ? 'desk:grid-cols-6' : `desk:[&>:nth-child(n+5)]:hidden ${statCols === 4 ? 'desk:grid-cols-4' : 'desk:grid-cols-2'}`} desk:top-[calc(var(--section-header-h)+var(--map-pad))]`}
       >
         {statCards}
       </div>
+      )}
 
       <div
-        className={`${tab !== 'explore' ? 'flex' : 'hidden md:max-desk:flex'} desk:transition-[width] desk:duration-300 min-h-0 flex-1 flex-col desk:pointer-events-none desk:absolute desk:top-0 desk:bottom-0 desk:left-0 desk:z-30 desk:flex desk:w-(--agent-w) desk:flex-none desk:pl-(--sidebar-gap)`}
+        className={`desk:transition-[width] desk:duration-300 min-h-0 flex-1 flex-col desk:pointer-events-none desk:absolute desk:top-0 desk:bottom-0 desk:left-0 desk:z-30 desk:flex desk:w-(--agent-w) desk:flex-none desk:pl-(--sidebar-gap)`}
       >
         {/* Outer container: no padding outside the panel any more (owner, 2026-11-15; it had the 12 px float padding since 2026-11-06): the sidebar and the agent panel touch the window's top, bottom and left edges. */}
         <div data-float="left" data-agent-panel className="relative flex min-h-0 flex-1 flex-col gap-3 desk:pointer-events-auto desk:backdrop-blur-[32px] desk:border-r desk:border-r-(--neutral-500) desk:bg-(--neutral-900) desk:p-0">
@@ -581,7 +552,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
           </>
         )
       )}
-      </div>
+      {chartsOn && <ChartSidebar highlights={statCards} incidents={data.incidents} localities={data.localities} categories={data.categories} />}
       {/* Always there, so a screen reader hears the notice when it arrives. */}
       <div role="status" className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) right-[calc(var(--col-right)+var(--case-right,0px))] z-30 flex justify-center px-4">
         {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} by={sentCase.by} onShowHistory={tuckHistory ? toggleHistory : undefined} />}

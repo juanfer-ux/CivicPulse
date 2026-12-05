@@ -34,11 +34,11 @@ export function StatCard({ label, value, trend, selected, onClick, series }: { l
   const g = series && w > 0 ? sparkPoints(series, w, GRAPH_H) : null
   return (
     <Tag
-      className={`@container flex min-w-0 flex-col gap-1.5 rounded-[6px] p-[17px] pb-[13px] text-left ${SPARK} ${selected ? SPARK_ON : `bg-(--neutral-900) shadow-[inset_0_0_0_1px_var(--neutral-600)] ${SPARK_HOVER}`}`}
+      className={`@container flex min-w-0 flex-col gap-1.5 rounded-[6px] p-[17px] pb-[13px] text-left ${SPARK} ${selected ? SPARK_ON : `bg-(--stat-fill,var(--neutral-900)) shadow-[inset_0_0_0_1px_var(--stat-line,var(--neutral-600))] ${SPARK_HOVER}`}`}
       {...(onClick ? { type: 'button' as const, onClick, 'aria-pressed': !!selected } : {})}
     >
-      <span className="flex h-6 items-center justify-between gap-2 px-px"> {/* Figma Header (owner's Figma, 2026-11-20, fifth look): the name and the trend mark only, 24 px high ("Reports" went back down to the number row) */}
-        <span className="truncate text-subtitle text-(--fg-primary)">{label}</span>
+      <span className="flex min-h-6 items-center justify-between gap-2 px-px"> {/* Figma Header (owner's Figma, 2026-11-20, fifth look): the name and the trend mark only, 24 px high ("Reports" went back down to the number row) */}
+        <span className="truncate text-subtitle text-(--fg-primary) @max-[139px]:whitespace-normal @max-[139px]:break-words">{label}</span> {/* a card narrower than 140 px (the Chart Sidebar at Standard, 126 px; owner's Figma, 2026-12-05) wraps the name to a second line instead of cutting it: the Figma Header is 48 px high there */}
         {t && (
           <TooltipProvider><Tooltip><TooltipTrigger asChild>
           <span className="grid size-6 shrink-0 place-items-center">

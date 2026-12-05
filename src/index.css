@@ -11,9 +11,9 @@
 @import "@fontsource-variable/zalando-sans-expanded";
 @import "@fontsource-variable/zalando-sans-semiexpanded"; /* the width the Figma display-sm and display-xs styles use (owner, 2026-11-12: Figma is the source of truth) */
 
-/* The desktop layout (sidebar, floating panels) starts here; narrower windows get the mobile layout. */
+/* Desktop only (owner, 2026-12-05): the tablet and phone layouts are gone from the code, so `desk:` applies at every width (0). The Standard tier is `desk:max-large:` (below 1,800 px). */
 @theme {
-  --breakpoint-desk: 90rem; /* 1440 px */
+  --breakpoint-desk: 0px;
   --breakpoint-xlarge: 160rem; /* 2560 px, the Extra large tier (XLARGE) */
   --breakpoint-large: 112.5rem; /* 1800 px, the Large tier (lib/breakpoints.ts): `desk:max-large:` is the Standard laptop tier */
 
@@ -300,6 +300,7 @@
   --black: #09090B; /* #09090B since 2026-11-26 (owner's Figma; #0C0C0E before, 2026-11-25 (owner's Figma; it was #050505); new in Figma (2026-11-12), darker than neutral-900; the collapsed sidebar rail header and the composer when active */
   --black-extreme: #050505; /* new in Figma (2026-12-05, owner), darker than black; Figma variable `base/black extreme` */
   --neutral-900: #111113; /* Figma (2026-11-12): the neutrals 900 to 400 got a step lighter (900 was #0E0E10) */
+  --surface: #131316; /* the Chart Sidebar's surface (owner's Figma, 2026-12-05): slightly lighter than neutral-900, not bound to a Figma variable yet, so the name is ours */
   --neutral-800: #18181B; /* was #111113 */
   --neutral-700: #1F1F23; /* was #18181B */
   --neutral-600: #29292E; /* was #1F1F23 */
@@ -469,6 +470,9 @@
 .map-col:has([data-col='bottom'][data-float]) { --dock-b: var(--strip-h); }
 .map-col:has([data-col='left'][data-float]) { --dock-lr: 132px; }
 @media (min-width: 90rem) { .map-col:has([data-col='bottom'][data-float]) .map-zoom { bottom: calc(var(--dock-b) + 6px); } }
+.map-col { --chart-w: 300px; } /* the Chart Sidebar's width (owner's Figma, 2026-12-05): Standard 300, Large 400, Extra large 550 */
+@media (min-width: 112.5rem) { .map-col { --chart-w: 400px; } }
+@media (min-width: 160rem) { .map-col { --chart-w: 550px; } }
 .map-col { --case-right: 6px; } /* from the right edge to the X and the map controls of an open case */
 .map-col[data-rcol] { --case-right: 320px; } /* ... past the right column when there is one */
 .map-col[data-rcol='2'] { --case-right: calc(640px + 6px); } /* History and the AI modules side by side */

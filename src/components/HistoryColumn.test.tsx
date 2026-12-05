@@ -54,14 +54,6 @@ describe('HistoryColumn', () => {
     expect(screen.getByRole('button', { name: 'Reports history' })).toHaveAttribute('aria-expanded', 'true')
     vi.unstubAllGlobals()
   })
-  it('on a phone keeps one title over the list, without the sections', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false }))
-    render(withOverview())
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Reports history'])
-    expect(screen.queryByText('The overview')).toBeNull()
-    expect(screen.getAllByRole('searchbox')).toHaveLength(1)
-    vi.unstubAllGlobals()
-  })
   it('searches by reference or source', () => {
     show()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'simur' } })

@@ -12,8 +12,8 @@ const HEADLINE = 'Street incidents,\nturned into decisions.'
 const SUBTITLE = 'AI agents connect scattered incidents into patterns and recommend an intervention, with the evidence behind it.'
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
-/** Page shared by Sign in and Set up your account (Figma: Auth Panel + Auth_Image container). Children go inside the centered Auth Card; `mobileLogo` puts the logo above the panel on phones (sign in does, set up does not in Figma); `footer` is the small line under the card on desktop (sign in only in Figma). */
-export function AuthLayout({ children, mobileLogo, footer }: { children: ReactNode; mobileLogo?: boolean; footer?: string }) {
+/** Page shared by Sign in and Set up your account (Figma: Auth Panel + Auth_Image container). Children go inside the centered Auth Card; `footer` is the small line under the card on desktop (sign in only in Figma). */
+export function AuthLayout({ children, footer }: { children: ReactNode; footer?: string }) {
   const video = useRef<HTMLVideoElement>(null)
   // Never autoplays when the system asks for reduced motion.
   const [playing, setPlaying] = useState(() => !window.matchMedia(REDUCED_MOTION).matches)
@@ -34,7 +34,7 @@ export function AuthLayout({ children, mobileLogo, footer }: { children: ReactNo
   )
 
   return (
-    <main className={cn('relative isolate flex min-h-svh flex-col items-center justify-center gap-4 bg-(image:--screen-gradient) px-4 desk:flex-row desk:gap-0 desk:p-10', mobileLogo ? 'py-10' : 'py-4')}>
+    <main className={cn('relative isolate flex min-h-svh flex-col items-center justify-center gap-4 bg-(image:--screen-gradient) px-4 desk:flex-row desk:gap-0 desk:p-10', 'py-4')}>
       <img src={authImage} alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-top" />
       <video
         ref={video}
@@ -48,9 +48,8 @@ export function AuthLayout({ children, mobileLogo, footer }: { children: ReactNo
         onPause={() => setPlaying(false)}
         className="absolute inset-0 -z-10 size-full object-cover object-top"
       />
-      {mobileLogo && <Logo compact className="desk:hidden" />}
       {/* The form comes first in the page order (keyboard and screen readers reach it first); `order` puts the picture column back on the left on desktop. */}
-      <div className={cn('flex w-full max-w-[640px] flex-col items-center rounded-xl py-6 desk:order-2 desk:min-w-[450px] desk:flex-1 desk:self-stretch desk:bg-background/25 desk:px-4 desk:py-8 desk:backdrop-blur-[12px]', mobileLogo && 'max-desk:flex-1')}>
+      <div className={cn('flex w-full max-w-[640px] flex-col items-center rounded-xl py-6 desk:order-2 desk:min-w-[450px] desk:flex-1 desk:self-stretch desk:bg-background/25 desk:px-4 desk:py-8 desk:backdrop-blur-[12px]')}>
         <Card className="w-full max-w-[460px] flex-1 justify-center gap-0 border-0 bg-transparent">{children}</Card>
         {footer && <p className="hidden text-center text-caption-medium text-closed desk:block">{footer}</p>}
       </div>
