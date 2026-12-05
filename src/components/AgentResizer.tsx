@@ -5,8 +5,8 @@ import { LARGE, XLARGE } from '@/lib/breakpoints'
 const EDGE = 0 // px between the handle and the panel's visible right edge, inside its padding (owner, 2026-11-13)
 /** The panel you see ends at the middle of the window: half the window minus the sidebar's width at that moment (the sidebar's 12 px margin and the panel's 12 px gap cancel out). */
 export const AGENT_MAX = 1100 // the most the handle can drag it to (owner, 2026-11-17; 920, 880 and the middle of the window before)
-/** The width the panel opens at on every load, by desktop tier (owner, 2026-12-05): 555 under LARGE, 650 up to XLARGE, 900 from there; it was 920 / 1,000 / 1,100 (2026-11-30). Nothing is saved between visits; dragging the handle changes it until the next load. */
-export const agentDefaultFor = (viewportW: number) => (viewportW < LARGE ? 555 : viewportW < XLARGE ? 650 : 900)
+/** The width the panel opens at on every load, by desktop tier (owner, 2026-12-05): 555 under LARGE, 650 up to XLARGE, 1,000 from there (900 until 2026-12-05, later that day); it was 920 / 1,000 / 1,100 (2026-11-30). Nothing is saved between visits; dragging the handle changes it until the next load. */
+export const agentDefaultFor = (viewportW: number) => (viewportW < LARGE ? 555 : viewportW < XLARGE ? 650 : 1000)
 export const AGENT_MAX_NARROW = 920
 export const AGENT_MAX_WIDE = 1250
 /** The most the agent panel may be, by tier: 920 under LARGE (1,800), 1,100 up to XLARGE (2,560), 1,250 from there (owner, 2026-11-30; the steps were 1,600 and 2,100). */

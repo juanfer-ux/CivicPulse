@@ -34,7 +34,7 @@ export function AuthLayout({ children, footer }: { children: ReactNode; footer?:
   )
 
   return (
-    <main className={cn('relative isolate flex min-h-svh flex-col items-center justify-center gap-4 bg-(image:--screen-gradient) px-4 desk:flex-row desk:gap-0 desk:p-10', 'py-4')}>
+    <main className={cn('relative isolate flex min-h-svh flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_farthest-corner_at_0%_0%,var(--neutral-700)_0%,#000_115%)] px-4 desk:flex-row desk:gap-0 desk:p-10', 'py-4')}>
       <img src={authImage} alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-top" />
       <video
         ref={video}
@@ -48,10 +48,25 @@ export function AuthLayout({ children, footer }: { children: ReactNode; footer?:
         onPause={() => setPlaying(false)}
         className="absolute inset-0 -z-10 size-full object-cover object-top"
       />
+      {/* TRY (owner, 2026-12-05): the Sign in gradient (Figma's frame fill: neutral-700 at 0 % straight to black at 115 %, no middle stop, from the top-left corner; the page background below uses the same, the shared `--screen-gradient` is unchanged) above the video, to see how it looks. At 60 % opacity (`opacity-60`, change the number to taste) so the video shows through; delete this line to go back. */}
+      <div aria-hidden className="absolute inset-0 -z-[5] bg-[radial-gradient(circle_farthest-corner_at_0%_0%,var(--neutral-700)_0%,#000_115%)] opacity-60" />
       {/* The form comes first in the page order (keyboard and screen readers reach it first); `order` puts the picture column back on the left on desktop. */}
-      <div className={cn('flex w-full max-w-[640px] flex-col items-center rounded-xl py-6 desk:order-2 desk:min-w-[450px] desk:flex-1 desk:self-stretch desk:bg-background/25 desk:px-4 desk:py-8 desk:backdrop-blur-[12px]')}>
+      <div className={cn('relative flex w-full max-w-[640px] flex-col items-center overflow-hidden rounded-xl py-6 desk:order-2 desk:min-w-[450px] desk:flex-1 desk:self-stretch desk:bg-background/25 desk:px-4 desk:py-8 desk:backdrop-blur-[12px]')}>
         <Card className="w-full max-w-[460px] flex-1 justify-center gap-0 border-0 bg-transparent">{children}</Card>
         {footer && <p className="hidden text-center text-caption-medium text-closed desk:block">{footer}</p>}
+        {/* Figma Star on Sign in (owner's Figma, 2026-12-05): it now lives INSIDE the Auth Panel, which clips it. The same 917 px star as the New Investigation landing (turned 180 degrees, cobalt-400 10 % / orange-300 60.6 % / yellow-300 100 %, 30 % opacity, blur 70), its box 473.5 px left of the panel and 296 px down it (32.17 % of the 920 px panel, Figma's vertical constraint is scale), so only its right and upper arms show inside the panel. Still, no animation. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+          <svg viewBox="0 0 502 502" className="absolute -left-[473.5px] top-[32.17%] size-[917px] rotate-180 opacity-30 blur-[70px]">
+            <defs>
+              <linearGradient id="auth-star" x1="0.144" y1="0.061" x2="0.849" y2="0.909">
+                <stop offset="0.1" stopColor="var(--cobalt-400)" />
+                <stop offset="0.606" stopColor="var(--orange-300)" />
+                <stop offset="1" stopColor="var(--yellow-300)" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#auth-star)" d="M 0 0 L 70.65 41.67 C 181.92 107.31 320.07 107.31 431.34 41.67 L 502 0 L 460.32 70.65 C 394.68 181.92 394.68 320.07 460.32 431.34 L 502 502 L 431.34 460.32 C 320.07 394.68 181.92 394.68 70.65 460.32 L 0 502 L 41.67 431.34 C 107.31 320.07 107.31 181.92 41.67 70.65 L 0 0 Z" />
+          </svg>
+        </div>
       </div>
       <section className="relative hidden min-w-[850px] flex-1 flex-col justify-between self-stretch p-0.5 desk:order-1 desk:flex">
         <Logo />

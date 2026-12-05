@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 const SPARK = '[--spark:linear-gradient(90deg,var(--cobalt-700),var(--cobalt-300)_46.6%)]' // the graph line, the same in every state (owner's Figma, 2026-11-30; hover had its own)
 const SPARK_HOVER = 'enabled:hover:bg-(--black) enabled:hover:shadow-[inset_0_0_0_1px_var(--neutral-400)]'
 const SPARK_ON = 'bg-(--black) shadow-[inset_0_0_0_1px_var(--neutral-400)]'
-const GRAPH_H = 40 // Figma Graph / Vector 1 (owner's Figma, 2026-11-23: 40 px high; 50 in the seventh look of 2026-11-20; 48 in the sixth, 32 before)
+const GRAPH_H = 32 // Figma Graph / Vector 1 (owner's Figma, 2026-12-05: 32 px high; 40 from 2026-11-23; 50 in the seventh look of 2026-11-20; 48 in the sixth, 32 before)
 const TREND = {
   above: { Icon: ArrowUp, text: 'Above usual', why: 'Reports in the last 30 days are 20 % or more higher than in the 30 days before.', icon: 'size-4 text-(--red-400)' },
   about: { Icon: ArrowRight, text: 'About usual', why: 'Reports in the last 30 days are within 20 % of the 30 days before.', icon: 'size-4 text-(--blue-300)' },
@@ -34,14 +34,14 @@ export function StatCard({ label, value, trend, selected, onClick, series }: { l
   const g = series && w > 0 ? sparkPoints(series, w, GRAPH_H) : null
   return (
     <Tag
-      className={`@container flex min-w-0 flex-col gap-1.5 rounded-[6px] p-[17px] pb-[13px] text-left ${SPARK} ${selected ? SPARK_ON : `bg-(--stat-fill,var(--neutral-900)) shadow-[inset_0_0_0_1px_var(--stat-line,var(--neutral-600))] ${SPARK_HOVER}`}`}
+      className={`@container flex min-w-0 flex-col gap-(--stat-gap,4px) rounded-[6px] p-[17px] pb-[13px] text-left ${SPARK} ${selected ? SPARK_ON : `bg-(--stat-fill,var(--neutral-800)) shadow-[inset_0_0_0_1px_var(--stat-line,var(--neutral-600))] ${SPARK_HOVER}`}`}
       {...(onClick ? { type: 'button' as const, onClick, 'aria-pressed': !!selected } : {})}
     >
-      <span className="flex min-h-6 items-center justify-between gap-2 px-px"> {/* Figma Header (owner's Figma, 2026-11-20, fifth look): the name and the trend mark only, 24 px high ("Reports" went back down to the number row) */}
-        <span className="truncate text-subtitle text-(--fg-primary) @max-[139px]:whitespace-normal @max-[139px]:break-words">{label}</span> {/* a card narrower than 140 px (the Chart Sidebar at Standard, 126 px; owner's Figma, 2026-12-05) wraps the name to a second line instead of cutting it: the Figma Header is 48 px high there */}
+      <span className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 px-px"> {/* Figma Header (owner's Figma, 2026-11-20, fifth look): the name and the trend mark only, 24 px high ("Reports" went back down to the number row) */}
+        <span className="h-6 min-w-[90px] flex-1 truncate text-subtitle leading-6 text-(--fg-primary)">{label}</span> {/* Figma Header and Label (owner's Figma, 2026-12-05): the Header wraps, 12 px between its items and 4 px between its rows; the card's own look (Figma component, 2026-12-05) is `neutral-800` with a `neutral-600` line, 4 px between header and data; the Label fills the width, is at least 90 px wide and one line cut with an ellipsis, so where the 24 px trend mark does not fit beside it (the 126 px sidebar card at Standard) the mark goes under it */}
         {t && (
           <TooltipProvider><Tooltip><TooltipTrigger asChild>
-          <span className="grid size-6 shrink-0 place-items-center">
+          <span data-stat="trend" className="grid size-6 shrink-0 place-items-center">
             <t.Icon weight="bold" className={t.icon} aria-hidden />
             <span className="sr-only">{t.text}</span>
           </span>
@@ -51,10 +51,10 @@ export function StatCard({ label, value, trend, selected, onClick, series }: { l
       <span className="flex items-center gap-6 py-1.5"> {/* Figma Data (owner's Figma, 2026-11-30): centered, 24 px between the number column and the graph, 6 px above and under, 6 px under the header; the number with "Reports" 6 px under it, a 40 px graph */}
           <span className="flex flex-1 basis-0 flex-col gap-1.5">
             <span className="font-display-semi text-stat text-(--fg-emphasis) desk:max-large:text-stat-md xlarge:text-stat-lg">{value}</span> {/* size / line (owner, 2026-11-30): Standard 24/16, Large 28/20, Extra large 32/24 (2026-12-01); under the desktop sizes 28/20 */}
-            <span className="px-px text-caption text-(--fg-secondary)">Reports</span> {/* Figma wraps the label in a frame with 1 px at each side */}
+            <span data-stat="unit" className="px-px text-caption text-(--fg-secondary)">Reports</span> {/* Figma wraps the label in a frame with 1 px at each side */}
           </span>
           {series && (
-            <span className="hidden h-[40px] min-w-0 flex-1 basis-0 pr-2 @min-[140px]:block"> {/* Figma Graph (owner, 2026-11-15): 164 px at most, padding included */}
+            <span data-stat="graph" className="h-8 min-w-0 max-w-[140px] flex-1 basis-0 pr-2"> {/* Figma Graph (owner, 2026-11-15): 164 px at most, padding included */}
               <span ref={box} className="relative block h-full"> {/* Figma Vector 1 (owner, 2026-11-15, latest): Fill in width and height, so the line is as long as the Graph's inner box (96.5 px in a 257 px card) */}
                 {g && (
                   <>
