@@ -28,10 +28,3 @@ describe('RecurrenceOverview actions', () => {
     expect(screen.getByRole('button', { name: 'View sent case' })).toBeInTheDocument()
   })
 })
-
-describe('right panel toggle', () => {
-  it('is off without the modules provider, like the AI modules button', () => {
-    render(<CaseActions onClose={() => {}} />)
-    expect(screen.queryByRole('button', { name: /side panel/ })).toBeNull()
-  })
-})

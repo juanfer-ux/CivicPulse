@@ -7,14 +7,14 @@
 
 ## 🧰 Before you press record
 - Open the **production** address (or `http://localhost:5173/` for a local run), in a window of **1,880 × 1,000** (see [design.md](design.md)), signed in as the demo account. **Claude never types the password**: the owner signs in first.
-- Reload once. Starting state: nothing open, **sidebar collapsed**, the landing ("Here's what's happening"). A reload also puts the case back to not sent.
+- Reload once. Starting state: nothing open, **sidebar collapsed**, the landing ("What would you like to investigate?"). A reload also puts the case back to not sent.
 - The recurrence is **Cl 12B #3-30** (La Candelaria, PR-00097, the first row of Recurrences; reload steps in [ai-agent.md](ai-agent.md), Demo flow).
 - If any step differs from what is on screen, **Claude stops and says so**; it does not improvise.
 
 ## 🪜 The steps
 | # | Do (exact) | Expect on screen | Hold | Say (optional) |
 |---|---|---|---|---|
-| 1 | Nothing: let the landing show. | Stat Cards, "Here's what's happening", the AI note. | 4 s | "This is what the city looks like this morning." |
+| 1 | Nothing: let the landing show. | The AI note at the top, the headline "What would you like to investigate?" and the message box. | 4 s | "This is what the city looks like this morning." |
 | 2 | Point at the logo (top left); in the menu that slides in, click **Cl 12B #3-30**. | The menu closes, the camera flies in; the panel's title is the street; the right column shows Overview, Trend and History; **AI modules** at the map's top left. | 6 s | "One street where cars keep coming back." |
 | 3 | Type `Can you walk me through what’s been happening here?` and send. | **A spoken summary only**: “This recurrence has been reported … times, on … different days over … weeks”, and what came after the first action. No chart yet. | 6 s | "I ask in plain words." |
 | 4 | Type `Is there a way I can see that information in a timeline?` and send. | A short “Yes, here it is on a calendar” and the **calendar** of reports; two links to other views. | 6 s | "Now I see it on a timeline." |

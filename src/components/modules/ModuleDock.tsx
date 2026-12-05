@@ -81,10 +81,9 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   const sidebarW = columns * HISTORY_W
   /** The right sidebar of an open case (owner, 2026-11-28): History alone (a recurrence only); the AI modules are hidden until their button opens them at the right edge, which moves History left. It ends above the bottom strip while modules are docked there (`--dock-b`). While History is still to come (the camera is flying to the recurrence) it keeps its room but is not seen, so it never shows empty. */
   const sidebar = columns > 0 && (
-    <div data-col="right" data-float="right" className="pointer-events-none absolute z-20 hidden gap-1.5 has-[>div:empty]:invisible desk:flex" style={{ right: 'var(--col-right)', top: columnTop, bottom: 'calc(var(--map-pad) + var(--dock-b, 0px))', width: sidebarW + (columns - 1) * 6 }}>
-      {history && <div ref={setRightSlot} className="flex h-full min-h-0 min-w-0 flex-1 flex-col [&>*]:h-full" />}
+    <div data-col="right" data-float="right" className="pointer-events-none absolute z-20 hidden gap-1.5 has-[>div:empty]:invisible desk:flex" style={{ right: 0, top: 'var(--banner-offset, 0px)', bottom: 'var(--dock-b, 0px)', width: sidebarW + (columns - 1) * 6 }}>
       {showModules && (
-        <section aria-label={PANEL_TITLE.modules} className="pointer-events-auto flex max-h-full min-h-0 min-w-0 flex-1 flex-col self-start overflow-hidden rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg">
+        <section aria-label={PANEL_TITLE.modules} className="pointer-events-auto mt-1.5 flex max-h-full min-h-0 min-w-0 flex-1 flex-col self-start overflow-hidden rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg">
           <ToolsWindowHeader title={PANEL_TITLE.modules} />
           <ScrollArea className="min-h-0 flex-1" viewportClassName="[&>div]:!block">
             <div className="flex flex-col gap-3 p-4">
@@ -95,6 +94,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
           </ScrollArea>
         </section>
       )}
+      {history && <div ref={setRightSlot} className="flex h-full min-h-0 min-w-0 flex-1 flex-col [&>*]:h-full" />}
     </div>
   )
 
@@ -113,7 +113,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
         </div>
       )}
       {zone('left', { left: 'var(--col-left)', width: OVERVIEW_W + 6, top: 'var(--banner-offset, 0px)', bottom: 0 })}
-      {columns > 0 && zone('right', { right: 'var(--col-right)', width: sidebarW, top: columnTop, bottom: 0 })}
+      {columns > 0 && zone('right', { right: 0, width: sidebarW, top: columnTop, bottom: 0 })}
       {zone('bottom', { left: 'var(--col-left)', right: 'var(--col-right)', height: 'var(--strip-h)', bottom: 0 })}
       {message && <p className="absolute top-24 right-(--map-pad) z-30 hidden rounded-sm border border-(--neutral-500) bg-(--neutral-800) p-2 text-meta desk:block">{message}</p>}
     </>

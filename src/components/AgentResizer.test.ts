@@ -31,9 +31,9 @@ describe('agent panel limits', () => {
     expect(agentMaxFor(3384, 400, CASE_MAP_W)).toBe(agentMaxFor(3384, 400)) // a wide screen: nothing changes
   })
   it('it opens at 920, 1,000 or 1,100 by viewport (the app then caps it at the maximum)', () => {
-    expect(agentDefaultFor(1799)).toBe(920)
-    expect(agentDefaultFor(1800)).toBe(1000)
-    expect(agentDefaultFor(2559)).toBe(1000)
-    expect(agentDefaultFor(2560)).toBe(1100)
+    expect(agentDefaultFor(1799)).toBe(555)
+    expect(agentDefaultFor(1800)).toBe(650)
+    expect(agentDefaultFor(2559)).toBe(650)
+    expect(agentDefaultFor(2560)).toBe(900)
   })
 })

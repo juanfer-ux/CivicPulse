@@ -8,7 +8,7 @@ import { Dashboard, type Tab } from '@/components/Dashboard'
 import type { Area, PlacesShown } from '@/lib/agent'
 import type { PickedSolution } from '@/lib/solutions'
 import { XLARGE } from '@/lib/breakpoints'
-import { agentDefaultFor, agentMaxFor, AgentResizer } from '@/components/AgentResizer'
+import { AGENT_FLOOR, agentDefaultFor, agentMaxFor, AgentResizer } from '@/components/AgentResizer'
 import { AppHeader } from '@/components/AppHeader'
 import { InvestigatePanel, type Turn } from '@/components/InvestigatePanel'
 import { ModulesProvider } from '@/components/modules/ModulesProvider'
@@ -59,7 +59,7 @@ export default function App() {
   }, [])
   const [held, setHeld] = useState<number | null>(null) // while the map is cleared the panel keeps the width it had, so the space of what stepped aside goes to the map (owner, 2026-11-29)
   const k = narrow && vw < XLARGE ? 0.85 : 1 // Extra large (2,560 px and up) keeps the panel as it is with a case open (owner, 2026-12-04) // an open case takes the panel to 85 % of its width (owner, 2026-12-02; 80 % for part of that day)
-  const target = Math.min(maxW, held ?? agentW ?? Math.min(maxW, agentDefaultFor(vw)) * k) // the automatic width is 85 % with a case open; a width the person dragged, or the one held while the map is cleared, is the visible width as it is, up to the map's room (owner, 2026-12-02). No dragged width yet: it opens at 920, 1,000 or 1,100 by desktop tier every time the page loads (owner, 2026-11-17; tiers 2026-11-30)
+  const target = Math.min(maxW, held ?? agentW ?? Math.max(AGENT_FLOOR, Math.min(maxW, agentDefaultFor(vw)) * k)) // the automatic width is 85 % with a case open; a width the person dragged, or the one held while the map is cleared, is the visible width as it is, up to the map's room (owner, 2026-12-02). No dragged width yet: it opens at 555, 650 or 900 by desktop tier every time (owner, 2026-12-05; the 85 % of a case never goes under the 480 floor) the page loads (owner, 2026-11-17; tiers 2026-11-30)
   const targetNow = useRef(target)
   useLayoutEffect(() => {
     targetNow.current = target
@@ -222,7 +222,7 @@ export default function App() {
       <Sidebar pinnedIds={new Set(Object.values(mockIds).flat())} ongoingIds={featured && !ongoing.includes(featured) ? [...ongoing, featured] : ongoing} chatItems={chatItems} recurrences={rows.recurrences} incidents={rows.incidents} onOpenRecurrence={open('recurrence')} onOpenIncident={open('incident')} selected={selection} chats={investigationsOf(chats).reverse().map((c) => ({ id: c.id, title: c.turns[0].question, ...(mockTimes[c.id] ?? { created: loadedAt + c.id, updated: loadedAt + c.id }) }))} activeId={active.id} exploring={active.turns.length === 0} onPick={pick} onNew={newInvestigation} cases={cases} onNewCase={newCase} />
       {/* The agent panel is always 30 % of the browser window width (30vw), no minimum or maximum (owner, 2026-11-08; it was clamp(550px, 38%, 680px), which kept the cards and the composer from breaking on narrow windows). */}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col" style={{ '--map-left': `calc(var(--agent-w) + var(--panel-gap)${inspecting ? ' + 360px + var(--panel-gap)' : ''})` } as CSSProperties}>
-        <AppHeader recurrence={openRecurrence} incident={openIncident} />
+        <AppHeader recurrence={openRecurrence} incident={openIncident} onBack={newInvestigation} />
         <div className="relative min-h-0 flex-1"> {/* everything floating on the map is placed inside this box, so it starts under the header */}
         <AgentResizer max={maxW} onChange={drag} />
         {/* The map is always the page; the sidebar's conversations only change what the Investigate and Ask panel shows. (The Users page has no entry in the menu for now.) */}
