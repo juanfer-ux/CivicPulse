@@ -51,17 +51,17 @@
   --text-display-xs-strong--font-weight: calc(600 + var(--display-weight-offset));
   --text-display-xs-strong--line-height: 22px;
   --text-display-xs-strong--letter-spacing: 0.02em;
-  --text-stat: 28px; /* Figma stat (owner, 2026-12-01): 28 / 20, the Stat Card number on Large and under the desktop sizes (32 / 24 the day before; older values in docs/design-system/foundations.md) */
+  --text-stat: 18px; /* Figma `stat` variable Device (owner, 2026-12-05): Standard 16, Large 18, Extra large 24, line 20 everywhere; before: 28 / 20, the Stat Card number on Large and under the desktop sizes (32 / 24 the day before; older values in docs/design-system/foundations.md) */
   --text-stat--font-weight: calc(600 + var(--stat-weight-offset));
   --text-stat--line-height: 20px;
   --text-stat--letter-spacing: -0.02em;
-  --text-stat-lg: 32px; /* Figma stat-lg (owner, 2026-12-01): 32 / 24, Extra large (from 2,560); Standard stat-md 24 / 16 */
+  --text-stat-lg: 24px; /* Figma stat-lg (owner, 2026-12-01): 32 / 24, Extra large (from 2,560); Standard stat-md 24 / 16 */
   --text-stat-lg--font-weight: calc(600 + var(--stat-weight-offset));
-  --text-stat-lg--line-height: 24px;
+  --text-stat-lg--line-height: 20px;
   --text-stat-lg--letter-spacing: -0.02em;
-  --text-stat-md: 24px; /* Figma stat-md (owner, 2026-12-01): 24 / 16, a Standard laptop (1,440 to 1,799) */
+  --text-stat-md: 16px; /* Figma stat-md (owner, 2026-12-01): 24 / 16, a Standard laptop (1,440 to 1,799) */
   --text-stat-md--font-weight: calc(600 + var(--stat-weight-offset));
-  --text-stat-md--line-height: 16px;
+  --text-stat-md--line-height: 20px;
   --text-stat-md--letter-spacing: -0.02em;
   --text-heading: 20px;
   --text-heading--font-weight: calc(600 + var(--weight-offset));
@@ -75,7 +75,7 @@
   --text-title-regular--font-weight: calc(400 + var(--weight-offset));
   --text-title-regular--line-height: 25px; /* Figma 2026-11-12: 25 (it was 28) */
   --text-title-regular--letter-spacing: 0.02em;
-  --text-subtitle: 16px;
+  --text-subtitle: var(--fs-subtitle);
   --text-subtitle--font-weight: calc(500 + var(--weight-offset));
   --text-subtitle--line-height: 19px; /* Figma 2026-11-06: 19 and 0 % (it was 24 and 2 %) */
   --text-subtitle--letter-spacing: 0.012em; /* Figma 2026-11-12: 1.2 % (it was 0) */
@@ -198,46 +198,27 @@
   --display-weight-offset: -300; /* back on (owner, 2026-12-05): it was 0 for a few minutes */ /* Zalando Sans Expanded (owner, 2026-11-08; -100, then -200 first): added to every display weight, so Regular 400 asks for 100 and display-lg for -100; the font starts at 200, so all four display styles draw as ExtraLight, the thinnest it has. Figma: all four ExtraLight. */
   --stat-weight-offset: -200; /* back on (owner, 2026-12-05): it was 0 for a test */ /* The stat number's own offset (owner, 2026-11-20; it shared --display-weight-offset, -300): added to its named SemiBold 600, so it asks for 400 (Regular) now, it was 300. Zalando Sans SemiExpanded runs 200 to 900: 0 draws the named 600, -100 draws 500. */
   --weight-offset: -100; /* back on (owner, 2026-12-05): it was 0 for a test */ /* Added to every font weight (owner, 2026-11-05; -100 since 2026-11-08, it was -75, -65, first -60): 400 becomes 300, 500 becomes 400, 600 becomes 500, 700 becomes 600. 0 = the standard weights. Only the variable font Manrope follows it; Zalando Sans Expanded uses the Figma weights as they are. Figma text styles keep the named weights. */
-  --fs-body-sm: 16px;
-  --fs-button-sm: 16px;
-  --lh-body-sm: 24px;
-  --lh-body-sm-md: 24px;
-  --fs-body: 16px;
-  --lh-body: 24px;
-  --lh-body-strong: 24px; /* Figma body-strong: 14 / 24 (2026-11-27; 20 before) */
-  --fs-label: 16px;
-  --lh-label: 24px;
-  --lh-button: 24px;
-  --fs-meta: 14px;
-  --lh-meta: 20px;
-  --fs-caption: 12px;
-  --control-sm: 40px;
-  --control-default: 44px;
-  --control-lg: 48px;
-  --control-icon: 44px;
-  --control-icon-lg: 48px;
+  --fs-body-sm: 13px; /* Figma 2026-11-05 (it was 13.5, a fractional size) */
+  --fs-button-sm: 13px; /* Figma 2026-11-05: 13 (it was 13.5) */
+  --lh-body-sm: 20px; /* Figma 2026-11-12: all three body-sm styles are 13 / 20 (body-sm was 22, the medium and strong ones 23) */
+  --lh-body-sm-md: 20px;
+  --fs-body: 14px;
+  --lh-body: 24px; /* Figma 2026-11-05 (it was 22) */
+  --fs-label: 14px;
+  --lh-label: 20px; /* Figma 2026-11-30 (24 since 2026-11-05, 22 before) */
+  --lh-button: 20px;
+  --fs-meta: 13px;
+  --lh-meta: 20px; /* Figma 2026-11-20: 20 (it was 23 since 2026-11-05, 21 before) */
+  --fs-caption: 12px; /* Figma 2026-11-12: 12 (it was 12.5) */
+  --control-sm: 32px;
+  --control-default: 36px;
+  --control-lg: 44px;
+  --control-icon: 32px; /* Figma control/icon, desktop (2026-10-29); it was 36. Phones keep 44. */
+  --control-icon-lg: 44px;
+  --fs-subtitle: 13px; /* Figma `subtitle` per breakpoint (owner's Device variable, 2026-12-05): Standard 13, Large 14, Extra large 16, line 19 */
 }
-@media (min-width: 90rem) {
-  :root {
-    --fs-body-sm: 13px; /* Figma 2026-11-05 (it was 13.5, a fractional size) */
-    --fs-button-sm: 13px; /* Figma 2026-11-05: 13 (it was 13.5) */
-    --lh-body-sm: 20px; /* Figma 2026-11-12: all three body-sm styles are 13 / 20 (body-sm was 22, the medium and strong ones 23) */
-    --lh-body-sm-md: 20px;
-    --fs-body: 14px;
-    --lh-body: 24px; /* Figma 2026-11-05 (it was 22) */
-    --fs-label: 14px;
-    --lh-label: 20px; /* Figma 2026-11-30 (24 since 2026-11-05, 22 before) */
-    --lh-button: 20px;
-    --fs-meta: 13px;
-    --lh-meta: 20px; /* Figma 2026-11-20: 20 (it was 23 since 2026-11-05, 21 before) */
-    --fs-caption: 12px; /* Figma 2026-11-12: 12 (it was 12.5) */
-    --control-sm: 32px;
-    --control-default: 36px;
-    --control-lg: 44px;
-    --control-icon: 32px; /* Figma control/icon, desktop (2026-10-29); it was 36. Phones keep 44. */
-    --control-icon-lg: 44px;
-  }
-}
+@media (min-width: 112.5rem) { :root { --fs-subtitle: 14px; } }
+@media (min-width: 160rem) { :root { --fs-subtitle: 16px; } }
 
 @theme inline {
   --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
@@ -469,7 +450,7 @@
 .map-col { --strip-h: clamp(224px, 21%, 280px); }
 .map-col:has([data-col='bottom'][data-float]) { --dock-b: var(--strip-h); }
 .map-col:has([data-col='left'][data-float]) { --dock-lr: 132px; }
-@media (min-width: 90rem) { .map-col:has([data-col='bottom'][data-float]) .map-zoom { bottom: calc(var(--dock-b) + 6px); } }
+.map-col:has([data-col='bottom'][data-float]) .map-zoom { bottom: calc(var(--dock-b) + 6px); }
 .map-col { --chart-w: 300px; } /* the Chart Sidebar's width (owner's Figma, 2026-12-05): Standard 300, Large 400, Extra large 550 */
 @media (min-width: 112.5rem) { .map-col { --chart-w: 400px; } }
 @media (min-width: 160rem) { .map-col { --chart-w: 550px; } }
@@ -510,7 +491,7 @@ svg[viewBox='0 0 256 256']:not(.fill-stroke) path { stroke: currentColor; stroke
 }
 
 /* On desktop the on-map credit is hidden (owner, 2026-11-09) and the same credit sits in the account menu (Sidebar.tsx, AccountMenu), because OpenStreetMap and CARTO require the credit to stay reachable; phones keep the small ⓘ. */
-@media (min-width: 90rem) { .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib { display: none; } }
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib { display: none; }
 /* Map credit (required by OpenStreetMap and CARTO, so it stays): a small dark ⓘ that opens on tap. The .maplibregl-map prefix beats MapLibre's own stylesheet. */
 .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
   background: var(--card);
@@ -537,9 +518,9 @@ svg[viewBox='0 0 256 256']:not(.fill-stroke) path { stroke: currentColor; stroke
 /* The zoom control (owner, 2026-11-07; MapZoomControl.tsx): home, plus, a vertical slider, minus. It sits where MapLibre's own control was (77 px above the bottom, 14 px from the right) and rides above the history cards like it did. */
 .map-zoom { bottom: 77px; transition: bottom 0.3s, right 0.3s; }
 .map-col .map-zoom { right: calc(var(--col-right) - var(--filters-push, 0px)); } /* aligned with the map column's right edge, the same line as the stat cards and the Filters button (owner, 2026-11-15; it was 14 px from the map's edge); the Filters panel (--filters-push, inside --dock-w) already narrows the map wrapper this control sits in, so it must not be counted twice: it stays at the map's right edge, next to the panel (owner's bug report, 2026-11-15) */
-@media (min-width: 90rem) { .map-col:not([data-history]) .map-zoom { bottom: var(--map-pad); } } /* the zoom control sits at the very bottom on desktop (owner, 2026-11-09): the on-map credit is gone from that corner */
-@media (min-width: 90rem) { .map-col[data-rp] .map-zoom { right: calc(var(--col-right) + var(--case-right) - var(--filters-push, 0px)); } } /* a recurrence is open (owner, 2026-11-09): the history column is flush right and the zoom control sits inside the map, left of it */ /* the modules' right column (decision 0049) sits left of the zoom control */
-@media (min-width: 90rem) { [data-history] .map-zoom { bottom: calc(77px + 384px); } }
+.map-col:not([data-history]) .map-zoom { bottom: var(--map-pad); } /* the zoom control sits at the very bottom on desktop (owner, 2026-11-09): the on-map credit is gone from that corner */
+.map-col[data-rp] .map-zoom { right: calc(var(--col-right) + var(--case-right) - var(--filters-push, 0px)); } /* a recurrence is open (owner, 2026-11-09): the history column is flush right and the zoom control sits inside the map, left of it */ /* the modules' right column (decision 0049) sits left of the zoom control */
+[data-history] .map-zoom { bottom: calc(77px + 384px); }
 .zoom-slider { appearance: none; -webkit-appearance: none; writing-mode: vertical-lr; direction: rtl; width: 34px; height: 100%; margin: 0; background: transparent; cursor: pointer; }
 .zoom-slider::-webkit-slider-runnable-track { width: 2px; border-radius: 1px; background: var(--neutral-400); }
 .zoom-slider::-moz-range-track { width: 2px; border-radius: 1px; background: var(--neutral-400); }
@@ -580,7 +561,7 @@ svg[viewBox='0 0 256 256']:not(.fill-stroke) path { stroke: currentColor; stroke
 .map-col .maplibregl-map .maplibregl-ctrl-bottom-right { padding-right: calc(var(--col-right) - var(--filters-push, 0px)); }
 /* While a problem is open the history card covers the bottom of the map (24 px margin + the card's fixed 360 px), so the zoom buttons and the attribution button ride above it (owner, 2026-11-05). */
 .maplibregl-map .maplibregl-ctrl-bottom-right { transition: bottom 0.3s; }
-@media (min-width: 90rem) { [data-history] .maplibregl-map .maplibregl-ctrl-bottom-right { bottom: 384px; } }
+[data-history] .maplibregl-map .maplibregl-ctrl-bottom-right { bottom: 384px; }
 
 /* Native scrollbars everywhere match the ScrollArea (owner, 2026-11-05, style G; 12 px since 2026-11-12, so the thumb is 4 px from the edge): a 12 px grab area with a round 4 px thumb (6 px on hover, via the transparent border), neutral-400 (neutral-300 on hover), always visible, no track. Chrome and Safari use the pseudo-elements; the standard properties only where those do not exist (Firefox), because Chrome ignores the pseudo-elements once the standard ones are set. */
 ::-webkit-scrollbar { width: 12px; height: 12px; }

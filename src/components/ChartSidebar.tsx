@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { Car } from '@phosphor-icons/react'
 import { Cell, Pie, PieChart } from 'recharts'
+import { Button } from '@/components/ui/button'
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { donutTone } from '@/lib/donutTones'
@@ -11,7 +12,7 @@ import type { Incident } from '@/lib/incidents'
  * 1. Localities highlights: the Stat Cards, two per row (4 at Standard and Large, 6 from Extra large).
  * 2. Top localities: a donut of the four busiest and "Others", with its legend (under the donut at Standard, beside it from Large).
  * 3. Reports by category: stacked columns for the five busiest localities.
- * The Figma ghost "Button" in each title row is a placeholder with no action yet, so it is not drawn.
+ * Each title row has the Figma ghost small "Button" at the right (owner, 2026-12-05); it has no action yet.
  */
 const config = { value: { label: 'Reports', color: 'var(--cobalt-300)' } } satisfies ChartConfig
 const CATEGORY_TONE = ['var(--cobalt-200)', 'var(--cobalt-400)'] // the two categories, as the Figma legend dots
@@ -20,7 +21,10 @@ const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0)
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="px-5 large:py-2">
-      <h2 className="flex h-10 items-center py-1 text-label text-(--fg-tertiary)">{title}</h2>
+      <div className="flex h-10 items-center justify-between gap-2 py-1"> {/* Figma Case Actions (owner's Figma, 2026-12-05): the title, body-sm-medium in `tertiary`, and a ghost small Button at the right, label "Button" for now, no action yet */}
+        <h2 className="min-w-0 truncate text-body-sm-medium text-(--fg-tertiary)">{title}</h2>
+        <Button type="button" variant="ghost" size="sm">Button</Button>
+      </div>
       <div className="py-2">{children}</div>
     </section>
   )
