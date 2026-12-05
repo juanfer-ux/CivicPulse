@@ -417,7 +417,7 @@ function Menu_({ collapsed, chats, activeId, exploring, onPick, onNew, cases, on
   return (
     <div className="flex h-full flex-col justify-between">
       <div className="flex min-h-0 flex-col">
-        <div className={`flex shrink-0 items-center desk:rounded-tl-lg ${collapsed ? 'h-17 justify-center bg-(--neutral-900)' : 'h-14 justify-between bg-(--neutral-800) px-2.5'}`}> {/* Figma Brand header (owner, 2026-11-30): 56 px high expanded, level with the agent panel header (60, and 70 before) */}
+        <div className={`flex shrink-0 items-center desk:rounded-tl-lg ${collapsed ? 'h-13 justify-center bg-(--neutral-900)' : 'h-13 justify-between bg-(--neutral-800) px-2.5'}`}> {/* Figma Brand header (owner, 2026-12-05): 52 px high, expanded and collapsed, level with the app header (56 until then; 60 and 70 before) */}
           <Brand collapsed={collapsed} />
           {!collapsed && onToggle && (
             <Button variant="ghost" className="h-11 w-10 gap-2 px-2 justify-center text-(--neutral-100)" aria-label={floating ? 'Keep menu open' : 'Collapse menu'} title={floating ? 'Keep menu open' : 'Collapse menu'} onClick={onToggle}>
@@ -662,7 +662,7 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
   const rail =
     collapsed && railSlot
       ? createPortal(
-          <Button variant="ghost" className="group h-full w-14 rounded-none border-0 bg-(--black) p-0 hover:bg-(--black)" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* Figma Header's logo box (owner, 2026-11-30): 56 x 56, `black` (`neutral-800` for part of that day), the 32 px mark; the only line is the header row's own, under it. Before: 70 x 68, 40 px mark, lines at the right and under it. */}
+          <Button variant="ghost" className="group h-full w-13 rounded-none border-0 bg-(--black-extreme) p-0 hover:bg-(--black-extreme)" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* Figma Header's logo box (owner, 2026-11-30): 56 x 56, `black` (`neutral-800` for part of that day), the 32 px mark; the only line is the header row's own, under it. Before: 70 x 68, 40 px mark, lines at the right and under it. */}
             <img src={mark} alt="" width={32} height={32} className="shrink-0 group-hover:hidden group-focus-visible:hidden" />
             <SidebarSimple weight="regular" className="hidden size-5 -scale-x-100 group-hover:block group-focus-visible:block" aria-hidden />
           </Button>,

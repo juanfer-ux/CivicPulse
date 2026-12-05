@@ -7,7 +7,7 @@ The flow follows the agent's own loop from the project's capstone brief (kept ou
 ## 🗺️ The ten steps (status on 2026-12-01)
 | # | Step | What the operator does | What the system gives them | In the prototype |
 |---|---|---|---|---|
-| 1 | **Arrive** | Opens the app and wants to know what changed. | The map with the Stat Cards and "Here's what's happening". | 🟨 Built; the landing's data cards are still placeholders |
+| 1 | **Arrive** | Opens the app and wants to know what changed. | The map with the Stat Cards, and the agent panel with "What would you like to investigate?". | 🟨 Built; the landing's data cards are still placeholders |
 | 2 | **Ask** | Types a question. | The agent picks the analysis and answers with a short chart. | 🟩 Built (rule-based, a few phrasings) |
 | 3 | **Discover** | Reads what keeps coming back. | The ranked recurrences; one street with many vehicles. | 🟨 Recurrences and returns; no cross-problem links |
 | 4 | **Open one recurrence** | Clicks it (sidebar, answer row or map). | The map flies in; Overview, Trend and History; the walk-through with a calendar that drives the map. | 🟩 Built |

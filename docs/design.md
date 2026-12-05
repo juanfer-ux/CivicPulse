@@ -28,11 +28,11 @@
 
 | | Standard | Large | Extra large |
 |---|---|---|---|
-| Agent panel opens at | 920 | 1,000 | 1,100 |
+| Agent panel opens at (owner, 2026-12-05; minimum 480 at every tier) | 555 | 650 | 900 |
 | Agent panel maximum | 920 | 1,100 | 1,250 |
 | Sidebar after a window resize | collapsed | 15 % of the window, 260–320 | the same (320) |
 | Stat Card number, size / line | `stat-md` (24 / 16) | `stat` (28 / 20) | `stat-lg` (32 / 24) |
-| Landing headline ("Here’s what’s happening"), size / line | `headline-md` (24 / 22) | `headline` (28 / 24) | `headline-lg` (32 / 28) |
+| Landing headline ("What would you like to investigate?"), size / line (owner’s Figma, 2026-12-05) | `headline` (20 / 28) | `headline-md` (24 / 30) | `headline-lg` (32 / 38) |
 
 **The panel is never over 40 % of the window, and the map keeps at least 50 %** (owner, 2026-12-01; 45 % and 45 % from 2026-11-30, when 893 px at 1,624 was “way too wide”). With the sidebar collapsed: 576 at 1,440, 649 at 1,624, 752 at 1,880, 1,024 at 2,560, 1,250 from 3,125. With the sidebar open the panel and the sidebar share half the window (640 at 1,880 beside 300 px). The panel never goes under 480, even if that leaves the map less than 50 % (1,440 with the sidebar open). The table above is the second limit. Under about 2,250 px the maximum is below the 900 px drag minimum, so the handle cannot change the width there.
 
@@ -96,7 +96,7 @@ A new kind of answer that draws on the map must frame what it draws and release 
 
 **Cleared map (owner, 2026-11-29):** from the cause question on, and while a solution is drawn, the menu sidebar collapses, the AI modules close and History starts hidden; a **History** button (labelled, regular icon, on the same top line) shows while it is hidden, and the open column has an eye button that hides it (the Overview card and its button went on 2026-11-30). The AI modules and close buttons stay. **The agent panel keeps its width** while the map is cleared (owner, 2026-11-29), so the space of the sidebar and of the AI modules goes to the map; dragging the handle releases it. Camera: a held case is re-centered by the free-area look after panels change; `civic:float` no longer sets the padding while a case is held, because that cut off the framing. Figma: not drawn yet.
 
-**Panel header (owner’s Figma, 2026-11-30, latest):** 56 px at the top of the agent panel, `neutral-900`, a 0.5 px line under it (`neutral-600`; `neutral-700` with a case open). The collapsed menu’s 56 px `black` logo box, then 24 px at the sides: the title (`label`, `fg-emphasis`) and, with nothing open, “All localities” at the right. A case shows only its street. No Back, reference, category, status or collapse button. The agent panel’s right line is 1 px `neutral-500`. (For part of that day one header spanned the app with those details.)
+**App header (owner, 2026-12-04, latest):** the full-width header is back (`AppHeader.tsx`): 52 px, `neutral-900`, a `neutral-600` line under it (owner’s Figma, 2026-12-05; `neutral-500` before), the collapsed menu’s logo box 52 × 52 in `black-extreme`, a Back arrow (case open only, to the New investigation landing) at the left and the right-sidebar button at the far right; on the landing (nothing open) the header has no title, only “All localities” at the right; the category is `body-sm-medium` (13 / 20, `fg-tertiary`, owner’s Figma 2026-12-05; it was `body-medium`); the sidebar’s Brand header (logo container) is 52 px high too, expanded and collapsed (owner’s Figma, 2026-12-05; 56 before), across the panel, map and right sidebar; street, reference · locality, category and status; the panel has no title row on desktop. **Panel header (owner’s Figma, 2026-11-30, replaced):** 56 px at the top of the agent panel, `neutral-900`, a 0.5 px line under it (`neutral-600`; `neutral-700` with a case open). The collapsed menu’s 56 px `black` logo box, then 24 px at the sides: the title (`label`, `fg-emphasis`) and, with nothing open, “All localities” at the right. A case shows only its street. No Back, reference, category, status or collapse button. The agent panel’s right line is 1 px `neutral-500`. (For part of that day one header spanned the app with those details.)
 
 **Header and icon sizes (owner, 2026-11-28; code and Figma):** the header reads **All localities** (it said Bogotá, Colombia). Map control icons 20 px, Filters panel category icons 20 px in `neutral-300` (status triangles 18 px, 16 px between filter rows), every other interface icon 16 px or more.
 

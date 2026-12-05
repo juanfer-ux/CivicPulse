@@ -77,19 +77,20 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
 
   const others = ids.filter((id) => id !== drag?.id)
   return (
-    <div ref={box} className="flex h-full min-h-0 flex-col gap-1.5"> {/* Cards hug their content and scroll only when the column is full (owner, 2026-12-03: no longer filling the height). Floating (owner, 2026-12-03): each section is its own card, 6 px apart. Figma (2026-12-02, newest): the sidebar is filled top to bottom: an open section takes the free height (two open share it) and scrolls inside; a closed one is only its title */}
+    <div ref={box} className="pointer-events-auto flex h-full min-h-0 flex-col border-l border-(--neutral-600) bg-(--neutral-900)"> {/* a docked sidebar (owner, voice, 2026-12-04): flush with the right, top and bottom edges, one 1 px line at its left, no padding or cards of its own. */} {/* Cards hug their content and scroll only when the column is full (owner, 2026-12-03: no longer filling the height). Floating (owner, 2026-12-03): each section is its own card, 6 px apart. Figma (2026-12-02, newest): the sidebar is filled top to bottom: an open section takes the free height (two open share it) and scrolls inside; a closed one is only its title */}
       {shown.map((s, i) => {
         const open = !closed.includes(s.id)
         const before = drag && others[drag.to] === s.id
         const after = drag && drag.to === others.length && others.at(-1) === s.id
         return (
-          <div key={s.id} data-section={s.id} className={`pointer-events-auto relative flex min-h-0 flex-col overflow-hidden rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg ${open && !s.hug ? 'shrink' : 'shrink-0'} ${drag?.id === s.id ? 'opacity-50' : ''} ${before ? `${LINE} before:top-0` : ''} ${after ? `${LINE} before:bottom-0` : ''}`}>
+          <div key={s.id} data-section={s.id} className={`relative flex min-h-0 flex-col overflow-hidden ${i > 0 ? 'border-t border-(--neutral-600)' : ''} ${open && !s.hug ? 'shrink grow' : 'shrink-0'} ${drag?.id === s.id ? 'opacity-50' : ''} ${before ? `${LINE} before:top-0` : ''} ${after ? `${LINE} before:bottom-0` : ''}`}>
             <div className="h-10 shrink-0 [&>*]:h-full"> {/* Figma: 40 px, no line under it (its stroke is off, 2026-12-03) */}
               <ToolsWindowHeader
                 title={s.title}
                 onHide={i === 0 ? onHide : undefined}
                 fold={{ open, toggle: () => fold(s.id) }}
-                move={{
+                plain
+                move={ids.length < 2 ? undefined : { // a lone section has nothing to move: no grip (owner, voice, 2026-12-04)
                   start: start(s),
                   step: (by) => {
                     const to = i + by

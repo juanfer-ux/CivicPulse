@@ -23,17 +23,17 @@
   --text-display-lg--font-weight: calc(200 + var(--display-weight-offset));
   --text-display-lg--line-height: 56px;
   --text-display-lg--letter-spacing: 0;
-  --text-headline-lg: 32px; /* the agent panel headline (owner, 2026-11-30), size / line: Extra large 32 / 28 (and under the desktop sizes), Large headline 28 / 24, Standard headline-md 24 / 22. Was display-md, 32 / 28 */
-  --text-headline-lg--font-weight: calc(400 + var(--display-weight-offset));
-  --text-headline-lg--line-height: 28px;
+  --text-headline-lg: 32px; /* the agent panel headline (owner's Figma, 2026-12-05): Extra large 32 / 38 (line was 40 earlier that day), Large headline-md 24 / 30, Standard headline 20 / 28 (the styles changed several times that day: 24 / 32, 32 / 40, 40 / 50 for an hour); all Zalando Sans Expanded Light (300), a plain weight 300 with no offset (owner, 2026-12-05), +2 % */
+  --text-headline-lg--font-weight: 300;
+  --text-headline-lg--line-height: 38px;
   --text-headline-lg--letter-spacing: 0.02em;
-  --text-headline: 28px;
-  --text-headline--font-weight: calc(400 + var(--display-weight-offset));
-  --text-headline--line-height: 24px;
+  --text-headline: 20px;
+  --text-headline--font-weight: 300;
+  --text-headline--line-height: 28px;
   --text-headline--letter-spacing: 0.02em;
   --text-headline-md: 24px;
-  --text-headline-md--font-weight: calc(400 + var(--display-weight-offset));
-  --text-headline-md--line-height: 22px;
+  --text-headline-md--font-weight: 300;
+  --text-headline-md--line-height: 30px;
   --text-headline-md--letter-spacing: 0.02em;
   --text-display: 24px; /* Figma 2026-11-05: 24 (it was 20) */
   --text-display--font-weight: calc(400 + var(--display-weight-offset));
@@ -121,15 +121,15 @@
   --text-body: var(--fs-body);
   --text-body--font-weight: calc(400 + var(--weight-offset));
   --text-body--line-height: var(--lh-body);
-  --text-body--letter-spacing: 0.04em; /* Figma 2026-11-30 (3.5 % before) */
+  --text-body--letter-spacing: 0.05em; /* Figma 2026-12-05: 5 % (4 % on 2026-11-30, 3.5 % before) */
   --text-body-medium: var(--fs-body);
   --text-body-medium--font-weight: calc(500 + var(--weight-offset));
   --text-body-medium--line-height: var(--lh-body);
-  --text-body-medium--letter-spacing: 0.04em; /* Figma 2026-11-30 (3.5 % before) */
+  --text-body-medium--letter-spacing: 0.05em; /* Figma 2026-12-05: 5 % (4 % on 2026-11-30, 3.5 % before) */
   --text-body-strong: var(--fs-body);
   --text-body-strong--font-weight: calc(600 + var(--weight-offset));
   --text-body-strong--line-height: var(--lh-body-strong);
-  --text-body-strong--letter-spacing: 0.04em; /* Figma 2026-11-30 (3.5 % before) */
+  --text-body-strong--letter-spacing: 0.05em; /* Figma 2026-12-05: 5 % (4 % on 2026-11-30, 3.5 % before) */
   --text-meta: var(--fs-meta);
   --text-meta--font-weight: calc(400 + var(--weight-offset));
   --text-meta--line-height: var(--lh-meta);
@@ -195,9 +195,9 @@
 :root { --agent-content-w: 840px; }
 
 :root {
-  --display-weight-offset: -300; /* Zalando Sans Expanded (owner, 2026-11-08; -100, then -200 first): added to every display weight, so Regular 400 asks for 100 and display-lg for -100; the font starts at 200, so all four display styles draw as ExtraLight, the thinnest it has. Figma: all four ExtraLight. */
-  --stat-weight-offset: -200; /* The stat number's own offset (owner, 2026-11-20; it shared --display-weight-offset, -300): added to its named SemiBold 600, so it asks for 400 (Regular) now, it was 300. Zalando Sans SemiExpanded runs 200 to 900: 0 draws the named 600, -100 draws 500. */
-  --weight-offset: -100; /* Added to every font weight (owner, 2026-11-05; -100 since 2026-11-08, it was -75, -65, first -60): 400 becomes 300, 500 becomes 400, 600 becomes 500, 700 becomes 600. 0 = the standard weights. Only the variable font Manrope follows it; Zalando Sans Expanded uses the Figma weights as they are. Figma text styles keep the named weights. */
+  --display-weight-offset: -300; /* back on (owner, 2026-12-05): it was 0 for a few minutes */ /* Zalando Sans Expanded (owner, 2026-11-08; -100, then -200 first): added to every display weight, so Regular 400 asks for 100 and display-lg for -100; the font starts at 200, so all four display styles draw as ExtraLight, the thinnest it has. Figma: all four ExtraLight. */
+  --stat-weight-offset: -200; /* back on (owner, 2026-12-05): it was 0 for a test */ /* The stat number's own offset (owner, 2026-11-20; it shared --display-weight-offset, -300): added to its named SemiBold 600, so it asks for 400 (Regular) now, it was 300. Zalando Sans SemiExpanded runs 200 to 900: 0 draws the named 600, -100 draws 500. */
+  --weight-offset: -100; /* back on (owner, 2026-12-05): it was 0 for a test */ /* Added to every font weight (owner, 2026-11-05; -100 since 2026-11-08, it was -75, -65, first -60): 400 becomes 300, 500 becomes 400, 600 becomes 500, 700 becomes 600. 0 = the standard weights. Only the variable font Manrope follows it; Zalando Sans Expanded uses the Figma weights as they are. Figma text styles keep the named weights. */
   --fs-body-sm: 16px;
   --fs-button-sm: 16px;
   --lh-body-sm: 24px;
@@ -292,12 +292,13 @@
   --sidebar-gap: 0px; /* the only exception: the space between the sidebar and the agent panel */
   --map-pad: 6px; /* the inside padding of the map area (owner, 2026-11-06): page-pad + 4 px, between the map's edges and the stat cards, filters, banner, chips, detail and history cards */
   --group-gap: 6px; /* the space between the panels group (sidebar + agent panel) and what floats on the map (stat cards, filters, chips, detail panels): the map area's 20 px padding, as at the other sides (owner, 2026-11-30; 32 before) */
-  --agent-header-h: 56px; /* height of the agent panel's title row (owner's Figma Header, 2026-11-30; 68, then 52 the same day) */
+  --agent-header-h: 52px; /* height of the agent panel's title row (owner's Figma Header, 2026-11-30; 68, then 52 the same day) */
   --border-width: 0.5px; /* every border and divider; same name as the Figma variable */
-  /* The whole palette is these 58 colors, named by what they are (family and lightness), not by where they are used. Same names and values as the Figma Colors collection. */
+  /* The whole palette is these colors, named by what they are (family and lightness), not by where they are used. Same names and values as the Figma Colors collection. */
   /* Neutrals: always 100–900, listed 900 (darkest) down to 100 (lightest) */
   --white: #F4F4F5; /* #F4F4F5 since 2026-11-29 (owner's Figma; #E7E7E9 from 2026-11-26, #ECECEE before); new in Figma (2026-10-29), brighter than neutral-100; the logo uses it too */
   --black: #09090B; /* #09090B since 2026-11-26 (owner's Figma; #0C0C0E before, 2026-11-25 (owner's Figma; it was #050505); new in Figma (2026-11-12), darker than neutral-900; the collapsed sidebar rail header and the composer when active */
+  --black-extreme: #050505; /* new in Figma (2026-12-05, owner), darker than black; Figma variable `base/black extreme` */
   --neutral-900: #111113; /* Figma (2026-11-12): the neutrals 900 to 400 got a step lighter (900 was #0E0E10) */
   --neutral-800: #18181B; /* was #111113 */
   --neutral-700: #1F1F23; /* was #18181B */
@@ -389,7 +390,7 @@
   --fg-primary: #B6B6BE;
   --fg-secondary: #A3A3AE;
   --fg-tertiary: #8B8B98; /* Figma 2026-11-27 (#858593 before) */
-  --fg-emphasis: #D0D0D7; /* Figma 2026-11-27 (#C8C8D0 before); its own value since 2026-11-26 (it was --brand-primary) */
+  --fg-emphasis: #C5C5CE; /* Figma 2026-12-05, later (#C8C8D0 earlier that day, #D0D0D7 from 2026-11-27, #C8C8D0 before); its own value since 2026-11-26 (it was --brand-primary) */
   --muted-foreground: var(--fg-secondary);
   --foreground: var(--fg-primary);
   --ai: var(--neutral-900); /* the agent panel's background (owner, 2026-10-29; it was neutral-800) */
@@ -469,8 +470,8 @@
 .map-col:has([data-col='left'][data-float]) { --dock-lr: 132px; }
 @media (min-width: 90rem) { .map-col:has([data-col='bottom'][data-float]) .map-zoom { bottom: calc(var(--dock-b) + 6px); } }
 .map-col { --case-right: 6px; } /* from the right edge to the X and the map controls of an open case */
-.map-col[data-rcol] { --case-right: calc(320px + 6px); } /* ... past the right column when there is one */
-.map-col[data-rcol='2'] { --case-right: calc(640px + 12px); } /* History and the AI modules side by side */
+.map-col[data-rcol] { --case-right: 320px; } /* ... past the right column when there is one */
+.map-col[data-rcol='2'] { --case-right: calc(640px + 6px); } /* History and the AI modules side by side */
 .map-col[data-rp] { --map-pad: 6px; --map-max: 100000px; --group-gap: 6px; } /* a recurrence is open (owner's Figma Map · Recurrence selected, 2026-11-23): the header and the right column touch the map area's top, left, right and bottom edges, no padding and no maximum width (owner, 2026-11-23: they fill the map area at any window size) */
 
 /* Every coloured filled icon (status/accent colour, not neutral) has a black stroke, 0.2 px (owner, 2026-12-03; Figma icon/<name>-fill). */
@@ -558,8 +559,12 @@ svg[viewBox='0 0 256 256']:not(.fill-stroke) path { stroke: currentColor; stroke
   /* Letter-spacing is set once on the root and inherited (owner, 2026-11-05: spacing differed from Figma). It used to be `* { letter-spacing: 0.02em }`, which reset every nested element to 2 % and threw away the spacing of its text style (a sidebar row label lost its 4 %, a nested stat number went from -2 % to +2 %). Each text style sets its own spacing on its element, and children inherit that value in pixels; text with no style gets 0.02em of the root size, about 0.32 px. */
   html { letter-spacing: 0.02em; }
   body { @apply bg-background text-foreground; }
-  /* Font smoothing (owner, 2026-11-05): `-webkit-font-smoothing` is the browser default, `auto` (it was `antialiased` from 2026-11-03); `-moz-osx-font-smoothing` is `grayscale` (Firefox on Mac only). Never `none`: that switches smoothing off and the edges turn jagged. */
-  html { @apply font-sans font-normal; color-scheme: dark; text-rendering: optimizeLegibility; -webkit-font-smoothing: auto; -moz-osx-font-smoothing: grayscale; }
+  /* Font smoothing (owner, 2026-11-05): `-webkit-font-smoothing` is the browser default `auto` (owner, 2026-12-05: `antialiased` was tried for the Light headline and turned off again; before that it was the browser default `auto` from 2026-11-05, `antialiased` from 2026-11-03 to 2026-11-05); `-moz-osx-font-smoothing` is `grayscale` (Firefox on Mac only). Never `none`: that switches smoothing off and the edges turn jagged. */
+  html { @apply font-sans font-normal; color-scheme: dark; -webkit-font-smoothing: auto; -moz-osx-font-smoothing: grayscale; }
+  /* Better kerning and ligatures only where the type is big (owner's text-smoothing guide, 2026-12-05): headings and the display font; body text keeps the browser default, no extra paint cost. It was on `html` for everything. */
+  h1, h2, h3, .font-display, .font-display-semi { text-rendering: optimizeLegibility; }
+  /* Grayscale smoothing on the display and headline styles only (owner, 2026-12-05); the rest of the page keeps the browser default. The substring match also catches the variant forms (`desk:large:text-headline-md`). */
+  [class*='text-display'], [class*='text-headline'] { -webkit-font-smoothing: antialiased; }
   /* Tailwind 4 stopped giving buttons the pointing hand (owner, 2026-10-30): everything you can click gets it, a disabled one does not. Utilities such as cursor-col-resize still win. */
   button:not(:disabled), [role='button']:not([aria-disabled='true']), [role='menuitem'], [role='option'], [role='tab'], [role='checkbox'], [role='switch'], summary, select, a[href], label:has(input[type='checkbox']), label:has(input[type='radio']) { cursor: pointer; }
   /* Every part of a clickable thing, not only its box (owner, 2026-10-30: the hand dropped out over some letters and icons in Chrome and was missing in Safari): the text, icons and spans inside get the hand explicitly instead of inheriting it. */

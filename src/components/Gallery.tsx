@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Plus, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
@@ -170,6 +170,19 @@ export function Gallery() {
           Real components, not copies. Under 1,440 px wide you see the phone sizes.
         </p>
       </header>
+
+      <Section title="Headline · plain 300 (the headline style) next to the display offset">
+        <div className="grid w-fit grid-cols-2 gap-x-8 gap-y-4 rounded-xl border bg-card p-4">
+          <p className="text-caption text-(--fg-tertiary)">Plain 300, no offset (what the headline uses)</p>
+          <p className="text-caption text-(--fg-tertiary)">300 + display offset ({'−'}300), the font draws 200 </p>
+          {(['text-headline', 'text-headline-md', 'text-headline-lg'] as const).map((c) => (
+            <Fragment key={c}>
+              <p className={`font-display text-(--fg-emphasis) ${c}`} style={{ fontWeight: 300 }}>What would you like to investigate?</p>
+              <p className={`font-display text-(--fg-emphasis) ${c}`} style={{ fontWeight: 'calc(300 + var(--display-weight-offset))' }}>What would you like to investigate?</p>
+            </Fragment>
+          ))}
+        </div>
+      </Section>
 
       <Section title="Description text · weight decision (the Sign in line under the title)">
         <div className="flex w-[460px] max-w-full flex-col gap-3 rounded-xl border bg-card p-4">

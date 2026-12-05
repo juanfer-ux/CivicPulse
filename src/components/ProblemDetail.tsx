@@ -3,7 +3,7 @@ import { useModules } from '@/components/modules/ModulesProvider'
 import type { ReactNode, Ref } from 'react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
-import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, ClockCounterClockwise, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Sparkle, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll, SidebarSimple } from '@phosphor-icons/react'
+import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, ClockCounterClockwise, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Sparkle, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ProblemStatusPill } from '@/components/ProblemStatusPill'
@@ -97,7 +97,7 @@ const MAP_BUTTON = 'h-(--control-icon) gap-1.5 rounded-md border border-(--neutr
 
 /** The top row of an open case, 6 px down (a recurrence since the owner's Figma 2026-11-30, an incident too since 2026-12-04): the AI modules button at the map's left, the X (and History while it is put away) at the right. The Overview card sits under it. The button shows and hides the AI modules sidebar (owner, 2026-11-28). */
 export function CaseActions({ onClose, onShowHistory, ref, label }: { onClose: () => void; onShowHistory?: () => void; ref?: Ref<HTMLDivElement> /* takes the focus when the buttons are all the case shows */; label?: string }) {
-  const { on, rightHidden, setRightHidden } = useModules()
+  const { on } = useModules()
   return (
     <div ref={ref} tabIndex={ref ? -1 : undefined} role={label ? 'group' : undefined} aria-label={label} className="hidden items-center justify-end gap-2 outline-none desk:absolute desk:top-1.5 desk:right-[calc(var(--col-right)+var(--case-right))] desk:left-(--col-left) desk:z-[21] desk:flex desk:pointer-events-none desk:*:pointer-events-auto">{/* the row spans the map, so only its buttons take the pointer */}
       {onShowHistory && (
@@ -110,11 +110,6 @@ export function CaseActions({ onClose, onShowHistory, ref, label }: { onClose: (
       <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose} className="rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg hover:bg-(--neutral-700)">
         <X className="size-4" />
       </Button>
-      {on && ( // collapses or expands the whole right sidebar, History and the AI modules (owner, 2026-12-04); the same icon as the left menu's, turned to the right
-        <Button size="icon" variant="ghost" aria-label={rightHidden ? 'Expand side panel' : 'Collapse side panel'} title={rightHidden ? 'Expand side panel' : 'Collapse side panel'} aria-pressed={!rightHidden} onClick={() => setRightHidden((v) => !v)} className="rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg hover:bg-(--neutral-700)">
-          <SidebarSimple weight="regular" className="size-4 -scale-x-100" />
-        </Button>
-      )}
     </div>
   )
 }
@@ -215,7 +210,7 @@ const moment = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'nu
 export function IncidentOverview({ incident }: { incident: Incident }) {
   return (
     <div className="flex flex-col overflow-hidden rounded-md border border-(--neutral-700) bg-(--neutral-900)"> {/* Figma Incident Overview, 300 px, 6 px corners (owner, 2026-12-03): header, description, photos, the two boxes, three dated rows with a line under each */}
-      <ToolsWindowHeader title="Overview" /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
+      <ToolsWindowHeader title="Overview" plain /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
       <div className="flex flex-col gap-4 p-4">
         <OverviewSaid tight title="What reports say" text={incident.description} />
         <MediaGallery incidentId={incident.id} cover />
@@ -263,7 +258,7 @@ function LineRows({ rows, iconClass = 'text-(--neutral-400)' }: { rows: { Icon: 
   )
 }
 
-/** The two buttons at the foot of both Overviews (Figma Actions, owner 2026-12-04; the Figma's labels were both "Create case", so the owner chose): "Create case" asks the agent for the solutions, whose options each carry the real Create case; "Ask the agent" puts the cursor in its message box. */
+/** The two buttons at the foot of both Overviews (Figma Actions, owner 2026-12-04; the Figma's labels were both "Create case", so the owner chose): no "Create case" here since 2026-12-04 (the options of the agent's solutions carry the real one); "Ask the agent" puts the cursor in its message box. */
 function OverviewActions({ sent }: { sent?: string }) {
   /** A sent case (owner, voice call, 2026-12-04): the Overview's first button takes you to its entry in History instead of starting another case. History's own scroll area scrolls, nothing else (as the opened report). */
   const viewSent = () => {
@@ -277,11 +272,7 @@ function OverviewActions({ sent }: { sent?: string }) {
         <Button className="w-full" onClick={viewSent}>
           <ClockCounterClockwise weight="fill" className="size-4" aria-hidden />View sent case
         </Button>
-      ) : (
-        <Button className="w-full" onClick={() => window.dispatchEvent(new CustomEvent('civic:send', { detail: 'Do you have any recommendations for solving this for good?' }))}>
-          <Sparkle weight="fill" className="size-4" aria-hidden />Create case
-        </Button>
-      )}
+      ) : null}
       <Button variant="secondary" className="w-full" onClick={() => document.querySelector<HTMLInputElement>('input[name="q"]')?.focus()}>
         <Sparkle weight="fill" className="size-4" aria-hidden />Ask the agent
       </Button>
@@ -301,7 +292,7 @@ export function RecurrenceOverview({ problem, detail }: { problem: ProblemRow; d
   const sent = detail?.events.findLast((e) => e.kind === 'case_sent')?.created_at // a case sent from the conversation (simulated)
   return (
     <div role="region" data-float="left" aria-label="Recurrence overview" className="hidden desk:absolute desk:top-11 desk:left-(--col-left) desk:z-20 desk:block desk:max-h-[calc(100%-50px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:overflow-y-auto desk:overflow-hidden desk:rounded-md desk:border desk:border-(--neutral-700) desk:bg-(--neutral-900) desk:shadow-lg">
-      <ToolsWindowHeader title="Overview" /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
+      <ToolsWindowHeader title="Overview" plain /> {/* no line under it: the Figma header's stroke is off (2026-12-03) */}
       <div className="flex flex-col gap-4 p-4">
         {newest && <OverviewSaid tight title="What reports say" text={newest.description} />}
         {newest && <div className="py-2"><MediaGallery key={newest.id} incidentId={newest.id} cover /></div>} {/* Figma: the recurrence's carousel has 8 px above and below, the incident's none */}

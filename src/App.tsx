@@ -7,7 +7,9 @@ import { DEMO_ADDRESS } from '@/lib/demoScript'
 import { Dashboard, type Tab } from '@/components/Dashboard'
 import type { Area, PlacesShown } from '@/lib/agent'
 import type { PickedSolution } from '@/lib/solutions'
-import { agentDefaultFor, agentMaxFor, AgentResizer } from '@/components/AgentResizer'
+import { XLARGE } from '@/lib/breakpoints'
+import { AGENT_FLOOR, agentDefaultFor, agentMaxFor, AgentResizer } from '@/components/AgentResizer'
+import { AppHeader } from '@/components/AppHeader'
 import { InvestigatePanel, type Turn } from '@/components/InvestigatePanel'
 import { ModulesProvider } from '@/components/modules/ModulesProvider'
 import { CASE_MAP_W, MODULES_MAP_W } from '@/lib/modules'
@@ -15,6 +17,8 @@ import { Sidebar, type SidebarIncident, type SidebarRecurrence, type SidebarSele
 
 /** The agent panel's width on desktop: its maximum until the handle is dragged, then that width for this visit only (owner, 2026-11-16: nothing is saved, so every load starts at the maximum). */
 const useAgentWidth = () => useState<number | null>(null)
+
+const CASE_NARROW_DELAY = 700 // ms a case waits, with the panel still wide, before the panel glides to its narrower width
 
 export default function App() {
   const [agentW, setAgentW] = useAgentWidth()
@@ -37,7 +41,14 @@ export default function App() {
     window.addEventListener('modules-open', on) // sent by ModuleDock
     return () => window.removeEventListener('modules-open', on)
   }, [])
-  const maxW = agentMaxFor(vw, sidebarW, modulesOpen ? MODULES_MAP_W : selection?.kind === 'recurrence' ? CASE_MAP_W : 0) // 920 under 1,800 px, 1,100 up to 2,560, 1,250 from there, never so wide that the map is under 45 % of the viewport (owner, 2026-11-17) or too narrow for the AI modules or for an open recurrence's top line (2026-11-28)
+  const caseOpen = selection?.kind === 'recurrence' || selection?.kind === 'incident'
+  const [narrow, setNarrow] = useState(false) // the panel narrows for an open case only after the case has loaded: a beat after it opens (owner, 2026-12-04); it widens again at once when the case closes
+  useEffect(() => {
+    if (!caseOpen) return setNarrow(false)
+    const t = window.setTimeout(() => setNarrow(true), CASE_NARROW_DELAY)
+    return () => window.clearTimeout(t)
+  }, [caseOpen])
+  const maxW = agentMaxFor(vw, sidebarW, modulesOpen ? MODULES_MAP_W : narrow && selection?.kind === 'recurrence' ? CASE_MAP_W : 0) // 920 under 1,800 px, 1,100 up to 2,560, 1,250 from there, never so wide that the map is under 45 % of the viewport (owner, 2026-11-17) or too narrow for the AI modules or for an open recurrence's top line (2026-11-28)
   // The agent panel's width (`--agent-w` on <main>) moves with GSAP (owner, 2026-11-13): when the window or the sidebar change what it may be, it glides to the new width (0.3 s, power2.out, the sidebar's curve); while the handle is dragged it follows the pointer at once.
   const mainRef = useRef<HTMLElement>(null)
   const instant = useRef(true)
@@ -47,8 +58,8 @@ export default function App() {
     return () => window.removeEventListener('resize', on)
   }, [])
   const [held, setHeld] = useState<number | null>(null) // while the map is cleared the panel keeps the width it had, so the space of what stepped aside goes to the map (owner, 2026-11-29)
-  const k = selection?.kind === 'recurrence' || selection?.kind === 'incident' ? 0.85 : 1 // an open case takes the panel to 85 % of its width (owner, 2026-12-02; 80 % for part of that day)
-  const target = Math.min(maxW, held ?? agentW ?? Math.min(maxW, agentDefaultFor(vw)) * k) // the automatic width is 85 % with a case open; a width the person dragged, or the one held while the map is cleared, is the visible width as it is, up to the map's room (owner, 2026-12-02). No dragged width yet: it opens at 920, 1,000 or 1,100 by desktop tier every time the page loads (owner, 2026-11-17; tiers 2026-11-30)
+  const k = narrow && vw < XLARGE ? 0.85 : 1 // Extra large (2,560 px and up) keeps the panel as it is with a case open (owner, 2026-12-04) // an open case takes the panel to 85 % of its width (owner, 2026-12-02; 80 % for part of that day)
+  const target = Math.min(maxW, held ?? agentW ?? Math.max(AGENT_FLOOR, Math.min(maxW, agentDefaultFor(vw)) * k)) // the automatic width is 85 % with a case open; a width the person dragged, or the one held while the map is cleared, is the visible width as it is, up to the map's room (owner, 2026-12-02). No dragged width yet: it opens at 555, 650 or 900 by desktop tier every time (owner, 2026-12-05; the 85 % of a case never goes under the 480 floor) the page loads (owner, 2026-11-17; tiers 2026-11-30)
   const targetNow = useRef(target)
   useLayoutEffect(() => {
     targetNow.current = target
@@ -73,8 +84,8 @@ export default function App() {
     }
     const root = document.documentElement
     root.dataset.resizing = '' // no CSS transition runs behind the tween (the map's chips and filters follow it every frame)
-    gsap.to(el, { '--agent-w': `${target}px`, duration: 0.3, ease: 'power2.out', overwrite: true, onUpdate: () => window.dispatchEvent(new Event('agent-w')), onComplete: () => delete root.dataset.resizing })
-  }, [target])
+    gsap.to(el, { '--agent-w': `${target}px`, duration: narrow && caseOpen ? 0.6 : 0.3, ease: 'power2.out', overwrite: true, onUpdate: () => window.dispatchEvent(new Event('agent-w')), onComplete: () => delete root.dataset.resizing })
+  }, [target]) // eslint-disable-line react-hooks/exhaustive-deps -- `narrow` only picks the glide's length
   const drag = (px: number | null) => { instant.current = px !== null; setHeld(null); setAgentW(px) }
   const [highlightIds, setHighlightIds] = useState<string[]>([])
   const [placesFor, setPlacesFor] = useState<PlacesShown | null>(null) // the recurrence whose OpenStreetMap places the person asked the agent to draw on the map (owner, 2026-11-23)
@@ -210,7 +221,9 @@ export default function App() {
       {/* Flush layout (owner, 2026-10-30): no screen padding, no gaps, square panels divided by a right-side line. */}
       <Sidebar pinnedIds={new Set(Object.values(mockIds).flat())} ongoingIds={featured && !ongoing.includes(featured) ? [...ongoing, featured] : ongoing} chatItems={chatItems} recurrences={rows.recurrences} incidents={rows.incidents} onOpenRecurrence={open('recurrence')} onOpenIncident={open('incident')} selected={selection} chats={investigationsOf(chats).reverse().map((c) => ({ id: c.id, title: c.turns[0].question, ...(mockTimes[c.id] ?? { created: loadedAt + c.id, updated: loadedAt + c.id }) }))} activeId={active.id} exploring={active.turns.length === 0} onPick={pick} onNew={newInvestigation} cases={cases} onNewCase={newCase} />
       {/* The agent panel is always 30 % of the browser window width (30vw), no minimum or maximum (owner, 2026-11-08; it was clamp(550px, 38%, 680px), which kept the cards and the composer from breaking on narrow windows). */}
-      <main ref={mainRef} id="main-content" tabIndex={-1} className="relative min-w-0 flex-1" style={{ '--map-left': `calc(var(--agent-w) + var(--panel-gap)${inspecting ? ' + 360px + var(--panel-gap)' : ''})` } as CSSProperties}>
+      <main ref={mainRef} id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col" style={{ '--map-left': `calc(var(--agent-w) + var(--panel-gap)${inspecting ? ' + 360px + var(--panel-gap)' : ''})` } as CSSProperties}>
+        <AppHeader recurrence={openRecurrence} incident={openIncident} onBack={newInvestigation} />
+        <div className="relative min-h-0 flex-1"> {/* everything floating on the map is placed inside this box, so it starts under the header */}
         <AgentResizer max={maxW} onChange={drag} />
         {/* The map is always the page; the sidebar's conversations only change what the Investigate and Ask panel shows. (The Users page has no entry in the menu for now.) */}
         <div className="contents">
@@ -220,6 +233,7 @@ export default function App() {
               <InvestigatePanel placesFor={placesFor} onPlaces={showPlaces} solution={solution} onSolution={showSolution} onClearMap={setClearFor} chatId={active.id} turns={active.turns} onTurns={typed} onHighlight={show} highlightIds={highlightIds} onFocusArea={setFocusCode} onZoomArea={zoomArea} recurrenceId={selection?.kind === 'recurrence' ? selection.id : null} recurrence={openRecurrence} incident={openIncident} emptyFor={selection?.kind ?? null} onOpenRecurrence={open('recurrence')} />
             </div>
           </Dashboard>
+        </div>
         </div>
       </main>
     </div>

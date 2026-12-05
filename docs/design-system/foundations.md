@@ -8,7 +8,7 @@
 
 **Checked 2026-11-26:** every Figma color, Map color and text style matches `src/index.css`. **Known difference, kept by the owner (2026-11-26):** the Figma variables `text/body-sm-leading` and `text/meta-leading` (Device collection, desktop 23) stay on their layers; the text styles and the code use 20.
 
-- **Colors** collection: grouped by family: `base` (white, black), `neutral`, `indigo`, `red`, `orange`, `blue`, `yellow`, `brand`, `green` (a variable reads `neutral/neutral-900`). Order unchanged, biggest to smallest. Code names are unchanged (`--neutral-900`).
+- **Colors** collection: grouped by family: `base` (white, black, black extreme), `neutral`, `indigo`, `red`, `orange`, `blue`, `yellow`, `brand`, `green` (a variable reads `neutral/neutral-900`). Order unchanged, biggest to smallest. Code names are unchanged (`--neutral-900`).
 - **Text** collection (role names since 2026-11-26, at the root with no group): text-only variables (scope: text fill), each pointing to a color. Listed here darkest neutral first, then the status colors; in Figma they are in creation order (the plugin cannot reorder them).
 
 | Text variable | Points to | Use |
@@ -18,7 +18,7 @@
 | `tertiary` | `#8B8B98` (code `--fg-tertiary`; 2026-11-27) | Quietest readable text; not applied to layers yet |
 | `secondary` | `#A3A3AE` (code `--fg-secondary`) | Supporting text |
 | `primary` | `#B6B6BE` (code `--fg-primary`) | Main text |
-| `emphasis` | `#D0D0D7` (code `--fg-emphasis`; 2026-11-27) | Active items, emphasis |
+| `emphasis` | `#C5C5CE` (code `--fg-emphasis`; 2026-12-05 later, `#C8C8D0` earlier that day, `#D0D0D7` from 2026-11-27) | Active items, emphasis |
 | `on-danger` | `red-400` | On `red-900` |
 | `on-attention` | `orange-500` | On `orange-900` |
 | `on-warning` | `yellow-500` | On `yellow-900` |
@@ -32,7 +32,7 @@ All Figma text that used those three colors now uses the Text variables (2026-11
 
 **Zalando Sans Expanded** (Google Fonts, OFL-1.1) is the display typeface for all four `display-*` styles (owner's Figma, 2026-11-08; [decision 0048](../decisions/0048-display-typeface-zalando-sans-expanded.md); Michroma before, [decision 0038](../decisions/0038-display-typeface-michroma.md)). Served from our own site by `@fontsource-variable/zalando-sans-expanded` (variable, weights 200 to 900; with its own `--display-weight-offset: -300` in `index.css`, owner 2026-11-08: Regular 400 asks for weight 100; the font starts at 200, so all four draw as ExtraLight, its thinnest). Code: `--font-display`, used as `font-display text-display`. Science Gothic, the display font before, is no longer used or installed ([decision 0036](../decisions/0036-display-typeface-science-gothic.md)).
 
-**Smoothing** (owner, 2026-11-05): `html` sets `-webkit-font-smoothing: auto` (the browser default, what Safari and Chrome read; macOS draws light text on dark a little heavier) and `-moz-osx-font-smoothing: grayscale` (Firefox on Mac only). `antialiased` (thinner) was used from 2026-11-03 to 2026-11-05. **Never `none`**: it switches smoothing off and the letter edges turn jagged. On Windows and Linux these properties do nothing. The fine dial is the variable-font weight (Manrope takes any number from 200 to 800).
+**Smoothing** (owner, 2026-11-05): `html` sets `-webkit-font-smoothing: auto` (owner, 2026-12-05: `antialiased` was tried and turned off again) (the browser default, what Safari and Chrome read; macOS draws light text on dark a little heavier) and `-moz-osx-font-smoothing: grayscale` (Firefox on Mac only). `antialiased` (thinner) was used from 2026-11-03 to 2026-11-05. **Never `none`**: it switches smoothing off and the letter edges turn jagged. On Windows and Linux these properties do nothing. The fine dial is the variable-font weight (Manrope takes any number from 200 to 800).
 
 ## 🔠 Text styles
 Each class sets size, line height and weight together, so a component never needs its own `font-medium`. Letter-spacing is **in every style, as in Figma** (2026-11-05): 2 % by default, and `display-lg` 0, `stat` -2 %, `label`, `button`, `button-sm` and `body` 2.2 %, `caption` and `caption-strong` 2.4 %, `section-label` 18 %. It is set once on `html` and inherited, so text nested inside a styled element keeps that element's spacing (until 2026-11-05 a rule on `*` reset every nested element to 2 %, which changed the spacing of nested text). All 24 styles were measured in a browser against the Figma numbers (size and spacing in px) with no mismatch. Text on a light fill (main button, default badge, dangerous button) uses the `sidebar` color.
@@ -44,9 +44,9 @@ Each class sets size, line height and weight together, so a component never need
 | display-sm | 20 / 30 (spacing +2 %; line was 32 until 2026-11-08) | 20 / 30 | 100 asked, 200 drawn (Zalando Sans **SemiExpanded** (Figma, 2026-11-12), drawn at 200 through the display offset -300; it was Expanded in code until 2026-11-12; Michroma Regular until 2026-11-08) | Not used by a screen yet (Science Gothic Light 24 / 32 until 2026-11-05) | `font-display-semi text-display-sm` |
 | display-xs | 16 / 22 (line 22 since 2026-11-27; spacing +1 %; was 14 / 20 until 2026-11-12) | 16 / 22 | 100 asked, 200 drawn (Zalando Sans **SemiExpanded** (Figma, 2026-11-12), drawn at 200 through the display offset -300; it was Expanded in code until 2026-11-12; Michroma Regular until 2026-11-08) | The smallest display style; the section names of the agent panel in `neutral-200`, none of which shows since 2026-11-29 (the first became the landing headline, "Recurrences to investigate" is hidden) | `font-display-semi text-display-xs` |
 | display-xs-strong | 16 / 22 (line 22 since 2026-11-27; spacing +2 %; 1 % the first day) | 16 / 22 | 300 asked (Zalando Sans **SemiExpanded** SemiBold, 600 with the display offset -300) | New in Figma 2026-11-23 for the agent panel's section names (they use `display-xs` since 2026-11-29); now the address on the Overview cards. Next to `display-xs` in the style list |
-| headline-lg | 32 / 28 (new, owner 2026-11-30) | 32 / 28 (from 2,560, and under the desktop sizes) | 400 (Zalando Sans Expanded Regular, `font-display`), +2 % | The agent panel headline on an Extra large desktop | `text-headline-lg` |
-| headline | 28 / 24 (new, owner 2026-11-30) | 28 / 24 (1,800 to 2,559) | 400 (Zalando Sans Expanded Regular, `font-display`), +2 % | The agent panel headline on a Large desktop (the Figma component) | `large:max-xlarge:text-headline` |
-| headline-md | 24 / 22 (new, owner 2026-11-30) | 24 / 22 (1,440 to 1,799) | 400 (Zalando Sans Expanded Regular, `font-display`), +2 % | The agent panel headline on a Standard desktop | `desk:max-large:text-headline-md` |
+| headline-lg | 32 / 38 (owner's Figma 2026-12-05; 32 / 40 and 32 / 28 before) | 32 / 38 (from 2,560, and under the desktop sizes) | 300, no offset (Zalando Sans Expanded Light in Figma, `font-display`), +2 % | The agent panel headline on an Extra large desktop | `text-headline-lg` |
+| headline | 20 / 28 (owner's Figma 2026-12-05; 28 / 34 earlier that day) | 20 / 28 (1,440 to 1,799) | 300, no offset (Zalando Sans Expanded Light in Figma, `font-display`), +2 % | The agent panel headline on a Standard desktop | `desk:text-headline` |
+| headline-md | 24 / 30 (owner's Figma 2026-12-05; 24 / 22 before) | 24 / 30 (1,800 to 2,559) | 300, no offset (Zalando Sans Expanded Light in Figma, `font-display`), +2 % | The agent panel headline on a Large desktop | `desk:large:text-headline-md` |
 | stat-lg | 32 / 24 (owner, 2026-12-01; 36 / 28 before) | 32 / 24 (from 2,560 only) | 600 (Figma SemiBold; the code draws 400, `--stat-weight-offset` -200), Zalando Sans SemiExpanded, -2 % | The Stat Card number on an Extra large desktop | `xlarge:text-stat-lg` |
 | stat | 28 / 20 (owner, 2026-12-01; 32 / 24 before) | 28 / 20 | 600 (Figma SemiBold; the code draws 400, `--stat-weight-offset` -200), Zalando Sans SemiExpanded, -2 % | The Stat Card number on a Large desktop (1,800 to 2,559; the Figma component) and under the desktop sizes; the Side Panel title | `text-stat` |
 | stat-md | 24 / 16 (owner, 2026-12-01; 28 / 22 before) | 24 / 16 (Standard laptop only) | 600 (Figma SemiBold; the code draws 400, `--stat-weight-offset` -200), Zalando Sans SemiExpanded, -2 % | The Stat Card number on a Standard laptop, 1,440 to 1,799 | `desk:max-large:text-stat-md` |
@@ -60,9 +60,9 @@ Each class sets size, line height and weight together, so a component never need
 | label-regular | 14 / 24 | **16 / 24** | 400 (Figma Regular) | Trend text and inline labels (new 2026-11-02; no screen uses it yet) | `text-label-regular` |
 | button | 14 / 20 (spacing 2.2%) | **16 / 24** | 600 | Text in Button (default, lg, icon-lg) | `text-button` |
 | button-sm | 13 / 24 (spacing 1.4 %; was 1.8 % until 2026-11-06 and 13.5 / 2.2 % until 2026-11-05) | **16 / 24** | 600 | Text in small Button | `text-button-sm` |
-| body | 14 / 24 (spacing 4 % since 2026-11-30) | **16 / 24** | 400 | Default paragraph text (new; not used by a screen yet) | `text-body` |
-| body-medium | 14 / 24 (spacing 4 % since 2026-11-30) | **16 / 24** | 500 | Default body, medium | `text-body-medium` |
-| body-strong | 14 / 24 (spacing 4 % since 2026-11-30) | **16 / 24** | 600 | Default body, strong | `text-body-strong` |
+| body | 14 / 24 (spacing 5 % since 2026-12-05; 4 % before) | **16 / 24** | 400 | Default paragraph text (new; not used by a screen yet) | `text-body` |
+| body-medium | 14 / 24 (spacing 5 % since 2026-12-05; 4 % before) | **16 / 24** | 500 | Default body, medium | `text-body-medium` |
+| body-strong | 14 / 24 (spacing 5 % since 2026-12-05; 4 % before) | **16 / 24** | 600 | Default body, strong | `text-body-strong` |
 | body-sm | 13 / 20 (spacing 4 % since 2026-11-17 latest; 3 % before that; 2 % earlier that day, 1.4 % from 2026-11-05) | **16 / 24** | 400 | Paragraphs, inputs, table cells (this was `body` until 2026-10-23; 13 px since 2026-11-05, it was the fractional 13.5) | `text-body-sm` |
 | body-sm-medium | 13 / 20 (spacing 4 % since 2026-11-17 latest; 3 % before that; 2 % before that; earlier: 1.4 %, 0.5 % earlier that day, was 2 % until 2026-11-05) | **16 / 24** | 500 | Small body, medium (spacing was 4 % from 2026-11-02 to 2026-11-05, and 2 % before) | `text-body-sm-medium` |
 | body-sm-strong | 13 / 20 (spacing 4 % since 2026-11-17 latest; 3 % before that; 2 % before that; earlier: 1.4 %, 0 % earlier that day, was 2 % until 2026-11-05) | **16 / 24** | 600 | Small body, strong | `text-body-sm-strong` |
@@ -77,11 +77,11 @@ Each class sets size, line height and weight together, so a component never need
 | section-label | **11 / 15, spacing 12 %** (2026-11-30; 11 / 16, 18 % before) | **11 / 15** | 700 (Figma Bold) | Uppercase title above a group of sidebar items (Investigations); color `neutral-200`, like the plus buttons beside it (new 2026-10-28) | `text-section-label` + `uppercase` |
 
 - **Desktop = 1,440 px and wider; Mobile = anything narrower** (the `desk` breakpoint). The sizes come from Figma's Device collection and switch through CSS variables in `src/index.css` (`--fs-body`, `--lh-body`…); class names do not change.
-- **Weight offset (owner, 2026-11-05):** `--weight-offset: -100` at the top of `index.css` is added to every font weight, so 400 becomes 300, 500 becomes 400, 600 becomes 500 and 700 becomes 600 (owner, 2026-11-08; it was -75 for a moment, -65 before, and -60 when first released, 2026-11-05) (every `--text-*--font-weight` and the `--font-weight-*` tokens are `calc(base + var(--weight-offset))`); set it to 0 for the standard weights. Only Manrope (variable) follows it; the display font Zalando Sans Expanded has its own `--display-weight-offset` (-300). It compensates for the heavier `auto` smoothing. Figma text styles keep the named weights (400 / 500 / 600 / 700).
+- **Weight offsets were 0 for a few hours on 2026-12-05 and are back (owner): shared -100, display -300, stat -200; the headline styles have no offset, plain 300 (owner, 2026-12-05; tried with the display offset and with -200, both draw 200).** **Weight offset (owner, 2026-11-05):** `--weight-offset: -100` at the top of `index.css` is added to every font weight, so 400 becomes 300, 500 becomes 400, 600 becomes 500 and 700 becomes 600 (owner, 2026-11-08; it was -75 for a moment, -65 before, and -60 when first released, 2026-11-05) (every `--text-*--font-weight` and the `--font-weight-*` tokens are `calc(base + var(--weight-offset))`); set it to 0 for the standard weights. Only Manrope (variable) follows it; the display font Zalando Sans Expanded has its own `--display-weight-offset` (-300). It compensates for the heavier `auto` smoothing. Figma text styles keep the named weights (400 / 500 / 600 / 700).
 - **Weights** (Manrope is a variable font, so any number from 200 to 800 works; the owner chose lowered values on 2026-10-23 (300 / 360 / 400 / 450) because Manrope glowed on dark screens; since grayscale font smoothing went in, on 2026-11-03 he set the usual Figma-name numbers: Regular 400, Medium 500, SemiBold 600, Bold 700): **Regular 400** for reading text, typed text, placeholders and secondary text; **Medium 500** for anything that labels something (field names, menu items, subtitles, badges, captions); **SemiBold 600** for headings, numbers, titles and button text.
 - **Text styles resynced with Figma (owner, 2026-11-12, "Figma is the source of truth"; checked style by style at 1880 px):** `body-sm`, `body-sm-medium` and `body-sm-strong` are all 13 / 20 (the line heights were 22, 23 and 23); `caption`, `caption-medium` and `caption-strong` are 12 px (they were drawn at 12.5); `title` and `title-regular` have a 25 px line (it was 28); `subtitle` and `subtitle-regular` have 1.2 % tracking (it was 0). Every other style already matched. The rows of the table above that give the older numbers for these styles are superseded by this line.
 - **Display families (owner's Figma, 2026-11-12; Figma is the source of truth):** `display-lg` and `display` (and the greeting `display-md`) are Zalando Sans **Expanded** (`font-display`); `display-sm` and `display-xs` are Zalando Sans **SemiExpanded** (`font-display-semi`, package `@fontsource-variable/zalando-sans-semiexpanded`, imported in `index.css`; the Expanded package is `@fontsource-variable/zalando-sans-expanded`). Sizes, line heights and tracking are in the table above.
-- **Agent panel headline (owner, 2026-11-30):** `headline-md` 24 / 22 (Standard), `headline` 28 / 24 (Large; the Figma component), `headline-lg` 32 / 28 (Extra large, and in code under the desktop sizes). Zalando Sans Expanded Regular, 2 %. They replace `display-md` (32 / 28), so older mentions of it mean this headline.
+- **Agent panel headline (owner's Figma, 2026-12-05):** `headline` 20 / 28 (Standard), `headline-md` 24 / 30 (Large), `headline-lg` 32 / 38 (Extra large, and in code under the desktop sizes). Zalando Sans Expanded **Light** (300), 2 %. They replace `display-md` (32 / 28); the 2026-11-30 sizes were 24 / 22, 28 / 24 and 32 / 28 in Regular.
 - The display styles are named `display-lg` (56, was 48 until 2026-11-08), `display` (24), `display-sm` (20, line 30) and `display-md` (28 / 28, added 2026-11-12 for the agent panel's greeting), `display-xs` (16, line 20 since 2026-11-12; it was 14, added 2026-11-06) in both Figma and code (renamed in Figma 2026-11-02, owner's yes).
 - ⚙️ `cn()` in `src/lib/utils.ts` knows these names are font sizes; without that, the class merger dropped `text-label` from colored buttons (test in `utils.test.ts`).
 
@@ -92,71 +92,72 @@ Every other token name (`primary`, `muted`, `accent`, `border`…) is only an al
 |---|---|---|---|---|
 | 1 | `white` | `#F4F4F5` | none | New in Figma (2026-10-29), `#F4F4F5` since 2026-11-29: brighter than `neutral-100`; the logo, the plus buttons and the account menu icon in the sidebar use it |
 | 2 | `black` | `#09090B` (since 2026-11-26) | none | New in Figma (2026-11-12), darker than `neutral-900`; not used on screen yet |
-| 3 | `neutral-900` | `#111113` | `sidebar` (`inset`), `ai` | Outline buttons, suggestions, role badge, agent panel background (`ai`, since 2026-10-29), mobile bars, deepest surface; text on a light fill |
-| 4 | `neutral-800` | `#18181B` | none | Was the agent surface (`ai`) until 2026-10-29; free for now |
-| 5 | `neutral-700` | `#1F1F23` | `background` | Page (Figma 2026-10-26) |
-| 6 | `neutral-600` | `#29292E` | `card` | Cards, inputs, panels, desktop sidebar (since 2026-10-27). Dropdown panels (`popover`) are `neutral-700` since 2026-11-27 |
-| 7 | `neutral-500` | `#323239` | `secondary` (`muted`, `accent`, `border`) | Borders, dividers, hover, secondary fills |
-| 8 | `neutral-400` | `#3E3E46` | `input` | `input` (borders of every control: inputs, dropdowns, chips, suggestions, outline buttons; since 2026-10-26, [decision 0026](../decisions/0026-control-border-neutral-400.md)); divider before the count in the section header |
-| 9 | `neutral-300` | `#737381` | `closed` (`ring`) | Focus ring, border of an active or pressed chip. Until 2026-10-26 it was also `input` (see [Borders](#borders)) |
-| 10 | `neutral-200` | `#A9A9B2` | `muted-foreground` | Supporting text, table headers, placeholders |
-| 11 | `neutral-100` | `#C1C1C8` | `foreground` (`primary`, `accent-foreground`, `secondary-foreground`) | Normal text, "white" (it was also the main button fill until 2026-11-02) |
-| 12 | `indigo-900` | `#101237` | none | Deepest agent indigo. New (2026-10-28), not used on screen yet |
-| 13 | `indigo-800` | `#151748` | none | New (2026-10-28); was the Answer Banner fill until 2026-11-05, not used on screen at the moment |
-| 14 | `indigo-700` | `#20246F` | `ai-banner` | Was the conversation banner background and the answer rings; not used on screen at the moment |
-| 15 | `indigo-600` | `#2F2C98` | none | The Answer Banner fill (Figma, 2026-11-05; it was indigo-800 until then, and the locality outline until 2026-10-28). |
-| 16 | `indigo-500` | `#4542C8` | none (map only) | Free since 2026-11-08: the answer radius ring moved to `indigo-300`. |
-| 17 | `indigo-400` | `#5C59FF` | `ai-border` | Agent accents: the bars of an answer, the agent input ring. 3.9 : 1 on the agent panel, so **graphics only, never text** |
-| 18 | `indigo-300` | `#9593FF` | `--map-locality-line` (map only, 2026-10-30) | New (2026-10-28) |
-| 19 | `indigo-200` | `#C1C0FF` | `--map-locality-line-focus` (map only, 2026-10-30); the Answer Banner icon (2026-11-05) | New (2026-10-28) |
-| 20 | `indigo-100` | `#E7E6FF` | none | Lightest agent indigo; the Answer Banner text (2026-11-05). New (2026-10-28) |
-| 21 | `red-900` | `#270D0E` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 22 | `red-800` | `#4B2122` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 23 | `red-700` | `#743537` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 24 | `red-600` | `#9E4C4F` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 25 | `red-500` | `#C7686A` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 26 | `red-400` | `#EE8688` | `destructive` | Fill of dangerous buttons and badges |
-| 27 | `red-300` | `#F7A7A7` | `incident` | Invalid fields, **all error text** and the Active recurrence status (`--map-problem-active`); replaces `coral-400` (owner, 2026-11-01) |
-| 28 | `red-200` | `#FBC8C8` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 29 | `red-100` | `#FEE9E8` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 30 | `orange-900` | `#270F00` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 31 | `orange-800` | `#4D2702` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 32 | `orange-700` | `#7A4002` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 33 | `orange-600` | `#A75C13` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 34 | `orange-500` | `#D47C2F` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 35 | `orange-400` | `#FF9F50` | none (map only, `--map-reviewing`) | Reviewing dots (added 2026-10-26, [decision 0024](../decisions/0024-sixteen-colors-map-statuses.md)) |
-| 36 | `orange-300` | `#FFBA86` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 37 | `orange-200` | `#FED3B3` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 38 | `orange-100` | `#FFEADC` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 39 | `blue-900` | `#0B2250` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 40 | `blue-800` | `#0F2E6B` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 41 | `blue-700` | `#133986` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 42 | `blue-600` | `#1847A5` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 43 | `blue-500` | `#1D56C9` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 44 | `blue-400` | `#3F76E4` | none (map only) | Was the Approved dots; since 2026-11-30 `--map-approved` and Figma `map/approved` are `#3FA7E4`, the owner’s Incident Marker blue (not in the palette, so no longer an alias) |
-| 45 | `blue-300` | `#6C96EA` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 46 | `blue-200` | `#95B3F0` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 47 | `blue-100` | `#C5D6F7` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 48 | `yellow-900` | `#1A1600` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 49 | `yellow-800` | `#423B00` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 50 | `yellow-700` | `#6E6301` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 51 | `yellow-600` | `#9D8F19` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 52 | `yellow-500` | `#CDBD40` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 53 | `yellow-400` | `#FFEC57` | none (map only, `--map-pending`) | Pending dots (same decision) |
-| 54 | `yellow-300` | `#FFEF75` | `warning` | Warning border (map list fallback), end of the AI gradient, and the Monitoring recurrence status (`--map-problem-monitoring`); replaces `amber-400` (owner, 2026-11-01) |
-| 55 | `yellow-200` | `#FDF2A0` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 56 | `yellow-100` | `#FDFAE5` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
-| 57 | `brand-primary` | `#E3E3E7` | none | **Brand primary** (owner, 2026-11-02): the primary button's background. The label and icon on it stay `neutral-900` (15.1:1) |
-| 58 | `brand-secondary` | `#87DBC7` | none | **Brand secondary** (owner, 2026-11-02): the primary button's hover. The label on it stays `neutral-900` (11.9:1) |
-| 59 | `green-900` | `#08170D` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 60 | `green-800` | `#1E3E29` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 61 | `green-700` | `#326744` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 62 | `green-600` | `#45A163` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 63 | `green-500` | `#6DC089` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 64 | `green-400` | `#98DDAF` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 65 | `green-300` | `#B1ECC5` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 66 | `green-200` | `#CEF3DA` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
-| 67 | `green-100` | `#E7FEEE` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 3 | `black-extreme` | `#050505` (since 2026-12-05) | none | New in Figma (2026-12-05, owner), darker than `black`; not used on screen yet |
+| 4 | `neutral-900` | `#111113` | `sidebar` (`inset`), `ai` | Outline buttons, suggestions, role badge, agent panel background (`ai`, since 2026-10-29), mobile bars, deepest surface; text on a light fill |
+| 5 | `neutral-800` | `#18181B` | none | Was the agent surface (`ai`) until 2026-10-29; free for now |
+| 6 | `neutral-700` | `#1F1F23` | `background` | Page (Figma 2026-10-26) |
+| 7 | `neutral-600` | `#29292E` | `card` | Cards, inputs, panels, desktop sidebar (since 2026-10-27). Dropdown panels (`popover`) are `neutral-700` since 2026-11-27 |
+| 8 | `neutral-500` | `#323239` | `secondary` (`muted`, `accent`, `border`) | Borders, dividers, hover, secondary fills |
+| 9 | `neutral-400` | `#3E3E46` | `input` | `input` (borders of every control: inputs, dropdowns, chips, suggestions, outline buttons; since 2026-10-26, [decision 0026](../decisions/0026-control-border-neutral-400.md)); divider before the count in the section header |
+| 10 | `neutral-300` | `#737381` | `closed` (`ring`) | Focus ring, border of an active or pressed chip. Until 2026-10-26 it was also `input` (see [Borders](#borders)) |
+| 11 | `neutral-200` | `#A9A9B2` | `muted-foreground` | Supporting text, table headers, placeholders |
+| 12 | `neutral-100` | `#C1C1C8` | `foreground` (`primary`, `accent-foreground`, `secondary-foreground`) | Normal text, "white" (it was also the main button fill until 2026-11-02) |
+| 13 | `indigo-900` | `#101237` | none | Deepest agent indigo. New (2026-10-28), not used on screen yet |
+| 14 | `indigo-800` | `#151748` | none | New (2026-10-28); was the Answer Banner fill until 2026-11-05, not used on screen at the moment |
+| 15 | `indigo-700` | `#20246F` | `ai-banner` | Was the conversation banner background and the answer rings; not used on screen at the moment |
+| 16 | `indigo-600` | `#2F2C98` | none | The Answer Banner fill (Figma, 2026-11-05; it was indigo-800 until then, and the locality outline until 2026-10-28). |
+| 17 | `indigo-500` | `#4542C8` | none (map only) | Free since 2026-11-08: the answer radius ring moved to `indigo-300`. |
+| 18 | `indigo-400` | `#5C59FF` | `ai-border` | Agent accents: the bars of an answer, the agent input ring. 3.9 : 1 on the agent panel, so **graphics only, never text** |
+| 19 | `indigo-300` | `#9593FF` | `--map-locality-line` (map only, 2026-10-30) | New (2026-10-28) |
+| 20 | `indigo-200` | `#C1C0FF` | `--map-locality-line-focus` (map only, 2026-10-30); the Answer Banner icon (2026-11-05) | New (2026-10-28) |
+| 21 | `indigo-100` | `#E7E6FF` | none | Lightest agent indigo; the Answer Banner text (2026-11-05). New (2026-10-28) |
+| 22 | `red-900` | `#270D0E` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 23 | `red-800` | `#4B2122` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 24 | `red-700` | `#743537` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 25 | `red-600` | `#9E4C4F` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 26 | `red-500` | `#C7686A` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 27 | `red-400` | `#EE8688` | `destructive` | Fill of dangerous buttons and badges |
+| 28 | `red-300` | `#F7A7A7` | `incident` | Invalid fields, **all error text** and the Active recurrence status (`--map-problem-active`); replaces `coral-400` (owner, 2026-11-01) |
+| 29 | `red-200` | `#FBC8C8` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 30 | `red-100` | `#FEE9E8` | none | Red scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 31 | `orange-900` | `#270F00` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 32 | `orange-800` | `#4D2702` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 33 | `orange-700` | `#7A4002` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 34 | `orange-600` | `#A75C13` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 35 | `orange-500` | `#D47C2F` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 36 | `orange-400` | `#FF9F50` | none (map only, `--map-reviewing`) | Reviewing dots (added 2026-10-26, [decision 0024](../decisions/0024-sixteen-colors-map-statuses.md)) |
+| 37 | `orange-300` | `#FFBA86` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 38 | `orange-200` | `#FED3B3` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 39 | `orange-100` | `#FFEADC` | none | Orange scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 40 | `blue-900` | `#0B2250` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 41 | `blue-800` | `#0F2E6B` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 42 | `blue-700` | `#133986` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 43 | `blue-600` | `#1847A5` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 44 | `blue-500` | `#1D56C9` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 45 | `blue-400` | `#3F76E4` | none (map only) | Was the Approved dots; since 2026-11-30 `--map-approved` and Figma `map/approved` are `#3FA7E4`, the owner’s Incident Marker blue (not in the palette, so no longer an alias) |
+| 46 | `blue-300` | `#6C96EA` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 47 | `blue-200` | `#95B3F0` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 48 | `blue-100` | `#C5D6F7` | none | Blue scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 49 | `yellow-900` | `#1A1600` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 50 | `yellow-800` | `#423B00` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 51 | `yellow-700` | `#6E6301` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 52 | `yellow-600` | `#9D8F19` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 53 | `yellow-500` | `#CDBD40` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 54 | `yellow-400` | `#FFEC57` | none (map only, `--map-pending`) | Pending dots (same decision) |
+| 55 | `yellow-300` | `#FFEF75` | `warning` | Warning border (map list fallback), end of the AI gradient, and the Monitoring recurrence status (`--map-problem-monitoring`); replaces `amber-400` (owner, 2026-11-01) |
+| 56 | `yellow-200` | `#FDF2A0` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 57 | `yellow-100` | `#FDFAE5` | none | Yellow scale step, new (2026-10-31); same idea as the neutrals, not used on screen yet |
+| 58 | `brand-primary` | `#D6D6DC` | none | **Brand primary** (owner, 2026-11-02): the primary button's background. The label and icon on it stay `neutral-900` (15.1:1) |
+| 59 | `brand-secondary` | `#87DBC7` | none | **Brand secondary** (owner, 2026-11-02): the primary button's hover. The label on it stays `neutral-900` (11.9:1) |
+| 60 | `green-900` | `#08170D` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 61 | `green-800` | `#1E3E29` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 62 | `green-700` | `#326744` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 63 | `green-600` | `#45A163` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 64 | `green-500` | `#6DC089` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 65 | `green-400` | `#98DDAF` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 66 | `green-300` | `#B1ECC5` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 67 | `green-200` | `#CEF3DA` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
+| 68 | `green-100` | `#E7FEEE` | none | Green scale step, new (2026-11-17): the red scale's saturation and lightness at hue 140; same idea as the neutrals, not used on screen yet |
 
 Names say what a color is (family and lightness: neutrals are always 100–900 and listed 900 first; higher number = darker), not where it is used ([decision 0020](../decisions/0020-generic-color-names.md)). Components keep using the usage names; each one points at one of the 16.
 

@@ -234,7 +234,8 @@ describe('recurrences that need attention', () => {
 
 describe('what the person is trying to find out', () => {
   it('goes to its own view of the history; a general question names none (the calendar is drawn)', () => {
-    expect(plan(DEMO_SCRIPT[0], localities)).toMatchObject({ kind: 'timeline', view: null })
+    expect(plan(DEMO_SCRIPT[0], localities)).toMatchObject({ kind: 'summary' }) // the summary comes first, with no chart (owner, 2026-12-04)
+    expect(plan(DEMO_SCRIPT[1], localities)).toMatchObject({ kind: 'timeline', view: null }) // the chart comes with the next question
     for (const { view, question } of TIMELINE_CHOICES) expect(plan(question, localities)).toMatchObject({ kind: 'timeline', view })
     expect(plan('Show me a timeline of this recurrence', localities)).toMatchObject({ kind: 'timeline', view: null })
   })
@@ -300,14 +301,14 @@ describe('the demo script', () => {
   const address = 'Cl 12B #3-30, Calle Angosta'
   it('has only questions the agent answers, each a different kind', () => {
     const kinds = DEMO_SCRIPT.map((q) => plan(q, localities)?.kind)
-    expect(kinds).toEqual(['timeline', 'nearby', 'causes', 'solutions', 'time', 'attention'])
+    expect(kinds).toEqual(['summary', 'timeline', 'nearby', 'causes', 'solutions', 'time', 'attention'])
   })
   it('offers the next step on its recurrence only, counting a step typed in other words', () => {
     expect(nextDemoQuestion(address, [])).toBe(DEMO_SCRIPT[0])
-    expect(nextDemoQuestion(address, ['I would like to see a timeline'])).toBe(DEMO_SCRIPT[1])
+    expect(nextDemoQuestion(address, [DEMO_SCRIPT[0]])).toBe(DEMO_SCRIPT[1])
+    expect(nextDemoQuestion(address, [DEMO_SCRIPT[0], 'I would like to see a timeline'])).toBe(DEMO_SCRIPT[2])
     expect(nextDemoQuestion(address, DEMO_SCRIPT)).toBeNull()
     expect(nextDemoQuestion('Cra 13 #62-40', [])).toBeNull()
     expect(nextDemoQuestion(undefined, [])).toBeNull()
   })
 })
-
