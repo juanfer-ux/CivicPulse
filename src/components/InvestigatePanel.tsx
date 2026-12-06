@@ -26,7 +26,6 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   const setTurns = (edit: (t: Turn[]) => Turn[]) => onTurns(chatId, edit)
   const [busy, setBusy] = useState(false)
   const [text, setText] = useState('')
-  const [noteOpen, setNoteOpen] = useState(true) // the AI note under the greeting; its X closes it for this session
   const box = useRef<HTMLDivElement>(null) // the conversation's scrolling viewport
   const stick = useRef(true) // the view follows the end of the conversation until the person scrolls up
   const home = turns.length === 0 && !emptyFor // the New Investigation landing (owner's Figma, 2026-12-05): the AI note at the top, the headline and the message box centered together
@@ -95,7 +94,7 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
   }
 
   const note = (
-    <Alert className="border-(--neutral-900) bg-(--black)/65" icon={<Sparkle weight="fill" className="fill-stroke size-5" aria-hidden />} onClose={() => setNoteOpen(false)}>
+    <Alert className="border-(--neutral-900) bg-(--black)/65" icon={<Sparkle weight="fill" className="fill-stroke size-5" aria-hidden />}>
       CivicPulse AI groups related reports into patterns. Nothing goes to the authorities until you’ve reviewed it.
     </Alert>
   )
@@ -133,11 +132,6 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <CardContent className={`flex min-h-0 flex-1 flex-col gap-3 desk:gap-0 desk:p-0`}> {/* the body and the chat area are centered in the whole panel (the sidebar's rail is a header cell now, owner's Figma 2026-11-20, so nothing is reserved at a side). The padding is on the content INSIDE the scroll area, never on the scroll area: the scrollbar stays on the panel's own edge. */}
         {/* The scrollbar sits on the panel's own edge (owner, 2026-11-05): the scroll area is full width and the centered column is inside it. */}
-        {home && noteOpen && (
-          <div className="hidden shrink-0 p-3 desk:block"> {/* Figma Investigation Notice (owner's Figma, 2026-12-05): the Alert 12 px from the panel's edges, `black` at 65 % with a 1 px `neutral-900` line, a cobalt-300 sparkle */}
-            {note}
-          </div>
-        )}
         <div className="relative min-h-0 flex-1">
         <ScrollArea className="relative h-full" viewportRef={box} viewportClassName={turns.length === 0 ? '[&>div]:!flex [&>div]:min-h-full [&>div]:flex-col' : '[&>div]:!block'}> {/* the landing's group is centered vertically between the strip and the composer (owner, 2026-11-17, with a screenshot; Figma's body is centered both ways); taller content scrolls from the top; a conversation starts at the top */}
         <div className={`flex w-full flex-1 flex-col`}>
@@ -166,8 +160,8 @@ export function InvestigatePanel({ chatId, turns, onTurns, onHighlight, highligh
         </div>
         </ScrollArea>
         </div>
-        {home && noteOpen && (
-          <div aria-hidden className="invisible hidden shrink-0 px-8 py-4 desk:block"> {/* Figma's second Alert at the bottom has 0 opacity but still takes its place (32 px at the sides, 16 above and below): it keeps the headline and the message box centered where Figma has them, 16 px above the panel's middle at 555 px. Same text, so it is as tall as the real one at the same width */}
+        {home && (
+          <div aria-hidden className="invisible hidden shrink-0 px-8 py-4 desk:block"> {/* The owner took the Alert at the top out of the Figma landing (2026-12-05, fourth pass); the Alert at the bottom has 0 opacity but still takes its place (32 px at the sides, 16 above and below): it keeps the headline and the message box centered where Figma has them, 16 px above the panel's middle at 555 px. Same text, so it is as tall as the real one at the same width */}
             {note}
           </div>
         )}
