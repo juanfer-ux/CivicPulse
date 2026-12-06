@@ -43,14 +43,14 @@ function Ranked({ parts }: { parts: { label: string; value: number }[] }) {
   const total = sum(parts.map((p) => p.value))
   const max = Math.max(...parts.map((p) => p.value))
   return (
-    <ul className="flex flex-col gap-4 rounded-[12px] bg-(--neutral-800) px-4 py-5 large:gap-3 large:rounded-[6px] large:p-4" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
+    <ul className="flex flex-col gap-4 rounded-[12px] bg-(--sb-card) px-4 py-5 large:gap-3 large:rounded-[6px] large:p-4" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
       {parts.map((p) => (
         <li key={p.label} className="flex flex-col gap-1.5">
           <div className="flex items-baseline gap-2 text-body-sm">
             <span className="min-w-0 flex-1 truncate text-(--fg-secondary)">{p.label}</span>
             <span className="text-body-sm-strong tabular-nums text-(--fg-primary)">{p.value} · {Math.round((p.value / total) * 100)} %</span>
           </div>
-          <div className="h-2 rounded-full bg-(--neutral-900)"><div className="h-full rounded-full" style={{ width: `${(p.value / max) * 100}%`, background: p.label === 'Others' ? 'var(--neutral-400)' : 'var(--neutral-200)' }} /></div>
+          <div className="h-[3px] rounded-full bg-(--neutral-900)"><div className="h-full rounded-full" style={{ width: `${(p.value / max) * 100}%`, background: p.label === 'Others' ? 'var(--sb-others)' : 'var(--neutral-200)' }} /></div>
         </li>
       ))}
     </ul>
@@ -60,7 +60,7 @@ function Ranked({ parts }: { parts: { label: string; value: number }[] }) {
 function Donut({ parts }: { parts: { label: string; value: number }[] }) {
   const total = sum(parts.map((p) => p.value))
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 rounded-[12px] bg-(--neutral-800) px-4 py-[30px] large:rounded-[6px] large:flex-row large:flex-wrap large:gap-3 large:p-2.5" role="img" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 rounded-[12px] bg-(--sb-card) px-4 py-[30px] large:rounded-[6px] large:flex-row large:flex-wrap large:gap-3 large:p-2.5" role="img" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
       <div className="grid shrink-0 place-items-center py-6 large:px-2 large:py-3"> {/* Figma Graph: 24 px above and below the 141 px donut at Standard; from Large (fourth pass) a 119 px donut with 12 px above and below and 8 at the sides */}
         <ChartContainer config={config} className="size-[142px] large:size-[119px]">
           <PieChart>
@@ -91,7 +91,7 @@ type Col = { label: string; total: number; parts: number[] }
 function Stacked({ cols, cats }: { cols: Col[]; cats: string[] }) {
   const max = Math.max(1, ...cols.map((c) => c.total))
   return (
-    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] bg-(--neutral-800) px-2.5 py-4 [--cat-0:var(--neutral-200)] [--cat-1:repeating-linear-gradient(135deg,var(--neutral-300)_0_1.5px,var(--neutral-600)_1.5px_6px)] large:rounded-[6px] large:p-2.5">
+    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] bg-(--sb-card) px-2.5 py-4 [--cat-0:var(--neutral-200)] [--cat-1:repeating-linear-gradient(135deg,var(--neutral-300)_0_1.5px,var(--neutral-600)_1.5px_6px)] large:rounded-[6px] large:p-2.5">
       <div className="flex w-full flex-1 flex-col gap-3 p-1 large:p-4" role="img" aria-label={`Reports by category: ${cols.map((c) => `${c.label} ${c.total}`).join(', ')}`}>
         <div className="flex min-h-[172px] flex-1 gap-2 p-2 large:min-h-[148px]">
           {cols.map((c) => (
@@ -134,11 +134,11 @@ export function ChartSidebar({ highlights, incidents, localities, categories, sh
   }, [incidents, localities, categories])
   const ref = useSlide<HTMLElement>(shown, delay) // slides out to the right when the Filters open or the header button collapses it, and back in (owner, 2026-12-05)
   return (
-    <aside ref={ref} inert={!shown} data-float="right" aria-label="Charts" className="absolute inset-y-0 right-0 z-20 hidden w-(--chart-w) bg-(--neutral-900) shadow-[inset_0_0_0_1px_var(--neutral-700)] large:shadow-[inset_1px_0_0_0_var(--neutral-600)] xlarge:[--text-subtitle:14px] xlarge:[--text-stat-lg:18px] desk:block">
+    <aside ref={ref} inert={!shown} data-float="right" aria-label="Charts" className="absolute inset-y-0 right-0 z-20 hidden w-(--chart-w) bg-(--neutral-900) shadow-[inset_0_0_0_1px_var(--neutral-700)] large:shadow-[inset_1px_0_0_0_var(--neutral-600)] large:[--text-subtitle:16px] large:[--text-stat:24px] desk:block">
       <ScrollArea className="h-full" viewportClassName="[&>div]:!block [&>div]:h-full">
         <div className="flex min-h-full flex-col gap-4 py-6">
           <Section title="Localities highlights" bodyClass="large:py-1">
-            <div className="grid grid-cols-2 gap-2 [--stat-line:var(--neutral-700)] [--stat-gap:0px] large:[--stat-gap:10px] max-large:[&_[data-stat=trend]]:size-4! max-large:[&_[data-stat=trend]_svg]:size-3! [&>*]:min-w-[120px] [&>:nth-child(n+5)]:hidden [&_[data-stat=unit]]:hidden max-large:[&_[data-stat=graph]]:hidden!"> {/* the sidebar's Stat Cards (owner's Figma, 2026-12-05, third pass): four, two per row, neutral-700 line, never the "Reports" caption; Standard: name + the small trend mark (16 px box, 12 px arrow), no graph, 0 between header and numbers; from Large: the 24 px trend mark and the graph, 10 px between them; at least 120 px wide. The sidebar is 450 px at Large and Extra large, and at Extra large it keeps the Large sizes (the Figma frame sets the Large mode on it): subtitle 14, stat number 18 */}{highlights}</div>
+            <div className="grid grid-cols-2 gap-2 [--stat-fill:var(--sb-card)] [--stat-line:transparent] [--stat-gap:0px] large:[--stat-gap:10px] max-large:[&_[data-stat=trend]]:size-4! max-large:[&_[data-stat=trend]_svg]:size-3! [&>*]:min-w-[120px] [&>:nth-child(n+5)]:hidden [&_[data-stat=unit]]:hidden max-large:[&_[data-stat=graph]]:hidden!"> {/* the sidebar's Stat Cards (owner's Figma, 2026-12-05, third pass): four, two per row, neutral-700 line, never the "Reports" caption; Standard: name + the small trend mark (16 px box, 12 px arrow), no graph, 0 between header and numbers; from Large: the 24 px trend mark and the graph, 10 px between them; at least 120 px wide. The sidebar is 450 px at Large and Extra large, and at Extra large it keeps the Large sizes (the Figma frame sets the Large mode on it): subtitle 16 (label), stat number 24 at Large and Extra large (owner's Figma V3, 2026-12-06; Extra large had been forced to Large sizes 14 / 18 by an override, so its numbers never grew) */}{highlights}</div>
           </Section>
           {donut.length > 0 && <Section title="Top localities" bodyClass="py-1">{TOP_AS_BARS ? <Ranked parts={donut} /> : <Donut parts={donut} />}</Section>}
           {cols.length > 0 && <Section title="Reports by category" bodyClass="py-1"><Stacked cols={cols} cats={cats} /></Section>}
