@@ -48,7 +48,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
     const open = openReportId === i.id
     return (
       <li key={i.id} data-report={i.id} className={`border-b border-(--neutral-800) ${open ? 'border-y border-(--neutral-700) bg-(--black)' : ''}`}> {/* Figma Opened Report (2026-11-29): the row and its details share one full-width `black` block; every row is 73 px, opened or not (Figma 2026-12-01; 65 before) */}
-        <button type="button" aria-expanded={open} onClick={() => onSelectIncident(i.id)} className={`flex w-full flex-col gap-2 ${open ? 'py-4' : 'py-3'} pr-4 pl-3 text-left focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--neutral-300) ${open ? 'bg-(--black)' : 'hover:bg-(--neutral-700) focus-visible:bg-(--neutral-700)'}`}>
+        <button type="button" aria-expanded={open} onClick={() => onSelectIncident(i.id)} className={`flex w-full flex-col gap-2 py-4 pr-4 pl-3 text-left focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-(--neutral-300) ${open ? 'bg-(--black)' : 'hover:bg-(--neutral-700) focus-visible:bg-(--neutral-700)'}`}>
           <span className="flex w-full items-start gap-3">
           <span className="flex h-[41px] w-5 shrink-0 justify-center pt-2" aria-hidden>
             <span className="size-2 rounded-full" style={{ background: `var(${PROBLEM_STATUS[status].token})` }} /> {/* the same color as the report's dot on the map: the recurrence's status (owner, 2026-11-25) */}

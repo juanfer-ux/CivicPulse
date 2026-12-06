@@ -5,14 +5,14 @@ import { LARGE, XLARGE } from '@/lib/breakpoints'
 const EDGE = 0 // px between the handle and the panel's visible right edge, inside its padding (owner, 2026-11-13)
 /** The panel you see ends at the middle of the window: half the window minus the sidebar's width at that moment (the sidebar's 12 px margin and the panel's 12 px gap cancel out). */
 export const AGENT_MAX = 1100 // the most the handle can drag it to (owner, 2026-11-17; 920, 880 and the middle of the window before)
-/** The width the panel opens at on every load, by desktop tier (owner, 2026-12-05): 555 under LARGE, 650 up to XLARGE, 1,000 from there (900 until 2026-12-05, later that day); it was 920 / 1,000 / 1,100 (2026-11-30). Nothing is saved between visits; dragging the handle changes it until the next load. */
-export const agentDefaultFor = (viewportW: number) => (viewportW < LARGE ? 555 : viewportW < XLARGE ? 650 : 1000)
+/** The width the panel opens at on every load, by desktop tier (owner, 2026-12-05): 555 under LARGE, 750 up to XLARGE, 1,100 from there (owner's Figma V2.0 Landing frames, 2026-12-06; 650 and 1,000 before, 900 until 2026-12-05); it was 920 / 1,000 / 1,100 (2026-11-30). Nothing is saved between visits; dragging the handle changes it until the next load. */
+export const agentDefaultFor = (viewportW: number) => (viewportW < LARGE ? 555 : viewportW < XLARGE ? 750 : 1100)
 export const AGENT_MAX_NARROW = 920
 export const AGENT_MAX_WIDE = 1250
 /** The most the agent panel may be, by tier: 920 under LARGE (1,800), 1,100 up to XLARGE (2,560), 1,250 from there (owner, 2026-11-30; the steps were 1,600 and 2,100). */
 const byViewport = (viewportW: number) => (viewportW < LARGE ? AGENT_MAX_NARROW : viewportW < XLARGE ? AGENT_MAX : AGENT_MAX_WIDE)
 export const MAP_MIN_SHARE = 0.5 // the map area (everything to the right of the agent panel) is at least 50 % of the viewport, so the panel and the open sidebar share the other half (owner, 2026-12-01; 45 % since 2026-11-30, 40 % before)
-export const AGENT_MAX_SHARE = 0.4 // and the panel itself is never more than 40 % of the viewport (owner, 2026-12-01; 45 % since 2026-11-30)
+export const AGENT_MAX_SHARE = 0.43 // and the panel itself is never more than 43 % of the viewport (owner, 2026-12-06, so the Figma V2 widths 750 at 1,800 and 1,100 at 2,560 fit; 40 % from 2026-12-01, 45 % since 2026-11-30)
 export const AGENT_FLOOR = 480 // the minimum at every tier (owner, 2026-12-05; the old 900 minimum is gone); under this the panel is not usable and the map rule wins down to it; if even this leaves the map under its share (1,440 with a 300 sidebar leaves 46 %), the floor holds
 /** The most the agent panel may be: the table by viewport, never over 40 % of the viewport, and never so wide that the map area drops under 50 % of it, or under `mapNeeds` px (the AI modules open, `MODULES_MAP_W`). `sidebarW` is the sidebar's width right now, 0 collapsed. */
 export const agentMaxFor = (viewportW: number, sidebarW = 0, mapNeeds = 0) => Math.min(byViewport(viewportW), Math.max(AGENT_FLOOR, Math.min(Math.floor(viewportW * AGENT_MAX_SHARE), Math.floor(viewportW * (1 - MAP_MIN_SHARE) - sidebarW), viewportW - sidebarW - mapNeeds)))

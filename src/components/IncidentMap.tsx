@@ -1,3 +1,4 @@
+import { XLARGE } from '@/lib/breakpoints'
 import { type Place, type PlaceKind } from '@/lib/places'
 import { drawingPoints, type SolutionId } from '@/lib/solutions'
 import { SolutionOverlay } from '@/components/SolutionOverlay'
@@ -158,11 +159,13 @@ const problemRingPx = (zoom: number) => {
 }
 
 /** The entry view and the home button's view (owner, 2026-11-15): the camera as the owner left it, tilted to 60° (MapLibre's maximum) and turned 28.6° to the left. */
-/** Bogotá's outline plus a margin, centered on START_VIEW (owner, 2026-11-16: the map loaded too slowly): the map never asks for tiles beyond it, so nothing outside the city is downloaded or can be panned to. */
+/** Bogotá's outline plus a margin, centered on START_BASE (owner, 2026-11-16: the map loaded too slowly): the map never asks for tiles beyond it, so nothing outside the city is downloaded or can be panned to. */
 const BOGOTA_BOUNDS: [[number, number], [number, number]] = [[-74.27, 4.42], [-73.926, 4.884]]
 /** The basemap's land layers: painted with --map-land, or hidden while LAND_ON is false. */
 const LAND_LAYERS = ['background', 'landcover', 'landuse', 'landuse_residential', 'park_national_park', 'park_nature_reserve']
-const START_VIEW = { center: [-74.09798, 4.65245] as [number, number], zoom: 11.6, pitch: 60, bearing: -28.56 } // zoom 11.6 (owner, 2026-11-16; it was 11)
+const START_BASE = { center: [-74.09798, 4.65245] as [number, number], pitch: 60, bearing: -28.56 }
+/** The landing view; its zoom depends on the screen tier (owner, 2026-12-06): 11.6 up to Large (it was 11 before 2026-11-16), 13.34 from Extra large. Standard and Large may get their own values later. */
+const startView = () => ({ ...START_BASE, zoom: window.innerWidth >= XLARGE ? 13.34 : 11.6 })
 const NO_SPOTS: string[][] = []
 const SPOT_MIN_PX = 72 // radius on screen of a repeated location's circle at the farthest zoom (twice the recurrence ring's minimum; owner, 2026-11-08: bigger), so every spot is visible from the whole-city view
 const SPOT_MIN_M = 120 // and its real size when zoomed in (twice the recurrence's 60 m)
@@ -285,7 +288,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
     // Start the 3D code and the two models now, while the style and tiles download, instead of after 'load' (owner, 2026-11-16: slow map load). The models are only warmed into the HTTP cache; the 3D layer asks for them again later.
     const carModule = import('@/lib/carLayer')
     for (const u of ['/models/car.glb', '/models/dump-rubble.glb']) void fetch(u, { cache: 'force-cache' }).catch(() => {})
-    const map = new maplibregl.Map({ container: container.current!, style: STYLE, ...START_VIEW, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxBounds: BOGOTA_BOUNDS, attributionControl: { compact: true, customAttribution: 'Car model “<a href="https://sketchfab.com/3d-models/2022-honda-hr-v-ehev-e9128a46adc34e5e995ab7e8ad36339c" target="_blank" rel="noreferrer">2022 Honda HR-V e:Hev</a>” by tonielpro520, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, simplified' }, canvasContextAttributes: { antialias: true }, pixelRatio: Math.max(2, window.devicePixelRatio), maxCanvasSize: [MAX_CANVAS, MAX_CANVAS] }) // (owner, 2026-10-30, edges looked crackled) antialias smooths the edges of lines, outlines and shapes, and pixelRatio draws the map at twice the screen's resolution on ordinary 1x screens, which the browser then shrinks smoothly; the marker images are drawn for pixelRatio 2
+    const map = new maplibregl.Map({ container: container.current!, style: STYLE, ...startView(), minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, maxBounds: BOGOTA_BOUNDS, attributionControl: { compact: true, customAttribution: 'Car model “<a href="https://sketchfab.com/3d-models/2022-honda-hr-v-ehev-e9128a46adc34e5e995ab7e8ad36339c" target="_blank" rel="noreferrer">2022 Honda HR-V e:Hev</a>” by tonielpro520, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, simplified' }, canvasContextAttributes: { antialias: true }, pixelRatio: Math.max(2, window.devicePixelRatio), maxCanvasSize: [MAX_CANVAS, MAX_CANVAS] }) // (owner, 2026-10-30, edges looked crackled) antialias smooths the edges of lines, outlines and shapes, and pixelRatio draws the map at twice the screen's resolution on ordinary 1x screens, which the browser then shrinks smoothly; the marker images are drawn for pixelRatio 2
     // On first entry the container can still be settling its size when the map is created, so once the style has loaded we re-measure it and set the start view again, unless the person has already moved the map.
     let moved = false
     map.on('movestart', (e) => e.originalEvent && (moved = true))
@@ -311,7 +314,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       map.resize()
       setFree(map)
       map.on('resize', () => setFree(map))
-      if (!moved) map.jumpTo(START_VIEW)
+      if (!moved) map.jumpTo(startView())
       await addBadges(map)
       addDots(map)
       addSelectedRing(map)
@@ -1115,7 +1118,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
   return (
     <div role="region" aria-label="Incident map" className="absolute top-0 right-0 bottom-14 left-0 desk:top-(--section-header-h) desk:right-(--filters-push,0px) desk:bottom-0 desk:overflow-hidden desk:transition-[right] desk:duration-300">
       <div ref={container} className="size-full" />
-      <MapZoomControl map={ready ? mapRef.current : null} min={MIN_ZOOM} max={MAX_ZOOM} home={START_VIEW} />
+      <MapZoomControl map={ready ? mapRef.current : null} min={MIN_ZOOM} max={MAX_ZOOM} home={startView()} />
       {ready && solution && selectedProblemId && mapRef.current && <SolutionOverlay map={mapRef.current} id={solution} />}
       {!open && hover && problems.some((p) => p.id === hover.id) && <ProblemHoverCard problem={problems.find((p) => p.id === hover.id)!} className="absolute z-30" style={beside(hover)} />}
       {hovered && <IncidentHoverCard incident={hovered} locality={localityName?.get(hovered.locality_code) ?? ''} className="absolute z-30" style={beside(overIncident!)} />}
