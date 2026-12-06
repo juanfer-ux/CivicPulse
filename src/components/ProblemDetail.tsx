@@ -11,7 +11,6 @@ import { MediaGallery } from '@/components/MediaGallery'
 import { CategoryMatch, ValidationStatus } from '@/components/CategoryMatch'
 import { label, type Incident } from '@/lib/incidents'
 import type { ProblemRow, ProblemEvent, ProblemDetailData } from '@/lib/problems'
-import { useDesk } from '@/lib/useDesk'
 import { useRestoreFocus } from '@/lib/useRestoreFocus'
 
 // Header (owner, 2026-11-08): option 3 of the header gallery (/#header) is the default on desktop; /?header=1 draws the strip option and /?header=0 today's 400 px card.
@@ -38,7 +37,7 @@ export function ProblemDetail({
   categoryName: string | undefined
   onClose: () => void
 }) {
-  const actionsOnly = useDesk() && WIDE
+  const actionsOnly = WIDE
   const panel = useRef<HTMLDivElement>(null) // focus goes to what is on screen: the buttons on desktop, the card elsewhere
   useRestoreFocus(panel)
   return (

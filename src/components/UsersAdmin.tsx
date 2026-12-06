@@ -35,7 +35,7 @@ const STATUS_VARIANT: Record<UserStatus, 'default' | 'secondary' | 'outline'> = 
 }
 const ROLE_OPTIONS = ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }))
 
-const ASIDE = 'max-desk:fixed max-desk:inset-x-0 max-desk:bottom-0 max-desk:top-[49px] max-desk:z-20 desk:w-[420px] desk:shrink-0 desk:border-l bg-sidebar'
+const ASIDE = 'desk:w-[420px] desk:shrink-0 desk:border-l bg-sidebar'
 const localities = (n: number) => `${n} ${n === 1 ? 'Locality' : 'Localities'}`
 
 export function UsersAdmin() {
@@ -84,7 +84,7 @@ export function UsersAdmin() {
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-background max-desk:pt-[49px]">
+    <div className="absolute inset-0 overflow-hidden bg-background">
       <div className="flex h-full">
         <div className="flex min-w-0 flex-1 flex-col">
           <SectionHeader title="Users" count={countText}>
@@ -119,8 +119,8 @@ export function UsersAdmin() {
           {error && <p className="text-body-sm text-incident">Could not load users: {error}</p>}
 
           {data && (
-            <table className="w-full text-left text-body-sm max-desk:block desk:mx-auto desk:max-w-[1200px] desk:table-fixed">
-              <thead className="text-meta text-muted-foreground max-desk:hidden">
+            <table className="w-full text-left text-body-sm desk:mx-auto desk:max-w-[1200px] desk:table-fixed">
+              <thead className="text-meta text-muted-foreground">
                 <tr className="border-b">
                   {['Name', 'Email', 'Role', 'Status', 'Categories'].map((h) => (
                     <th key={h} scope="col" className="px-3 py-2 text-meta-medium">
@@ -129,7 +129,7 @@ export function UsersAdmin() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="max-desk:flex max-desk:flex-col max-desk:gap-2">
+              <tbody>
                 {rows.map((u) => {
                   const status = statusOf(u)
                   const openRow = () => {
@@ -148,17 +148,16 @@ export function UsersAdmin() {
                         e.preventDefault()
                         openRow()
                       }}
-                      className={`cursor-pointer border-b outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring max-desk:grid max-desk:grid-cols-2 max-desk:gap-1 max-desk:rounded-lg max-desk:border max-desk:bg-card max-desk:p-3 ${openId === u.id ? 'bg-muted' : ''}`}
+                      className={`cursor-pointer border-b outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring ${openId === u.id ? 'bg-muted' : ''}`}
                     >
-                      <td className="truncate px-3 py-5 text-body-sm-medium max-desk:col-span-2 max-desk:p-0">{u.full_name || 'No name'}</td>
-                      <td className="truncate px-3 py-5 text-muted-foreground max-desk:col-span-2 max-desk:p-0">{u.email}</td>
-                      <td className="px-3 py-5 max-desk:p-0"><RoleBadge role={u.role} /></td>
-                      <td className="px-3 py-5 max-desk:p-0">
+                      <td className="truncate px-3 py-5 text-body-sm-medium">{u.full_name || 'No name'}</td>
+                      <td className="truncate px-3 py-5 text-muted-foreground">{u.email}</td>
+                      <td className="px-3 py-5"><RoleBadge role={u.role} /></td>
+                      <td className="px-3 py-5">
                         <Badge variant={STATUS_VARIANT[status]}>{STATUS_LABEL[status]}</Badge>
                         {u.invitation_pending && <span className="ml-2 text-meta text-muted-foreground">Invited</span>}
                       </td>
-                      <td className="px-3 py-5 text-muted-foreground max-desk:p-0 desk:hidden">{u.role === 'super_admin' ? 'All' : localities(u.localities.length)}</td>
-                      <td className="truncate px-3 py-5 text-muted-foreground max-desk:p-0">{u.role === 'super_admin' ? 'All' : u.categories.length ? u.categories.map(categoryName(data)).join(', ') : '—'}</td>
+                      <td className="truncate px-3 py-5 text-muted-foreground">{u.role === 'super_admin' ? 'All' : u.categories.length ? u.categories.map(categoryName(data)).join(', ') : '—'}</td>
                     </tr>
                   )
                 })}

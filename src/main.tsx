@@ -27,6 +27,8 @@ const WarningHeightGallery = lazy(() => import('@/components/WarningHeightGaller
 const warningGallery = location.hash === '#warning-gallery' // heights of the floating warning
 const DumpingModelsGallery = lazy(() => import('@/components/DumpingModelsGallery').then((m) => ({ default: m.DumpingModelsGallery })))
 const dumpingModels = location.hash === '#dumping-models' // the candidate 3D models for dumping, each in context
+const ChartSidebarGallery = lazy(() => import('@/components/ChartSidebarGallery').then((m) => ({ default: m.ChartSidebarGallery })))
+const chartSidebar = location.hash === '#chart-sidebar' // the Chart Sidebar of the landing, made-up numbers
 const filtersPanel = location.hash === '#filters-panel' // the Filters side panel
 const categoryIcons = location.hash === '#category-icons' // duotone icons for the category cards of the agent panel
 const ConnectorGallery = lazy(() => import('@/components/ConnectorGallery').then((m) => ({ default: m.ConnectorGallery })))
@@ -97,7 +99,7 @@ createRoot(document.getElementById('root')!).render(
     {/* Every Phosphor icon is the regular weight (owner, 2026-11-25; bold from 2026-10-30) unless it asks for another (fill, duotone). */}
     <IconContext.Provider value={{ weight: 'regular' }}>
       <ErrorBoundary>
-        {caseGallery ? <Suspense fallback={null}><CaseGallery /></Suspense> : solutionsChat ? <Suspense fallback={null}><SolutionsChatGallery /></Suspense> : solutions ? <Suspense fallback={null}><SolutionsGallery /></Suspense> : connectors ? <Suspense fallback={null}><ConnectorGallery /></Suspense> : dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
+        {chartSidebar ? <Suspense fallback={null}><ChartSidebarGallery /></Suspense> : caseGallery ? <Suspense fallback={null}><CaseGallery /></Suspense> : solutionsChat ? <Suspense fallback={null}><SolutionsChatGallery /></Suspense> : solutions ? <Suspense fallback={null}><SolutionsGallery /></Suspense> : connectors ? <Suspense fallback={null}><ConnectorGallery /></Suspense> : dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
           <Suspense fallback={null}>
             <FiltersPanelGallery />
           </Suspense>

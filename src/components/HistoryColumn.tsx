@@ -13,7 +13,6 @@ import { groupHistory } from '@/lib/history'
 import { PANEL_TITLE } from '@/lib/modules'
 import { label, type Incident } from '@/lib/incidents'
 import { PROBLEM_STATUS, type ProblemStatus } from '@/lib/statusColors'
-import { useDesk } from '@/lib/useDesk'
 import type { LinkRow, ProblemDetailData } from '@/lib/problems'
 
 /** The events do not say who resolved a recurrence (no screen writes it, decision 0051), so the notice shows a made-up operator, the same one for the same moment (owner, 2026-12-02; synthetic names). */
@@ -25,7 +24,7 @@ const RING = ' rounded-sm outline outline-1 outline-offset-4 outline-(--neutral-
  */
 export function HistoryColumn({ above, category, status, detail, openReportId, onSelectIncident, focus, viewport, onHide }: { above?: Section[] /* desktop: the sections over History */; onHide?: () => void; category: string; status: ProblemStatus; detail: ProblemDetailData | null; openReportId: string | null; onSelectIncident: (id: string) => void; focus: string | null; viewport: RefObject<HTMLDivElement | null> }) {
   const [query, setQuery] = useState('')
-  const sectioned = useDesk() && !!above
+  const sectioned = !!above
   const groups = detail ? groupHistory(detail.occurrences, detail.interventions, detail.events) : []
   const links = detail?.links ?? []
   const incidents = new Map<string, Incident>((detail?.incidents ?? []).map((i) => [i.id, i]))
@@ -145,7 +144,7 @@ export function HistoryColumn({ above, category, status, detail, openReportId, o
       {!sectioned && <ToolsWindowHeader title={PANEL_TITLE.history} onHide={onHide} />}
       {sectioned
         ? <SidebarSections onHide={onHide} sections={[...above!, { id: 'history', title: PANEL_TITLE.history, icon: 'history', body: history, reveal: openReportId ?? detail?.events.findLast((e) => e.kind === 'case_sent')?.created_at ?? null /* a sent case opens History, so its entry is seen (owner, 2026-12-02) */, viewportRef: viewport }]} />
-        : <ScrollArea viewportRef={viewport} className="min-h-0 flex-1" viewportClassName="max-desk:max-h-[40svh] [&>div]:!block">{history}</ScrollArea>}
+        : <ScrollArea viewportRef={viewport} className="min-h-0 flex-1" viewportClassName="[&>div]:!block">{history}</ScrollArea>}
     </>
   )
 }

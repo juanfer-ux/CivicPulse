@@ -4,7 +4,7 @@ import { ViewportBadge } from '@/components/ViewportBadge'
 import { mockChats } from '@/lib/mockChats'
 import { editChat, investigationsOf, moveLastTurn, type Chat } from '@/lib/chats'
 import { DEMO_ADDRESS } from '@/lib/demoScript'
-import { Dashboard, type Tab } from '@/components/Dashboard'
+import { Dashboard } from '@/components/Dashboard'
 import type { Area, PlacesShown } from '@/lib/agent'
 import type { PickedSolution } from '@/lib/solutions'
 import { XLARGE } from '@/lib/breakpoints'
@@ -129,7 +129,6 @@ export default function App() {
   const [cases, setCases] = useState<{ id: number; title: string }[]>([])
   const newCase = () => setCases((cs) => [{ id: (cs[0]?.id ?? 0) + 1, title: `New recurrence ${(cs[0]?.id ?? 0) + 1}` }, ...cs])
   const zoomArea = (code: number | null) => setZoomTo((z) => ({ code, n: (z?.n ?? 0) + 1 }))
-  const [tab, setTab] = useState<Tab>('explore')
   const [rows, setRows] = useState<{ recurrences: SidebarRecurrence[]; incidents: SidebarIncident[] }>({ recurrences: [], incidents: [] })
   const [focus, setFocus] = useState<{ kind: 'recurrence' | 'incident'; id: string; n: number } | null>(null)
   // What each conversation touched (owner, 2026-11-08): the incidents behind its answers, plus whatever was opened from the map or the menu. The sidebar lists only these.
@@ -227,9 +226,8 @@ export default function App() {
         <AgentResizer max={maxW} onChange={drag} />
         {/* The map is always the page; the sidebar's conversations only change what the Investigate and Ask panel shows. (The Users page has no entry in the menu for now.) */}
         <div className="contents">
-          <Dashboard closeCase={landing} placesFor={placesFor} solution={solution} clearFor={clearFor} highlightIds={highlightIds} areas={areas} spots={spots} focusCode={focusCode} zoomTo={zoomTo} onZoomLocality={zoomArea} onClearHighlight={() => show([])} tab={tab} onTab={setTab} onInspect={setInspecting} focus={focus} onRows={setRows} onSelection={setSelection}>
-            {/* Phone: only shown on the Investigate tab. Tablet (owner, 2026-11-15) and desktop: always shown; on tablet it is the bottom sheet, collapsible with the sheet's chevron. */}
-            <div className={tab === 'ask' ? 'contents' : 'hidden md:max-desk:contents desk:contents'}>
+          <Dashboard closeCase={landing} placesFor={placesFor} solution={solution} clearFor={clearFor} highlightIds={highlightIds} areas={areas} spots={spots} focusCode={focusCode} zoomTo={zoomTo} onZoomLocality={zoomArea} onClearHighlight={() => show([])} onInspect={setInspecting} focus={focus} onRows={setRows} onSelection={setSelection}>
+            <div className="contents">
               <InvestigatePanel placesFor={placesFor} onPlaces={showPlaces} solution={solution} onSolution={showSolution} onClearMap={setClearFor} chatId={active.id} turns={active.turns} onTurns={typed} onHighlight={show} highlightIds={highlightIds} onFocusArea={setFocusCode} onZoomArea={zoomArea} recurrenceId={selection?.kind === 'recurrence' ? selection.id : null} recurrence={openRecurrence} incident={openIncident} emptyFor={selection?.kind ?? null} onOpenRecurrence={open('recurrence')} />
             </div>
           </Dashboard>

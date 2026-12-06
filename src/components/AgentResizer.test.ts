@@ -34,6 +34,6 @@ describe('agent panel limits', () => {
     expect(agentDefaultFor(1799)).toBe(555)
     expect(agentDefaultFor(1800)).toBe(650)
     expect(agentDefaultFor(2559)).toBe(650)
-    expect(agentDefaultFor(2560)).toBe(900)
+    expect(agentDefaultFor(2560)).toBe(1000)
   })
 })
