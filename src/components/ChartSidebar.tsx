@@ -38,17 +38,17 @@ function Dot({ color, opacity = 1 }: { color: string; opacity?: number }) {
 function Donut({ parts }: { parts: { label: string; value: number }[] }) {
   const total = sum(parts.map((p) => p.value))
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 rounded-[6px] border border-(--neutral-700) bg-(--surface) px-4 py-[30px] large:flex-row large:gap-1 large:p-2.5" role="img" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
-      <div className="grid shrink-0 place-items-center py-6 large:w-46"> {/* Figma Graph: 24 px above and below the 141 px donut */}
-        <ChartContainer config={config} className="size-[142px]">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 rounded-[6px] border border-(--neutral-700) bg-(--surface) px-4 py-[30px] large:flex-row large:flex-wrap large:gap-3 large:p-2.5" role="img" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
+      <div className="grid shrink-0 place-items-center py-6 large:px-2 large:py-3"> {/* Figma Graph: 24 px above and below the 141 px donut at Standard; from Large (fourth pass) a 119 px donut with 12 px above and below and 8 at the sides */}
+        <ChartContainer config={config} className="size-[142px] large:size-[119px]">
           <PieChart>
-            <Pie data={parts} dataKey="value" nameKey="label" innerRadius={42} outerRadius={70} paddingAngle={2} isAnimationActive={false} stroke="none">
+            <Pie data={parts} dataKey="value" nameKey="label" innerRadius="59%" outerRadius="98.5%" paddingAngle={2} isAnimationActive={false} stroke="none">
               {parts.map((p, i) => <Cell key={p.label} fill={donutTone(i).color} fillOpacity={donutTone(i).opacity} />)}
             </Pie>
           </PieChart>
         </ChartContainer>
       </div>
-      <div className="w-full max-w-[240px] large:min-w-[190px] large:max-w-[320px] large:flex-1 large:px-2 large:py-5"> {/* Figma Data_Chart: 8 px at the sides from Large */}
+      <div className="w-full max-w-[240px] large:min-w-[190px] large:max-w-[340px] large:flex-1 large:p-2.5"> {/* Figma Data_Chart (fourth pass): 10 px around it from Large; its legend is at least 155 px wide, the row wraps under the donut when it does not fit */}
         <ul className="flex w-full flex-col gap-3 large:gap-2">
           {parts.map((p, i) => (
             <li key={p.label} className="flex items-center gap-2 text-body-sm">
@@ -118,7 +118,7 @@ export function ChartSidebar({ highlights, incidents, localities, categories, sh
           <Section title="Localities highlights">
             <div className="grid grid-cols-2 gap-2 [--stat-line:var(--neutral-700)] [--stat-gap:0px] large:[--stat-gap:10px] max-large:[&_[data-stat=trend]]:size-4! max-large:[&_[data-stat=trend]_svg]:size-3! [&>*]:min-w-[120px] [&>:nth-child(n+5)]:hidden [&_[data-stat=unit]]:hidden max-large:[&_[data-stat=graph]]:hidden!"> {/* the sidebar's Stat Cards (owner's Figma, 2026-12-05, third pass): four, two per row, neutral-700 line, never the "Reports" caption; Standard: name + the small trend mark (16 px box, 12 px arrow), no graph, 0 between header and numbers; from Large: the 24 px trend mark and the graph, 10 px between them; at least 120 px wide. The sidebar is 450 px at Large and Extra large, and at Extra large it keeps the Large sizes (the Figma frame sets the Large mode on it): subtitle 14, stat number 18 */}{highlights}</div>
           </Section>
-          {donut.length > 0 && <Section title="Top localities" className="large:flex-1" bodyClass="large:flex large:flex-1 large:flex-col"><Donut parts={donut} /></Section>}
+          {donut.length > 0 && <Section title="Top localities"><Donut parts={donut} /></Section>}
           {cols.length > 0 && <Section title="Reports by category" className="flex-1" bodyClass="flex flex-1 flex-col"><Stacked cols={cols} cats={cats} /></Section>}
         </div>
       </ScrollArea>
