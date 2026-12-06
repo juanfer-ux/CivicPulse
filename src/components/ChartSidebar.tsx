@@ -15,8 +15,8 @@ import { cn } from '@/lib/utils'
  * Each title row has the Figma ghost small "Button" at the right (owner, 2026-12-05); it has no action yet.
  */
 const config = { value: { label: 'Reports', color: 'var(--cobalt-300)' } } satisfies ChartConfig
-const CATEGORY_TONE = ['var(--cat-0)', 'var(--cat-1)'] // the two categories (Obstructive parking, Illegal dumping), version 2 (owner's Figma V2.0 Landing, 2026-12-06): brand-primary at 80 % and neutral-300 (Standard) / neutral-400 (Large, Extra large); the vars are set on the card in `Stacked`. The legend dots follow the bars
-const TONES = [['--neutral-200', 1], ['--neutral-200', 0.85], ['--neutral-300', 0.7], ['--neutral-400', 0.55], ['--neutral-400', 0.4]] as const // the donut's slices and legend dots, version 2 (owner's Figma, 2026-12-06): neutrals, same opacities as the shared donut; the conversation's donuts keep `donutTone`
+const CATEGORY_TONE = ['var(--cat-0)', 'var(--cat-1)'] // the two categories (Obstructive parking, Illegal dumping), version 2 (owner's Figma V2.0 Landing, 2026-12-06): brand-primary at 80 % and neutral-300 at every size (Figma V2 has neutral-400 from Large, 1.7:1, lifted for contrast); the vars are set on the card in `Stacked`. The legend dots follow the bars // TEST (owner, 2026-12-06): dumping is a neutral diagonal hatch (neutral-300 1.5 px stripes every 6 px on neutral-600), parking a solid neutral-200, so the two differ by texture and not only by tone
+const TONES = [['--neutral-200', 1], ['--neutral-200', 0.7], ['--neutral-300', 1], ['--neutral-300', 0.9], ['--neutral-300', 0.85]] as const // the donut's slices and legend dots: neutrals, none under 3:1 against the card (WCAG 1.4.11; owner's Figma V2 went down to 1.2:1, lifted on 2026-12-06); the conversation's donuts keep `donutTone`
 const tone = (i: number) => { const [token, opacity] = TONES[Math.min(i, TONES.length - 1)]; return { color: `var(${token})`, opacity } }
 const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0)
 
@@ -34,6 +34,27 @@ function Section({ title, children, className, bodyClass }: { title: string; chi
 
 function Dot({ color, opacity = 1 }: { color: string; opacity?: number }) {
   return <span className="size-2 shrink-0 rounded-full" style={{ background: color, opacity }} />
+}
+
+const TOP_AS_BARS = true // TEST (owner, 2026-12-06): Top localities as ranked bars, the donut was hard to read; false brings the donut back
+
+/** Ranked bars: name and number on one line, a thin bar under it, all against the biggest. "Others" is a sum of many, so its bar is dimmer (neutral-400, 2026-12-06, about 1.5:1 on the track: the owner chose it over neutral-300). */
+function Ranked({ parts }: { parts: { label: string; value: number }[] }) {
+  const total = sum(parts.map((p) => p.value))
+  const max = Math.max(...parts.map((p) => p.value))
+  return (
+    <ul className="flex flex-col gap-4 rounded-[12px] bg-(--neutral-800) px-4 py-5 large:gap-3 large:rounded-[6px] large:p-4" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
+      {parts.map((p) => (
+        <li key={p.label} className="flex flex-col gap-1.5">
+          <div className="flex items-baseline gap-2 text-body-sm">
+            <span className="min-w-0 flex-1 truncate text-(--fg-secondary)">{p.label}</span>
+            <span className="text-body-sm-strong tabular-nums text-(--fg-primary)">{p.value} · {Math.round((p.value / total) * 100)} %</span>
+          </div>
+          <div className="h-2 rounded-full bg-(--neutral-900)"><div className="h-full rounded-full" style={{ width: `${(p.value / max) * 100}%`, background: p.label === 'Others' ? 'var(--neutral-400)' : 'var(--neutral-200)' }} /></div>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 function Donut({ parts }: { parts: { label: string; value: number }[] }) {
@@ -70,14 +91,14 @@ type Col = { label: string; total: number; parts: number[] }
 function Stacked({ cols, cats }: { cols: Col[]; cats: string[] }) {
   const max = Math.max(1, ...cols.map((c) => c.total))
   return (
-    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] bg-(--neutral-800) px-2.5 py-4 [--cat-0:var(--brand-primary)] [--cat-1:var(--neutral-300)] large:rounded-[6px] large:p-2.5 large:[--cat-1:var(--neutral-400)]">
+    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] bg-(--neutral-800) px-2.5 py-4 [--cat-0:var(--neutral-200)] [--cat-1:repeating-linear-gradient(135deg,var(--neutral-300)_0_1.5px,var(--neutral-600)_1.5px_6px)] large:rounded-[6px] large:p-2.5">
       <div className="flex w-full flex-1 flex-col gap-3 p-1 large:p-4" role="img" aria-label={`Reports by category: ${cols.map((c) => `${c.label} ${c.total}`).join(', ')}`}>
         <div className="flex min-h-[172px] flex-1 gap-2 p-2 large:min-h-[148px]">
           {cols.map((c) => (
             <div key={c.label} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
               <span className="text-body font-medium tabular-nums text-(--fg-primary)">{c.total}</span>
               <div className="flex w-full flex-col-reverse gap-0.5 px-2 large:mx-auto large:w-8 large:px-0" style={{ height: `calc((100% - 30px) * ${c.total / max})` }}>
-                {c.parts.map((v, i) => v > 0 && <span key={i} className="min-h-1 rounded-[4px]" style={{ flex: v, background: CATEGORY_TONE[i % CATEGORY_TONE.length], opacity: i === 0 ? 0.8 : undefined }} />)}
+                {c.parts.map((v, i) => v > 0 && <span key={i} className="min-h-1 rounded-[4px]" style={{ flex: v, background: CATEGORY_TONE[i % CATEGORY_TONE.length] }} />)}
               </div>
               <span className="hidden max-w-full truncate text-caption text-(--fg-secondary) large:block">{c.label}</span>
             </div>
@@ -86,7 +107,7 @@ function Stacked({ cols, cats }: { cols: Col[]; cats: string[] }) {
         <ul className="flex flex-wrap gap-x-6 gap-y-2 p-1">
           {cats.map((name, i) => (
             <li key={name} className="flex min-w-36 items-center gap-2 text-body-sm text-(--fg-secondary) last:min-w-0">
-              <Dot color={CATEGORY_TONE[i % CATEGORY_TONE.length]} opacity={i === 0 ? 0.8 : 1} />
+              <Dot color={CATEGORY_TONE[i % CATEGORY_TONE.length]} />
               {name}
             </li>
           ))}
@@ -119,8 +140,8 @@ export function ChartSidebar({ highlights, incidents, localities, categories, sh
           <Section title="Localities highlights" bodyClass="large:py-1">
             <div className="grid grid-cols-2 gap-2 [--stat-line:var(--neutral-700)] [--stat-gap:0px] large:[--stat-gap:10px] max-large:[&_[data-stat=trend]]:size-4! max-large:[&_[data-stat=trend]_svg]:size-3! [&>*]:min-w-[120px] [&>:nth-child(n+5)]:hidden [&_[data-stat=unit]]:hidden max-large:[&_[data-stat=graph]]:hidden!"> {/* the sidebar's Stat Cards (owner's Figma, 2026-12-05, third pass): four, two per row, neutral-700 line, never the "Reports" caption; Standard: name + the small trend mark (16 px box, 12 px arrow), no graph, 0 between header and numbers; from Large: the 24 px trend mark and the graph, 10 px between them; at least 120 px wide. The sidebar is 450 px at Large and Extra large, and at Extra large it keeps the Large sizes (the Figma frame sets the Large mode on it): subtitle 14, stat number 18 */}{highlights}</div>
           </Section>
-          {donut.length > 0 && <Section title="Top localities" bodyClass="py-1"><Donut parts={donut} /></Section>}
-          {cols.length > 0 && <Section title="Reports by category" className="flex-1" bodyClass="flex flex-1 flex-col py-1"><Stacked cols={cols} cats={cats} /></Section>}
+          {donut.length > 0 && <Section title="Top localities" bodyClass="py-1">{TOP_AS_BARS ? <Ranked parts={donut} /> : <Donut parts={donut} />}</Section>}
+          {cols.length > 0 && <Section title="Reports by category" bodyClass="py-1"><Stacked cols={cols} cats={cats} /></Section>}
         </div>
       </ScrollArea>
     </aside>

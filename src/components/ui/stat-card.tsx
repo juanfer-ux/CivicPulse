@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 /** The trend mark (Figma Stat Trend, owner 2026-11-28): the **bold** arrow alone, no box (a `neutral-700` one until then), in a 24 px space at the right of the name: 16 px: above `red-400`, about `blue-300` (400 until 2026-11-30), low `yellow-400`, below `green-500`. */
 // whole class strings, so Tailwind sees them
-const SPARK = '[--spark:linear-gradient(90deg,var(--cobalt-700),var(--cobalt-300)_46.6%)]' // the graph line, the same in every state (owner's Figma, 2026-11-30; hover had its own)
+const SPARK = '[--spark:linear-gradient(90deg,var(--neutral-900),var(--neutral-200))]' // TEST (owner, 2026-12-06): the colored arrows are back and the line is neutral (neutral-900 to neutral-200 across the whole line width, 46.6 %: neutral-900 to neutral-400 before; neutral-300 to neutral-200 was 3.8:1 to 7.6:1 on the card); it was cobalt-700 to cobalt-300 // the graph line, the same in every state (owner's Figma, 2026-11-30; hover had its own)
 const SPARK_HOVER = 'enabled:hover:bg-(--black) enabled:hover:shadow-[inset_0_0_0_1px_var(--neutral-400)]'
 const SPARK_ON = 'bg-(--black) shadow-[inset_0_0_0_1px_var(--neutral-400)]'
 const GRAPH_H = 32 // Figma Graph / Vector 1 (owner's Figma, 2026-12-05: 32 px high; 40 from 2026-11-23; 50 in the seventh look of 2026-11-20; 48 in the sixth, 32 before)
@@ -69,7 +69,7 @@ export function StatCard({ label, value, trend, selected, onClick, series }: { l
                       }}
                     />
                     {/* the peak: the dot on the newest point */}
-                    <span className="absolute size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--cobalt-100) shadow-[0_0_0_2px_var(--neutral-900)]" style={{ left: g.pts[g.peak][0], top: g.pts[g.peak][1] }} aria-hidden />
+                    <span className="absolute size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--neutral-100) shadow-[0_0_0_2px_var(--neutral-900)]" style={{ left: g.pts[g.peak][0], top: g.pts[g.peak][1] }} aria-hidden />
                   </>
                 )}
               </span>
