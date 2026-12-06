@@ -21,6 +21,7 @@ import { Badge } from '@/components/ui/badge'
 import { CategoryMatch } from '@/components/CategoryMatch'
 import { MapTypeChips, NO_FILTERS, type Filters } from '@/components/FilterBar'
 import { FiltersPanel, filterCount } from '@/components/FiltersPanel'
+import { useSlide } from '@/lib/useSlide'
 import { facetCounts, statusHides, type FacetRow } from '@/lib/facets'
 import { PERIODS } from '@/components/FilterBar'
 import { Chip } from '@/components/ui/chip'
@@ -292,7 +293,12 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     return [...(showIncidents ? filtered : []), ...linkedDots, ...problemIncidents].filter((i) => !seen.has(i.id) && seen.add(i.id))
   }, [showIncidents, filtered, linkedDots, problemIncidents])
   const selected = mapIncidents.find((i) => i.id === selectedId) ?? null
-  const chartsOn = !!data && !filtersOpen && !selected && !selectedProblem // the Chart Sidebar shows while nothing is open (owner's Figma, 2026-12-05); it takes the filters' place in the map column, so they never overlap
+  const chartsMounted = !!data && !selected && !selectedProblem // mounted while nothing is open; it slides out for the Filters and the header button
+  const chartsOn = chartsMounted && !filtersOpen && !modules.rightHidden // the header's right-sidebar button hides it too (owner's Figma, 2026-12-05); the Chart Sidebar shows while nothing is open (owner's Figma, 2026-12-05); it takes the filters' place in the map column, so they never overlap
+  const prevFilters = useRef(filtersOpen)
+  const filtersChanged = prevFilters.current !== filtersOpen // true only in the render that opens or closes the Filters
+  useEffect(() => { prevFilters.current = filtersOpen }, [filtersOpen])
+  const filtersRef = useSlide<HTMLDivElement>(filtersOpen, filtersChanged && filtersOpen && chartsOn === false && chartsMounted && !modules.rightHidden ? 0.3 : 0) // the Filters come in right after the Chart Sidebar has left (owner, 2026-12-05)
   // The problem panel waits until the camera has finished flying to the problem, then slides in from under the agent panel (owner, 2026-11-01). The sidebar collapses at the same moment; for an incident, or when closing, it still changes SIDEBAR_DELAY_MS after the camera starts, so the map does not change width in the first frames of the flight.
   const [shownProblemId, setShownProblemId] = useState<string | null>(null)
   const selectedProblemIdNow = useRef<string | null>(null)
@@ -500,7 +506,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       {data && (
         <>
           {!FILTERS_PUSH && <div className={`absolute inset-0 z-40 bg-black/30 transition-opacity duration-300 ${filtersOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`} onClick={() => setFiltersOpen(false)} aria-hidden />}
-          <div className={`absolute inset-y-0 right-0 ${FILTERS_PUSH ? 'z-30' : 'z-40 shadow-lg'} overflow-hidden transition-transform duration-300 ease-out ${filtersOpen ? 'translate-x-0' : 'translate-x-full'}`} aria-hidden={!filtersOpen} inert={!filtersOpen}>
+          <div ref={filtersRef} className={`absolute inset-y-0 right-0 ${FILTERS_PUSH ? 'z-30' : 'z-40 shadow-lg'} overflow-hidden`} aria-hidden={!filtersOpen} inert={!filtersOpen}>
             <FiltersPanel filters={filters} onChange={setFilters} onClose={() => setFiltersOpen(false)} results={(showProblems ? problemsFiltered.length : 0) + (showIncidents ? filtered.length : 0)} localities={data.localities} categories={data.categories} facets={facets} counts={byGroup} problemCounts={hasProblems ? byProblemStatus : undefined} />
           </div>
         </>
@@ -552,7 +558,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
           </>
         )
       )}
-      {chartsOn && <ChartSidebar highlights={statCards} incidents={data.incidents} localities={data.localities} categories={data.categories} />}
+      {chartsMounted && <ChartSidebar shown={chartsOn} delay={filtersChanged && !filtersOpen ? 0.3 : 0} highlights={statCards} incidents={data.incidents} localities={data.localities} categories={data.categories} />}
       {/* Always there, so a screen reader hears the notice when it arrives. */}
       <div role="status" className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) right-[calc(var(--col-right)+var(--case-right,0px))] z-30 flex justify-center px-4">
         {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} by={sentCase.by} onShowHistory={tuckHistory ? toggleHistory : undefined} />}

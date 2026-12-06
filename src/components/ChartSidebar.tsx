@@ -5,6 +5,7 @@ import { ChartContainer, type ChartConfig } from '@/components/ui/chart'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { donutTone } from '@/lib/donutTones'
 import type { Incident } from '@/lib/incidents'
+import { useSlide } from '@/lib/useSlide'
 import { cn } from '@/lib/utils'
 
 /**
@@ -20,8 +21,8 @@ const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0)
 
 function Section({ title, children, className, bodyClass }: { title: string; children: ReactNode; className?: string; bodyClass?: string }) {
   return (
-    <section aria-label={title} className={cn('flex flex-col px-5 large:py-2', className)}>
-      <div className="flex h-10 items-center justify-between gap-2 py-1"> {/* Figma Case Actions (owner's Figma, 2026-12-05): the title, body-sm-medium in `tertiary`, and a ghost small Button at the right, label "Button" for now, no action yet */}
+    <section aria-label={title} className={cn('flex flex-col px-5 large:mx-auto large:w-full large:max-w-[420px] large:py-2', className)}>
+      <div className="flex h-10 items-center justify-between gap-2 py-1"> {/* From Large the sections are at most 380 px wide of content (420 with the 20 px sides), centered in the 450 px column (owner's Figma, 2026-12-05, fourth pass). Figma Case Actions (owner's Figma, 2026-12-05): the title, body-sm-medium in `tertiary`, and a ghost small Button at the right, label "Button" for now, no action yet */}
         <h2 className="min-w-0 truncate text-body-sm-medium text-(--fg-tertiary)">{title}</h2>
         <Button type="button" variant="ghost" size="sm">Button</Button>
       </div>
@@ -94,7 +95,7 @@ function Stacked({ cols, cats }: { cols: Col[]; cats: string[] }) {
   )
 }
 
-export function ChartSidebar({ highlights, incidents, localities, categories }: { highlights: ReactNode; incidents: Incident[]; localities: { code: number; name: string }[]; categories: { code: string; name: string }[] }) {
+export function ChartSidebar({ highlights, incidents, localities, categories, shown = true, delay = 0 }: { shown?: boolean; delay?: number; highlights: ReactNode; incidents: Incident[]; localities: { code: number; name: string }[]; categories: { code: string; name: string }[] }) {
   const { donut, cols, cats } = useMemo(() => {
     const name = new Map(localities.map((l) => [l.code, l.name]))
     const cat = categories.map((c) => c.code)
@@ -109,8 +110,9 @@ export function ChartSidebar({ highlights, incidents, localities, categories }: 
     const top = ranked.slice(0, 4).map((r) => ({ label: r.label, value: r.total }))
     return { donut: [...top, { label: 'Others', value: sum(ranked.slice(4).map((r) => r.total)) }].filter((p) => p.value > 0), cols: ranked.slice(0, 5) as Col[], cats: categories.map((c) => c.name) }
   }, [incidents, localities, categories])
+  const ref = useSlide<HTMLElement>(shown, delay) // slides out to the right when the Filters open or the header button collapses it, and back in (owner, 2026-12-05)
   return (
-    <aside data-float="right" aria-label="Charts" className="absolute inset-y-0 right-0 z-20 hidden w-(--chart-w) bg-(--neutral-900) shadow-[inset_0_0_0_1px_var(--neutral-700)] large:shadow-[inset_1px_0_0_0_var(--neutral-600)] xlarge:[--text-subtitle:14px] xlarge:[--text-stat-lg:18px] desk:block">
+    <aside ref={ref} inert={!shown} data-float="right" aria-label="Charts" className="absolute inset-y-0 right-0 z-20 hidden w-(--chart-w) bg-(--neutral-900) shadow-[inset_0_0_0_1px_var(--neutral-700)] large:shadow-[inset_1px_0_0_0_var(--neutral-600)] xlarge:[--text-subtitle:14px] xlarge:[--text-stat-lg:18px] desk:block">
       <ScrollArea className="h-full" viewportClassName="[&>div]:!block [&>div]:h-full">
         <div className="flex min-h-full flex-col gap-4 large:py-4">
           <Section title="Localities highlights">

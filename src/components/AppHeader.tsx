@@ -11,8 +11,13 @@ import { setRailSlot } from '@/lib/railSlot'
  */
 export function AppHeader({ recurrence, incident, onBack }: { recurrence: SidebarRecurrence | null; incident: SidebarIncident | null; onBack: () => void }) {
   const open = recurrence ?? incident
-  const { on, rightHidden, setRightHidden } = useModules()
+  const { rightHidden, setRightHidden } = useModules()
   const side = rightHidden ? 'Expand side panel' : 'Collapse side panel'
+  const sideButton = ( // the right-sidebar button at the far right of the header, 20 px icon (owner's Figma, 2026-12-05; on the landing it hides the Chart Sidebar)
+    <Button size="icon" variant="ghost" aria-label={side} title={side} aria-pressed={!rightHidden} onClick={() => setRightHidden((v) => !v)} className="-mr-2">
+      <SidebarSimple weight="regular" className="size-5 -scale-x-100 text-(--neutral-200)" />
+    </Button>
+  )
   return (
     <header className={`hidden h-(--agent-header-h) shrink-0 border-b-[0.5px] border-(--neutral-600) bg-(--neutral-900) ${open ? 'desk:flex' : '[:root[data-sidebar-collapsed]_&]:desk:flex'}`}>
       <div ref={setRailSlot} className="hidden h-full shrink-0 [:root[data-sidebar-collapsed]_&]:desk:block" /> {/* the collapsed menu's logo box (52 x 52, `black-extreme`); empty while the menu is open */}
@@ -35,16 +40,13 @@ export function AppHeader({ recurrence, incident, onBack }: { recurrence: Sideba
           <div className="flex shrink-0 items-center gap-6">
             <p className="text-body-sm-medium text-(--fg-tertiary)">{open.category ?? open.title}</p>
             {recurrence ? <ProblemStatusPill status={recurrence.status} /> : incident && <IncidentStatusPill group={incident.group} />}
-            {on && (
-              <Button size="icon" variant="ghost" aria-label={side} title={side} aria-pressed={!rightHidden} onClick={() => setRightHidden((v) => !v)} className="-mr-2">
-                <SidebarSimple weight="regular" className="size-4 -scale-x-100 text-(--neutral-200)" />
-              </Button>
-            )}
+            {sideButton}
           </div>
         ) : (
           <span className="flex shrink-0 items-center gap-1.5 text-body-sm text-(--fg-secondary)"> {/* no menu yet */}
             All localities
             <CaretDown weight="regular" className="size-4 text-(--neutral-200)" aria-hidden />
+            {sideButton}
           </span>
         )}
       </div>

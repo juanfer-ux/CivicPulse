@@ -28,6 +28,6 @@ describe('AppHeader', () => {
     expect(onBack).toHaveBeenCalledTimes(1)
     rerender(<AppHeader recurrence={null} incident={null} onBack={onBack} />)
     expect(screen.queryByRole('button', { name: /Back/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /side panel/ })).toBeNull() // the sidebar button needs the AI modules provider, like before
+    expect(screen.getByRole('button', { name: /side panel/ })).toBeInTheDocument() // the right-sidebar button is at the far right on the landing too (owner's Figma, 2026-12-05)
   })
 })
