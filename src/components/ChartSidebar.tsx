@@ -16,12 +16,12 @@ import { cn } from '@/lib/utils'
  * Each title row has the Figma ghost small "Button" at the right (owner, 2026-12-05); it has no action yet.
  */
 const config = { value: { label: 'Reports', color: 'var(--cobalt-300)' } } satisfies ChartConfig
-const CATEGORY_TONE = ['var(--indigo-300)', 'var(--indigo-600)'] // the two categories, as the Figma bars (Obstructive parking indigo-300, Illegal dumping indigo-600; owner's Figma, 2026-12-05). Figma's legend dots are still cobalt-200 / cobalt-400: the code draws them like the bars
+const CATEGORY_TONE = ['var(--cat-0)', 'var(--cat-1)'] // the two categories (Obstructive parking, Illegal dumping): Standard indigo-300 / indigo-600, Large and Extra large cobalt-200 / cobalt-400 at 55 % on the bars (owner's Figma Answer Chart · Stacked Bars, 2026-12-05, fourth pass); the vars are set on the card in `Stacked`. The legend dot of the second is always at 55 %
 const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0)
 
 function Section({ title, children, className, bodyClass }: { title: string; children: ReactNode; className?: string; bodyClass?: string }) {
   return (
-    <section aria-label={title} className={cn('flex flex-col px-5 large:mx-auto large:w-full large:max-w-[420px] large:py-2', className)}>
+    <section aria-label={title} className={cn('flex flex-col px-5 large:mx-auto large:w-full large:max-w-[410px] large:py-2', className)}>
       <div className="flex h-10 items-center justify-between gap-2 py-1"> {/* From Large the sections are at most 380 px wide of content (420 with the 20 px sides), centered in the 450 px column (owner's Figma, 2026-12-05, fourth pass). Figma Case Actions (owner's Figma, 2026-12-05): the title, body-sm-medium in `tertiary`, and a ghost small Button at the right, label "Button" for now, no action yet */}
         <h2 className="min-w-0 truncate text-body-sm-medium text-(--fg-tertiary)">{title}</h2>
         <Button type="button" variant="ghost" size="sm">Button</Button>
@@ -38,7 +38,7 @@ function Dot({ color, opacity = 1 }: { color: string; opacity?: number }) {
 function Donut({ parts }: { parts: { label: string; value: number }[] }) {
   const total = sum(parts.map((p) => p.value))
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 rounded-[6px] border border-(--neutral-700) bg-(--surface) px-4 py-[30px] large:flex-row large:flex-wrap large:gap-3 large:p-2.5" role="img" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 rounded-[6px] border border-(--neutral-800) bg-(--surface) px-4 py-[30px] large:flex-row large:flex-wrap large:gap-3 large:p-2.5" role="img" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
       <div className="grid shrink-0 place-items-center py-6 large:px-2 large:py-3"> {/* Figma Graph: 24 px above and below the 141 px donut at Standard; from Large (fourth pass) a 119 px donut with 12 px above and below and 8 at the sides */}
         <ChartContainer config={config} className="size-[142px] large:size-[119px]">
           <PieChart>
@@ -69,14 +69,14 @@ type Col = { label: string; total: number; parts: number[] }
 function Stacked({ cols, cats }: { cols: Col[]; cats: string[] }) {
   const max = Math.max(1, ...cols.map((c) => c.total))
   return (
-    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] border border-(--neutral-700) bg-(--surface) px-5 py-4 large:rounded-[6px] large:p-2.5">
-      <div className="flex w-full flex-1 flex-col gap-3 p-1" role="img" aria-label={`Reports by category: ${cols.map((c) => `${c.label} ${c.total}`).join(', ')}`}>
-        <div className="flex min-h-[172px] flex-1 gap-2 py-2 large:min-h-[148px]">
+    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] border border-(--neutral-800) bg-(--surface) px-5 py-4 [--cat-0:var(--indigo-300)] [--cat-1:var(--indigo-600)] large:rounded-[6px] large:p-2.5 large:[--bar-1-op:0.55] large:[--cat-0:var(--cobalt-200)] large:[--cat-1:var(--cobalt-400)]">
+      <div className="flex w-full flex-1 flex-col gap-3 p-1 large:p-4" role="img" aria-label={`Reports by category: ${cols.map((c) => `${c.label} ${c.total}`).join(', ')}`}>
+        <div className="flex min-h-[172px] flex-1 gap-2 p-2 large:min-h-[148px]">
           {cols.map((c) => (
             <div key={c.label} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
               <span className="text-body font-medium tabular-nums text-(--fg-primary)">{c.total}</span>
-              <div className="flex w-full flex-col-reverse gap-0.5 px-2" style={{ height: `calc((100% - 30px) * ${c.total / max})` }}>
-                {c.parts.map((v, i) => v > 0 && <span key={i} className="min-h-1 rounded-[4px]" style={{ flex: v, background: CATEGORY_TONE[i % CATEGORY_TONE.length] }} />)}
+              <div className="flex w-full flex-col-reverse gap-0.5 px-2 large:mx-auto large:w-8 large:px-0" style={{ height: `calc((100% - 30px) * ${c.total / max})` }}>
+                {c.parts.map((v, i) => v > 0 && <span key={i} className="min-h-1 rounded-[4px]" style={{ flex: v, background: CATEGORY_TONE[i % CATEGORY_TONE.length], opacity: i === 1 ? 'var(--bar-1-op, 1)' : undefined }} />)}
               </div>
               <span className="hidden max-w-full truncate text-caption text-(--fg-secondary) large:block">{c.label}</span>
             </div>
@@ -84,8 +84,8 @@ function Stacked({ cols, cats }: { cols: Col[]; cats: string[] }) {
         </div>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 p-1">
           {cats.map((name, i) => (
-            <li key={name} className="flex items-center gap-2 text-body-sm text-(--fg-secondary)">
-              <Dot color={CATEGORY_TONE[i % CATEGORY_TONE.length]} />
+            <li key={name} className="flex min-w-36 items-center gap-2 text-body-sm text-(--fg-secondary) last:min-w-0">
+              <Dot color={CATEGORY_TONE[i % CATEGORY_TONE.length]} opacity={i === 1 ? 0.55 : 1} />
               {name}
             </li>
           ))}
