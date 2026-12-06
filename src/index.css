@@ -451,9 +451,8 @@
 .map-col:has([data-col='bottom'][data-float]) { --dock-b: var(--strip-h); }
 .map-col:has([data-col='left'][data-float]) { --dock-lr: 132px; }
 .map-col:has([data-col='bottom'][data-float]) .map-zoom { bottom: calc(var(--dock-b) + 6px); }
-.map-col { --chart-w: 300px; } /* the Chart Sidebar's width (owner's Figma, 2026-12-05): Standard 300, Large 400, Extra large 550 */
-@media (min-width: 112.5rem) { .map-col { --chart-w: 400px; } }
-@media (min-width: 160rem) { .map-col { --chart-w: 550px; } }
+.map-col { --chart-w: 300px; } /* the Chart Sidebar's width (owner's Figma, 2026-12-05, third pass): Standard 300, Large 450, Extra large 450 (it was 400 / 550) */
+@media (min-width: 112.5rem) { .map-col { --chart-w: 450px; } }
 .map-col { --case-right: 6px; } /* from the right edge to the X and the map controls of an open case */
 .map-col[data-rcol] { --case-right: 320px; } /* ... past the right column when there is one */
 .map-col[data-rcol='2'] { --case-right: calc(640px + 6px); } /* History and the AI modules side by side */
