@@ -54,9 +54,9 @@ export function AuthLayout({ children, footer }: { children: ReactNode; footer?:
       <div className={cn('relative flex w-full max-w-[640px] flex-col items-center overflow-hidden rounded-xl py-6 desk:order-2 desk:min-w-[450px] desk:flex-1 desk:self-stretch desk:bg-background/25 desk:px-4 desk:py-8 desk:backdrop-blur-[12px]')}>
         <Card className="w-full max-w-[460px] flex-1 justify-center gap-0 border-0 bg-transparent">{children}</Card>
         {footer && <p className="hidden text-center text-caption-medium text-closed desk:block">{footer}</p>}
-        {/* Figma Star on Sign in (owner's Figma, 2026-12-05): it now lives INSIDE the Auth Panel, which clips it. The same 917 px star as the New Investigation landing (turned 180 degrees, cobalt-400 10 % / orange-300 60.6 % / yellow-300 100 %, 30 % opacity, blur 70), its box 473.5 px left of the panel and 296 px down it (32.17 % of the 920 px panel, Figma's vertical constraint is scale), so only its right and upper arms show inside the panel. Still, no animation. */}
+        {/* Figma Star on Sign in (owner's Figma, 2026-12-05): it now lives INSIDE the Auth Panel, which clips it. The same 917 px star as the New Investigation landing (turned 180 degrees, cobalt-400 10 % / orange-300 60.6 % / yellow-300 100 %, 15 % opacity, blur 70), its box 473.5 px left of the panel and 380 px above its top (-41.3 % of the 920 px panel, Figma's vertical constraint is scale; owner moved it and set 15 % opacity, 2026-12-06), so only its lower right arms show inside the panel. Still, no animation. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
-          <svg viewBox="0 0 502 502" className="absolute -left-[473.5px] top-[32.17%] size-[917px] rotate-180 opacity-30 blur-[70px]">
+          <svg viewBox="0 0 502 502" className="absolute -left-[473.5px] -top-[41.3%] size-[917px] rotate-180 opacity-15 blur-[70px]">
             <defs>
               <linearGradient id="auth-star" x1="0.144" y1="0.061" x2="0.849" y2="0.909">
                 <stop offset="0.1" stopColor="var(--cobalt-400)" />
