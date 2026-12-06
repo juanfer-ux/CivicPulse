@@ -4,6 +4,7 @@ import { ViewportBadge } from '@/components/ViewportBadge'
 import { mockChats } from '@/lib/mockChats'
 import { editChat, investigationsOf, moveLastTurn, type Chat } from '@/lib/chats'
 import { DEMO_ADDRESS } from '@/lib/demoScript'
+import { caseLink, parseCaseLink } from '@/lib/caseLink'
 import { Dashboard } from '@/components/Dashboard'
 import type { Area, PlacesShown } from '@/lib/agent'
 import type { PickedSolution } from '@/lib/solutions'
@@ -162,6 +163,22 @@ export default function App() {
   const open = (kind: 'recurrence' | 'incident') => (id: string) => {
     setFocus((f) => ({ kind, id, n: (f?.n ?? 0) + 1 })) // its conversation is chosen by the effect below (recurrences and incidents alike), for a click on the map and in the menu
   }
+  // A link to the open case (owner, 2026-12-05): read once when the lists arrive, then kept in step with the selection. A link to a case that is not in the lists is dropped.
+  const linkRead = useRef(false)
+  const linkOpening = useRef(false) // the linked case was asked for and has not shown up in `selection` yet
+  useEffect(() => {
+    if (!linkRead.current) {
+      const ref = parseCaseLink(location.hash)
+      if (!ref) { linkRead.current = true; return }
+      if (!rows.recurrences.length && !rows.incidents.length) return // the lists are not loaded yet
+      linkRead.current = true
+      if ((ref.kind === 'recurrence' ? rows.recurrences : rows.incidents).some((r) => r.id === ref.id)) { linkOpening.current = true; open(ref.kind)(ref.id); return }
+    }
+    if (selection) linkOpening.current = false
+    else if (linkOpening.current) return
+    const next = caseLink(selection)
+    if (location.hash !== next) history.replaceState(null, '', next || location.pathname + location.search)
+  }, [selection, rows]) // eslint-disable-line react-hooks/exhaustive-deps -- `open` only sets state
   // A recurrence or an incident has its own conversation: the one started while it was open; with none, the agent panel shows an empty one. An investigation never becomes a case's conversation, even if its answers mention the case (owner, 2026-11-28; before, since 2026-11-23, it did). Typing makes the case ongoing: row 1 of its list.
   const [convOf, setConvOf] = useState<Record<string, number>>({})
   const [ongoing, setOngoing] = useState<string[]>([])

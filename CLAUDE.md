@@ -93,6 +93,9 @@ Rules:
 - **Filters collapse the sidebar at any width (owner, 2026-11-23):** opening the filters collapses an expanded sidebar; closing or applying them brings it back, only if the filters were what collapsed it (`Sidebar.tsx`, `stepped`). Before: only at 1,600 px or below with the agent panel open.
 - **The sidebar follows the window both ways:** dropping under 1,800 px collapses an open sidebar, and growing back to 1,800 px or more opens it again at its own width (`Sidebar.tsx`, `NARROW` and `auto`). It only reopens if the resize collapsed it: one the person collapsed (or expanded) with the toggle stays as they left it. Details: [docs/handoff.md](docs/handoff.md).
 
+## Case links (owner, 2026-12-05)
+- An open recurrence or incident is in the address: `#/recurrence/<id>` or `#/incident/<id>` (`src/lib/caseLink.ts`, effect in `App.tsx`). Read once when the lists load; kept in step with the selection by `replaceState`. Access is still the database's (RLS), never the link. The conversation is not part of it (decision 0051). Cases have none yet: not built.
+
 ## Map camera (owner, 2026-11-28)
 Three rules for every viewport size; details in [docs/design.md](docs/design.md) (Map camera).
 - **Selected means centered:** an open recurrence, incident or report sits at the center of the free map area between the left and right side panels. Every side panel says its side with `data-float="left"` or `"right"`.
