@@ -48,8 +48,8 @@ export function AuthLayout({ children, footer }: { children: ReactNode; footer?:
         onPause={() => setPlaying(false)}
         className="absolute inset-0 -z-10 size-full object-cover object-top"
       />
-      {/* TRY (owner, 2026-12-05): the Sign in gradient (Figma's frame fill: neutral-700 at 0 % straight to black at 115 %, no middle stop, from the top-left corner; the page background below uses the same, the shared `--screen-gradient` is unchanged) above the video, to see how it looks. At 60 % opacity (`opacity-60`, change the number to taste) so the video shows through; delete this line to go back. */}
-      <div aria-hidden className="absolute inset-0 -z-[5] bg-[radial-gradient(circle_farthest-corner_at_0%_0%,var(--neutral-700)_0%,#000_115%)] opacity-60" />
+      {/* TRY (owner, 2026-12-05): the Sign in gradient (Figma's frame fill: neutral-700 at 0 % straight to black at 115 %, no middle stop, from the top-left corner; the page background below uses the same, the shared `--screen-gradient` is unchanged) above the video, to see how it looks. At 65 % opacity (`opacity-65`, change the number to taste) so the video shows through; delete this line to go back. */}
+      <div aria-hidden className="absolute inset-0 -z-[5] bg-[radial-gradient(circle_farthest-corner_at_0%_0%,var(--neutral-700)_0%,#000_115%)] opacity-65" />
       {/* The form comes first in the page order (keyboard and screen readers reach it first); `order` puts the picture column back on the left on desktop. */}
       <div className={cn('relative flex w-full max-w-[640px] flex-col items-center overflow-hidden rounded-xl py-6 desk:order-2 desk:min-w-[450px] desk:flex-1 desk:self-stretch desk:bg-background/25 desk:px-4 desk:py-8 desk:backdrop-blur-[12px]')}>
         <Card className="w-full max-w-[460px] flex-1 justify-center gap-0 border-0 bg-transparent">{children}</Card>
