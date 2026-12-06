@@ -27,9 +27,9 @@
   --text-headline-lg--font-weight: 300;
   --text-headline-lg--line-height: 38px;
   --text-headline-lg--letter-spacing: 0.02em;
-  --text-headline: 20px;
+  --text-headline: var(--fs-headline); /* the landing headline per breakpoint (owner's Device variable `text/headline`, 2026-12-05, fifth pass): Standard 20 / 28, Large 28 / 36, Extra large 38 / 46. headline-md (24 / 30) and headline-lg (32 / 38) stay as fixed styles but the landing no longer uses them */
   --text-headline--font-weight: 300;
-  --text-headline--line-height: 28px;
+  --text-headline--line-height: var(--lh-headline);
   --text-headline--letter-spacing: 0.02em;
   --text-headline-md: 24px;
   --text-headline-md--font-weight: 300;
@@ -215,10 +215,12 @@
   --control-lg: 44px;
   --control-icon: 32px; /* Figma control/icon, desktop (2026-10-29); it was 36. Phones keep 44. */
   --control-icon-lg: 44px;
+  --fs-headline: 20px;
+  --lh-headline: 28px;
   --fs-subtitle: 13px; /* Figma `subtitle` per breakpoint (owner's Device variable, 2026-12-05): Standard 13, Large 14, Extra large 16, line 19 */
 }
-@media (min-width: 112.5rem) { :root { --fs-subtitle: 14px; } }
-@media (min-width: 160rem) { :root { --fs-subtitle: 16px; } }
+@media (min-width: 112.5rem) { :root { --fs-subtitle: 14px; --fs-headline: 28px; --lh-headline: 36px; } }
+@media (min-width: 160rem) { :root { --fs-subtitle: 16px; --fs-headline: 38px; --lh-headline: 46px; } }
 
 @theme inline {
   --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
