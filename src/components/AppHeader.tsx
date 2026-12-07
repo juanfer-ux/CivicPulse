@@ -20,7 +20,7 @@ export function AppHeader({ recurrence, incident, onBack }: { recurrence: Sideba
   )
   return (
     <header className={`hidden h-(--agent-header-h) shrink-0 border-b-[0.5px] border-(--neutral-600) bg-(--neutral-900) ${open ? 'desk:flex' : '[:root[data-sidebar-collapsed]_&]:desk:flex'}`}>
-      <div ref={setRailSlot} className="hidden h-full shrink-0 [:root[data-sidebar-collapsed]_&]:desk:block" /> {/* the collapsed menu's logo box (52 x 52, `black-extreme`); empty while the menu is open */}
+      <div ref={setRailSlot} className="hidden h-full shrink-0 [:root[data-sidebar-collapsed]_&]:desk:block" /> {/* the collapsed menu's logo box (209 x 52 with the wordmark, `black-extreme`); empty while the menu is open */}
       <div className="flex min-w-0 flex-1 items-center gap-6 px-6">
         {open && (
           <Button size="icon" variant="ghost" aria-label="Back to New investigation" title="Back to New investigation" onClick={onBack} className="-mx-2 shrink-0">
@@ -38,14 +38,16 @@ export function AppHeader({ recurrence, incident, onBack }: { recurrence: Sideba
         </div>
         {open ? (
           <div className="flex shrink-0 items-center gap-6">
-            <p className="text-body-sm-medium text-(--fg-tertiary)">{open.category ?? open.title}</p>
-            {recurrence ? <ProblemStatusPill status={recurrence.status} /> : incident && <IncidentStatusPill group={incident.group} />}
+            <div className="flex items-center gap-3"> {/* Figma Investigation details (owner's Figma, 2026-12-07): the category and the status 12 px apart; 24 px to the side button */}
+              <p className="text-body-sm-medium text-(--fg-tertiary)">{open.category ?? open.title}</p>
+              {recurrence ? <ProblemStatusPill status={recurrence.status} /> : incident && <IncidentStatusPill group={incident.group} />}
+            </div>
             {sideButton}
           </div>
         ) : (
           <span className="flex shrink-0 items-center gap-1.5 text-body-sm text-(--fg-secondary)"> {/* no menu yet */}
             All localities
-            <CaretDown weight="regular" className="size-4 text-(--neutral-200)" aria-hidden />
+            <CaretDown weight="regular" className="size-5 text-(--neutral-200)" aria-hidden /> {/* Figma Dropdown icon is 20 px (2026-12-07; 16 before) */}
             {sideButton}
           </span>
         )}
