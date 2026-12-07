@@ -43,7 +43,7 @@ function Ranked({ parts }: { parts: { label: string; value: number }[] }) {
   const total = sum(parts.map((p) => p.value))
   const max = Math.max(...parts.map((p) => p.value))
   return (
-    <ul className="flex flex-col gap-4 rounded-[12px] bg-(--sb-card) px-4 py-5 large:gap-3 large:rounded-[6px] large:p-4" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
+    <ul className="flex flex-col gap-4 rounded-[12px] bg-(--sb-card) px-4 py-5 large:rounded-[6px] large:p-5" aria-label={`Reports by locality: ${parts.map((p) => `${p.label} ${p.value}`).join(', ')}`}>
       {parts.map((p) => (
         <li key={p.label} className="flex flex-col gap-1.5">
           <div className="flex items-baseline gap-2 text-body-sm">
@@ -138,7 +138,7 @@ export function ChartSidebar({ highlights, incidents, localities, categories, sh
       <ScrollArea className="h-full" viewportClassName="[&>div]:!block [&>div]:h-full">
         <div className="flex min-h-full flex-col gap-4 py-6">
           <Section title="Localities highlights" bodyClass="large:py-1">
-            <div className="grid grid-cols-2 gap-2 [--stat-fill:var(--sb-card)] [--stat-line:transparent] [--stat-gap:0px] large:[--stat-gap:10px] max-large:[&_[data-stat=trend]]:size-4! max-large:[&_[data-stat=trend]_svg]:size-3! [&>*]:min-w-[120px] [&>:nth-child(n+5)]:hidden [&_[data-stat=unit]]:hidden max-large:[&_[data-stat=graph]]:hidden!"> {/* the sidebar's Stat Cards (owner's Figma, 2026-12-05, third pass): four, two per row, neutral-700 line, never the "Reports" caption; Standard: name + the small trend mark (16 px box, 12 px arrow), no graph, 0 between header and numbers; from Large: the 24 px trend mark and the graph, 10 px between them; at least 120 px wide. The sidebar is 450 px at Large and Extra large, and at Extra large it keeps the Large sizes (the Figma frame sets the Large mode on it): subtitle 16 (label), stat number 24 at Large and Extra large (owner's Figma V3, 2026-12-06; Extra large had been forced to Large sizes 14 / 18 by an override, so its numbers never grew) */}{highlights}</div>
+            <div className="grid grid-cols-2 gap-2 [--stat-fill:var(--sb-card)] [--stat-line:transparent] [--stat-px:16px] [--stat-pt:16px] [--stat-pb:12px] [--stat-gap:0px] large:[--stat-gap:4px] max-large:[&_[data-stat=trend]]:size-4! max-large:[&_[data-stat=trend]_svg]:size-3! [&>*]:min-w-[120px] [&>:nth-child(n+5)]:hidden [&_[data-stat=unit]]:hidden max-large:[&_[data-stat=graph]]:hidden!"> {/* the sidebar's Stat Cards (owner's Figma, 2026-12-05, third pass): four, two per row, neutral-700 line, never the "Reports" caption; Standard: name + the small trend mark (16 px box, 12 px arrow), no graph, 0 between header and numbers; from Large: the 24 px trend mark and the graph, 10 px between them; at least 120 px wide. The sidebar is 450 px at Large and Extra large, and at Extra large it keeps the Large sizes (the Figma frame sets the Large mode on it): subtitle 16 (label), stat number 24 at Large and Extra large (owner's Figma V3, 2026-12-06; Extra large had been forced to Large sizes 14 / 18 by an override, so its numbers never grew) */}{highlights}</div>
           </Section>
           {donut.length > 0 && <Section title="Top localities" bodyClass="py-1">{TOP_AS_BARS ? <Ranked parts={donut} /> : <Donut parts={donut} />}</Section>}
           {cols.length > 0 && <Section title="Reports by category" bodyClass="py-1"><Stacked cols={cols} cats={cats} /></Section>}

@@ -105,6 +105,9 @@ Rules:
 ## Case links (owner, 2026-12-05)
 - An open recurrence or incident is in the address: `#/recurrence/<id>` or `#/incident/<id>` (`src/lib/caseLink.ts`, effect in `App.tsx`). Read once when the lists load; kept in step with the selection by `replaceState`. Access is still the database's (RLS), never the link. The conversation is not part of it (decision 0051). Cases have none yet: not built.
 
+## Landing map view per tier (owner, 2026-12-07)
+- The map opens at its own view per tier (`startView` in `IncidentMap.tsx`, also the home button): Standard lng -74.0713, lat 4.61175, zoom 11.65; Large -74.08714, 4.61528, 12.34; Extra large -74.07171, 4.61629, 13.03; pitch 60 and bearing -28.56 everywhere. Read off the map itself by the owner.
+
 ## Map camera (owner, 2026-11-28)
 Three rules for every viewport size; details in [docs/design.md](docs/design.md) (Map camera).
 - **Selected means centered:** an open recurrence, incident or report sits at the center of the free map area between the left and right side panels. Every side panel says its side with `data-float="left"` or `"right"`.
