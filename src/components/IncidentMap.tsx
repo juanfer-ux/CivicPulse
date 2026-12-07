@@ -1,4 +1,4 @@
-import { XLARGE } from '@/lib/breakpoints'
+import { LARGE, XLARGE } from '@/lib/breakpoints'
 import { type Place, type PlaceKind } from '@/lib/places'
 import { drawingPoints, type SolutionId } from '@/lib/solutions'
 import { SolutionOverlay } from '@/components/SolutionOverlay'
@@ -164,8 +164,12 @@ const BOGOTA_BOUNDS: [[number, number], [number, number]] = [[-74.27, 4.42], [-7
 /** The basemap's land layers: painted with --map-land, or hidden while LAND_ON is false. */
 const LAND_LAYERS = ['background', 'landcover', 'landuse', 'landuse_residential', 'park_national_park', 'park_nature_reserve']
 const START_BASE = { center: [-74.09798, 4.65245] as [number, number], pitch: 60, bearing: -28.56 }
-/** The landing view; its zoom depends on the screen tier (owner, 2026-12-06): 11.6 up to Large (it was 11 before 2026-11-16), 13.34 from Extra large. Standard and Large may get their own values later. */
-const startView = () => ({ ...START_BASE, zoom: window.innerWidth >= XLARGE ? 13.34 : 11.6 })
+/** The landing view by screen tier (owner, 2026-12-07, read off the map itself; pitch 60 and bearing -28.56 everywhere): Standard lng -74.0713, lat 4.61175, zoom 11.65; Large -74.08714, 4.61528, 12.34; Extra large -74.07171, 4.61629, 13.03. Before: zoom 11.6 at the old centre (11 before 2026-11-16). */
+const startView = () => {
+  const w = window.innerWidth
+  const at = (center: [number, number], zoom: number) => ({ ...START_BASE, center, zoom })
+  return w >= XLARGE ? at([-74.07171, 4.61629], 13.03) : w >= LARGE ? at([-74.08714, 4.61528], 12.34) : at([-74.0713, 4.61175], 11.65)
+}
 const NO_SPOTS: string[][] = []
 const SPOT_MIN_PX = 72 // radius on screen of a repeated location's circle at the farthest zoom (twice the recurrence ring's minimum; owner, 2026-11-08: bigger), so every spot is visible from the whole-city view
 const SPOT_MIN_M = 120 // and its real size when zoomed in (twice the recurrence's 60 m)

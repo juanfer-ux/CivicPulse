@@ -34,7 +34,7 @@ export function StatCard({ label, value, trend, selected, onClick, series }: { l
   const g = series && w > 0 ? sparkPoints(series, w, GRAPH_H) : null
   return (
     <Tag
-      className={`@container flex min-w-0 flex-col gap-(--stat-gap,4px) rounded-[6px] p-[17px] pb-[13px] text-left ${SPARK} ${selected ? SPARK_ON : `bg-(--stat-fill,var(--neutral-800)) shadow-[inset_0_0_0_1px_var(--stat-line,var(--neutral-600))] ${SPARK_HOVER}`}`}
+      className={`@container flex min-w-0 flex-col gap-(--stat-gap,4px) rounded-[6px] px-(--stat-px,17px) pt-(--stat-pt,17px) pb-(--stat-pb,13px) text-left ${SPARK} ${selected ? SPARK_ON : `bg-(--stat-fill,var(--neutral-800)) shadow-[inset_0_0_0_1px_var(--stat-line,var(--neutral-600))] ${SPARK_HOVER}`}`}
       {...(onClick ? { type: 'button' as const, onClick, 'aria-pressed': !!selected } : {})}
     >
       <span className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 px-px"> {/* Figma Header (owner's Figma, 2026-11-20, fifth look): the name and the trend mark only, 24 px high ("Reports" went back down to the number row) */}
