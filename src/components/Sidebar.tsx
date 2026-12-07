@@ -662,9 +662,12 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
   const rail =
     collapsed && railSlot
       ? createPortal(
-          <Button variant="ghost" className="group h-full w-13 rounded-none border-0 bg-(--black-extreme) p-0 hover:bg-(--black-extreme)" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* Figma Header's logo box (owner, 2026-11-30): 56 x 56, `black` (`neutral-800` for part of that day), the 32 px mark; the only line is the header row's own, under it. Before: 70 x 68, 40 px mark, lines at the right and under it. */}
-            <img src={mark} alt="" width={32} height={32} className="shrink-0 group-hover:hidden group-focus-visible:hidden" />
-            <SidebarSimple weight="regular" className="hidden size-5 -scale-x-100 group-hover:block group-focus-visible:block" aria-hidden />
+          <Button variant="ghost" className="group h-full w-[209px] justify-start gap-[11.03px] rounded-none border-0 bg-(--black-extreme) px-[17.53px] hover:bg-(--black-extreme)" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* Figma Header's logo box (owner, 2026-11-30): 56 x 56, `black` (`neutral-800` for part of that day), the 32 px mark; the only line is the header row's own, under it. Before: 70 x 68, 40 px mark, lines at the right and under it. */}
+            <span className="grid size-8 shrink-0 place-items-center"> {/* the mark (32 px) swaps for the expand icon on hover; the wordmark stays (Figma Header > Logo, 209 x 52, owner's Figma V3, 2026-12-07) */}
+              <img src={mark} alt="" width={32} height={32} className="group-hover:hidden group-focus-visible:hidden" />
+              <SidebarSimple weight="regular" className="hidden size-5 -scale-x-100 group-hover:block group-focus-visible:block" aria-hidden />
+            </span>
+            <img src={wordmark} alt="Civic Pulse" width={130.76} height={9.93} className="shrink-0" />
           </Button>,
           railSlot,
         )
