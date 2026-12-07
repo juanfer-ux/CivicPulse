@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
  * Each title row has the Figma ghost small "Button" at the right (owner, 2026-12-05); it has no action yet.
  */
 const config = { value: { label: 'Reports', color: 'var(--cobalt-300)' } } satisfies ChartConfig
-const CATEGORY_TONE = ['var(--cat-0)', 'var(--cat-1)'] // the two categories (Obstructive parking, Illegal dumping), version 2 (owner's Figma V2.0 Landing, 2026-12-06): brand-primary at 80 % and neutral-300 at every size (Figma V2 has neutral-400 from Large, 1.7:1, lifted for contrast); the vars are set on the card in `Stacked`. The legend dots follow the bars // TEST (owner, 2026-12-06): dumping is a neutral diagonal hatch (neutral-300 1.5 px stripes every 6 px on neutral-600), parking a solid neutral-200, so the two differ by texture and not only by tone
+const CATEGORY_TONE = ['var(--cat-0)', 'var(--cat-1)'] // the two categories (Obstructive parking, Illegal dumping), version 2 (owner's Figma V2.0 Landing, 2026-12-06): brand-primary at 80 % and neutral-300 at every size (Figma V2 has neutral-400 from Large, 1.7:1, lifted for contrast); the vars are set on the card in `Stacked`. The legend dots follow the bars // TEST (owner, 2026-12-06): dumping is a neutral diagonal hatch (neutral-300 on neutral-600, an 8 px tile cut on whole pixels so every stripe is 2 px of 8, 2026-12-07; stops sit between pixel centers, keep them), parking a solid neutral-200, so the two differ by texture and not only by tone
 const TONES = [['--neutral-200', 1], ['--neutral-200', 0.7], ['--neutral-300', 1], ['--neutral-300', 0.9], ['--neutral-300', 0.85]] as const // the donut's slices and legend dots: neutrals, none under 3:1 against the card (WCAG 1.4.11; owner's Figma V2 went down to 1.2:1, lifted on 2026-12-06); the conversation's donuts keep `donutTone`
 const tone = (i: number) => { const [token, opacity] = TONES[Math.min(i, TONES.length - 1)]; return { color: `var(${token})`, opacity } }
 const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0)
@@ -91,7 +91,7 @@ type Col = { label: string; total: number; parts: number[] }
 function Stacked({ cols, cats }: { cols: Col[]; cats: string[] }) {
   const max = Math.max(1, ...cols.map((c) => c.total))
   return (
-    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] bg-(--sb-card) px-2.5 py-4 [--cat-0:var(--neutral-200)] [--cat-1:repeating-linear-gradient(135deg,var(--neutral-300)_0_1.5px,var(--neutral-600)_1.5px_6px)] large:rounded-[6px] large:p-2.5">
+    <div className="flex flex-1 flex-col items-center justify-center rounded-[8px] bg-(--sb-card) px-2.5 py-4 [--cat-0:var(--neutral-200)] [--cat-1:linear-gradient(135deg,var(--neutral-300)_0_9.375%,var(--neutral-600)_0_46.875%,var(--neutral-300)_0_59.375%,var(--neutral-600)_0_96.875%,var(--neutral-300)_0)_0_0/8px_8px] large:rounded-[6px] large:p-2.5">
       <div className="flex w-full flex-1 flex-col gap-3 p-1 large:p-4" role="img" aria-label={`Reports by category: ${cols.map((c) => `${c.label} ${c.total}`).join(', ')}`}>
         <div className="flex min-h-[172px] flex-1 gap-2 p-2 large:min-h-[148px]">
           {cols.map((c) => (
