@@ -1,5 +1,5 @@
 import { useId, useMemo, type ReactNode } from 'react'
-import { ArrowRight, CaretDown } from '@phosphor-icons/react'
+import { ArrowUpRight, CaretDown } from '@phosphor-icons/react'
 import { TeamActivity } from '@/components/TeamActivity'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -27,7 +27,7 @@ function Section({ title, children, className }: { title: string; children: Reac
     <section aria-labelledby={id} className={cn('flex flex-col gap-1', className)}>
       <div className="flex h-10 items-center justify-between gap-2 py-1"> {/* Figma Case Actions: the title, body-sm-medium in `tertiary`, and a link small right arrow, named "View all" for screen readers (owner, 2026-12-07; the words before) (owner, 2026-12-07; the label was "Button"), no side padding so it ends on the card's edge (Figma Button padding=none), no action yet */}
         <h2 id={id} className="min-w-0 truncate text-body-sm-medium text-(--fg-tertiary)">{title}</h2>
-        <Button type="button" variant="link" size="sm" padding="none" className="text-(--neutral-200)" aria-label={`View all: ${title}`}><ArrowRight weight="regular" className="size-4" aria-hidden /></Button>
+        <Button type="button" variant="link" size="sm" padding="none" className="text-(--neutral-200)" aria-label={`View all: ${title}`}><ArrowUpRight weight="regular" className="size-4" aria-hidden /></Button>
       </div>
       {children}
     </section>

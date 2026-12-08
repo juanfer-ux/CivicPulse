@@ -5,6 +5,8 @@ import type { AppRole } from '@/lib/auth'
 import { ROLE_LABELS } from '@/lib/roles'
 
 const ROLE_ICON = { super_admin: ShieldStar, locality_admin: MapPinArea, specialist_operator: HardHat } satisfies Record<AppRole, unknown> // the Figma Role Badge's icons
+// The Figma Role Badge's icon and line colors per role (owner, 2026-12-07).
+const ROLE_TONE: Record<AppRole, string> = { super_admin: 'border-(--neutral-600) text-(--indigo-100)', locality_admin: 'border-(--neutral-500) text-(--orange-300)', specialist_operator: 'border-(--neutral-600) text-(--green-300)' }
 
 // ponytail: made-up people and numbers; there is no activity query yet. Replace with real rows once the owner says what the two numbers count.
 const TEAM: { name: string; role: AppRole; locality: string; count: number; cleared: number }[] = [
@@ -27,8 +29,8 @@ export function TeamActivity() {
                   <span className="truncate text-body-sm-medium text-(--fg-secondary)">{p.name}</span>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <button type="button" aria-label={ROLE_LABELS[p.role]} className="absolute top-[7px] left-[30px] rounded-full border border-(--neutral-600) bg-(--neutral-900) p-[5px] text-(--neutral-300)">
-                        <Icon weight="fill" className="size-3.5" aria-hidden /> {/* 14 px: the owner's exception to the icon grid, role badges only (2026-12-07) */}
+                      <button type="button" aria-label={ROLE_LABELS[p.role]} className={`absolute top-[9px] left-[23px] rounded-full border bg-(--neutral-900) p-[5px] ${ROLE_TONE[p.role]}`}>
+                        <Icon weight="fill" className="fill-stroke size-3.5" aria-hidden /> {/* 14 px: the owner's exception to the icon grid, role badges only (2026-12-07) */}
                       </button>
                     </TooltipTrigger>
                     <TooltipContent side="top">{ROLE_LABELS[p.role]}</TooltipContent>
