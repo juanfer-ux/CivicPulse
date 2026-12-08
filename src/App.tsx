@@ -13,6 +13,7 @@ import { AGENT_FLOOR, agentDefaultFor, agentMaxFor, AgentResizer } from '@/compo
 import { AppHeader, CaseTitleRow } from '@/components/AppHeader'
 import { InvestigatePanel, type Turn } from '@/components/InvestigatePanel'
 import { ModulesProvider } from '@/components/modules/ModulesProvider'
+import { useAuth } from '@/lib/auth'
 import { CASE_MAP_W } from '@/lib/modules'
 import { Sidebar, type SidebarIncident, type SidebarRecurrence, type SidebarSelection } from '@/components/Sidebar'
 
@@ -35,6 +36,7 @@ export default function App() {
     window.addEventListener('sidebar-now', on) // sent by Sidebar when it opens, closes or is resized
     return () => (window.removeEventListener('resize', on), window.removeEventListener('sidebar-now', on))
   }, [])
+  const { profile } = useAuth() // the name on the byline of a module this person adds
   const [selection, setSelection] = useState<SidebarSelection | null>(null)
   const caseOpen = selection?.kind === 'recurrence' || selection?.kind === 'incident'
   const [narrow, setNarrow] = useState(false) // the panel narrows for an open case only after the case has loaded: a beat after it opens (owner, 2026-12-04); it widens again at once when the case closes
@@ -223,7 +225,7 @@ export default function App() {
   const [inspecting, setInspecting] = useState(false) // an incident or problem is open: the sidebar collapses (the 360 px panel overlays the map, which keeps its size; see Dashboard)
 
   return (
-    <ModulesProvider conversation={active.id}>
+    <ModulesProvider conversation={active.id} by={profile?.full_name ?? undefined}>
     <div className="flex h-svh overflow-hidden bg-(image:--screen-gradient)">
       {import.meta.env.DEV && <ViewportBadge />}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-sm focus:bg-card focus:px-3 focus:py-2 focus:text-body-sm focus:text-foreground focus:outline focus:outline-2 focus:outline-ring">

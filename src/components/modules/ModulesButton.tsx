@@ -1,8 +1,9 @@
 import { shelfModules, suggestedArea, MODULES } from '@/lib/modules'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, DotsSixVertical, Sparkle } from '@phosphor-icons/react'
+import { Check, HandGrabbing, Sparkle } from '@phosphor-icons/react'
 import { useModules } from '@/components/modules/ModulesProvider'
+import { ModuleByline } from '@/components/modules/ModuleByline'
 import { Button } from '@/components/ui/button'
 
 /** Where each spark flies from the button's star, in px, and when it leaves: 11 placed by hand (two small bursts), then 40 on the golden angle in four rings, thrown in waves over about 1.5 s (owner, 2026-12-04: many more sparks). */
@@ -36,13 +37,30 @@ function NeonLine({ fromY, getTarget }: { fromY: number; getTarget: () => HTMLEl
 
 /** The map's AI modules button. When a module is added from an answer it calls for attention once (owner, 2026-12-04, option D6): a neon line arrives from the Add button's height, then the button glows and throws sparks and a callout says what happened. The star stays still. Styles: `.ai-*` in index.css; with reduced motion only a still cobalt ring and the callout show. */
 export function ModulesButton() {
-  const { saved, addedY, open, drag, startDrag, dockAt } = useModules()
+  const { saved, addedY, open, drag, startDrag, dockAt, by, addedOn } = useModules()
   // the newest first, then what every case has; four at most, as drawn
   const latest = open.kind ? shelfModules(open.kind, saved).sort((a, b) => saved.indexOf(b) - saved.indexOf(a)).slice(0, 4) : []
   const ref = useRef<HTMLButtonElement>(null)
   const [base, setBase] = useState(saved.length) // what was already added when the button appeared: only a new one celebrates
   if (saved.length < base) setBase(saved.length) // another conversation started the modules again
   const added = saved.length > base
+  const dragged = useRef(false)
+  /** The whole card drags: the drag starts once the pointer has moved 5 px, so a plain click still adds. */
+  const press = (type: (typeof latest)[number]) => (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const target = e.currentTarget, x = e.clientX, y = e.clientY
+    dragged.current = false
+    const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop) }
+    const move = (m: PointerEvent) => {
+      if (Math.hypot(m.clientX - x, m.clientY - y) < 5) return
+      stop()
+      dragged.current = true
+      startDrag(type)({ currentTarget: target, pointerId: m.pointerId, clientX: m.clientX, clientY: m.clientY, preventDefault: () => m.preventDefault() } as unknown as ReactPointerEvent)
+      target.blur() // or the focus would bring the shelf back after the drop
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
+  }
   const after = { '--d': `${ARRIVES}s` } as CSSProperties
   return (
     <span className="group relative inline-flex" onKeyDown={(e) => { if (e.key === 'Escape') (document.activeElement as HTMLElement | null)?.blur() }}>
@@ -62,18 +80,22 @@ export function ModulesButton() {
           <span className="mt-1 block text-caption text-(--fg-secondary)">Use it on any recurrence or incident.</span>
         </span>
       )}
-      {/* Rolling over (or focusing) the button opens the shelf above it (owner's Figma, 2026-12-08). Drag a box by its grip to a docking area; a click docks it in its first one. The boxes are empty on purpose: the owner decides what goes in them. */}
+      {/* Rolling over (or focusing) the button opens the shelf above it (owner's Figma, 2026-12-08). Drag a card to a docking area; a click docks it in its first one. Name and byline are inside the card; pointing covers it with "Drag to the map" (option F of /#module-authors). */}
       {latest.length > 0 && (
         <span className={`absolute bottom-full left-0 z-20 block w-max pb-1.5 ${drag ? 'invisible' : 'invisible group-focus-within:visible group-hover:visible'}`}>
           <span className="flex flex-col gap-6 rounded-md border border-(--neutral-700) bg-(--neutral-900) p-4 text-left shadow-lg">
             <span className="block text-body-sm text-(--neutral-200)">Based on your previous investigations.<br />Add one and it adapts to whatever you open next.</span>
             <span className="flex gap-4">
               {latest.map((type) => (
-                <span key={type} data-drag-header className="relative flex w-[170px] flex-col gap-1">
-                  <button type="button" aria-label={`Add ${MODULES[type].title} to the map`} onClick={(e) => { dockAt(suggestedArea(type), type); e.currentTarget.blur() }} className="h-[83px] w-full cursor-pointer rounded-md bg-[#19191f] outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
-                  <span aria-hidden onPointerDown={startDrag(type)} className="absolute top-1 left-1 grid size-6 cursor-grab touch-none place-items-center text-(--neutral-300) active:cursor-grabbing"><DotsSixVertical className="size-4" /></span>
-                  <span className="text-caption text-(--fg-tertiary)">{MODULES[type].title}</span>
-                </span>
+                <button key={type} type="button" data-drag-header aria-label={`Add ${MODULES[type].title} to the map`} aria-describedby={`shelf-${type}`} onPointerDown={press(type)}
+                  onClick={(e) => { if (dragged.current && e.detail) return; dockAt(suggestedArea(type), type); e.currentTarget.blur() }}
+                  className="group/card relative flex h-[128px] w-[170px] cursor-grab touch-none flex-col justify-between overflow-hidden rounded-md bg-[#19191f] p-3 text-left outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing">
+                  <span className="line-clamp-2 text-caption-medium text-(--fg-secondary)">{MODULES[type].title}</span>
+                  <span id={`shelf-${type}`} className="flex w-full items-center gap-2"><ModuleByline by={by} on={addedOn[type]} /></span>
+                  <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 bg-(--neutral-800)/95 text-caption-medium text-(--fg-primary) opacity-0 transition-opacity group-hover/card:opacity-100 group-focus-visible/card:opacity-100" aria-hidden>
+                    <HandGrabbing className="size-6" />Drag to the map
+                  </span>
+                </button>
               ))}
             </span>
           </span>
