@@ -24,7 +24,7 @@ const CAROUSEL_MAX = 6 // a report card shows at most six items (owner, 2026-11-
 const COVER_MAX = 3
 
 /** `carousel` (owner, 2026-11-09, the report card in the Occurrences History): 168 px tiles (Figma Opened Report, 2026-11-29; 246 from 2026-11-26) at the full width, at most six, one at a time. The strip's own scrollbar is hidden because the arrows and the dots do its job. */
-export function MediaGallery({ incidentId, carousel: asStrip = false, cover = false }: { incidentId: string; carousel?: boolean; cover?: boolean }) {
+export function MediaGallery({ incidentId, carousel: asStrip = false, cover = false, example }: { incidentId: string; carousel?: boolean; cover?: boolean; example?: string /* an illustrative picture for the first tile while it has no file */ }) {
   const carousel = asStrip || cover // `cover` (owner, 2026-11-27, the Overview card): the same carousel, photos only, three at most, 180 px high
   const [loaded, setLoaded] = useState<{ id: string; rows: Media[] } | null>(null)
   const strip = useRef<HTMLDivElement>(null)
@@ -57,9 +57,10 @@ export function MediaGallery({ incidentId, carousel: asStrip = false, cover = fa
   if (carousel) {
     const shown = tiles
     const tile = (m: Media | null, className: string, k: number) => (
-      <div key={m?.id ?? 'none'} className={`relative ${cover ? 'h-[180px]' : 'h-[168px]'} rounded-md border border-dashed border-(--neutral-500) bg-(--neutral-800) text-muted-foreground ${className}`} title={m?.is_placeholder === false ? 'File stored' : 'Placeholder: no file yet'}>
-        <span className="absolute bottom-2 left-2 text-caption-medium">
-          {m?.kind === 'video' ? `Video${m.duration_seconds ? ` ${clock(m.duration_seconds)}` : ''}` : m ? `Photo ${k + 1}` : 'No file'}
+      <div key={m?.id ?? 'none'} className={`relative ${cover ? 'h-[180px]' : 'h-[168px]'} rounded-md bg-(--neutral-800) text-muted-foreground ${cover ? '' : 'border border-dashed border-(--neutral-500)'} ${className}`} title={m?.is_placeholder === false ? 'File stored' : 'Placeholder: no file yet'}>
+        {example && k === 0 && m?.is_placeholder !== false && <img src={example} alt="Example photo of a vehicle parked on a sidewalk, not from this report" className="size-full rounded-[inherit] object-cover" />}
+        <span className={`absolute bottom-2 left-2 text-caption-medium ${example && k === 0 && m?.is_placeholder !== false ? 'rounded-sm bg-(--neutral-900)/80 px-1 text-(--fg-primary)' : ''}`}>
+          {m?.kind === 'video' ? `Video${m.duration_seconds ? ` ${clock(m.duration_seconds)}` : ''}` : example && k === 0 && m?.is_placeholder !== false ? 'Example photo' : m ? `Photo ${k + 1}` : 'No file'}
         </span>
       </div>
     )

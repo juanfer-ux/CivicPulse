@@ -37,6 +37,13 @@ function Under({ tl, actions, color }: { tl: Timeline; actions: Action[]; color:
 }
 const ActionLines = ({ tl, actions, color }: { tl: Timeline; actions: Action[]; color: string }) => actions.map((a) => <span key={a.id} className="absolute inset-y-0 border-l border-dashed opacity-60" style={{ left: `${across(tl)(a.at)}%`, borderColor: color }} aria-hidden />)
 
+/** The plot's grid (owner, 2026-12-08): a thin frame and a line at each date under it, the same quiet line as the rows and hours. A ring, not a border, so nothing shifts. */
+const Grid = ({ tl }: { tl: Timeline }) => (
+  <span className="pointer-events-none absolute inset-0 ring-1 ring-(--neutral-700) ring-inset" aria-hidden>
+    {tl.ticks.map((t) => <span key={t} className="absolute inset-y-0 border-l border-(--neutral-700)" style={{ left: `${across(tl)(t)}%` }} />)}
+  </span>
+)
+
 /** `fill`: the chart takes the height of its box (a docked module) instead of its own fixed size, so on the bottom strip it uses the whole width and height (owner, 2026-12-04). */
 type Props = { tl: Timeline; reports: Report[]; actions: Action[]; color: string; fill?: boolean }
 
@@ -48,7 +55,7 @@ function Vehicles({ tl, reports, actions, color, fill }: Props) {
     <div className={`flex flex-col gap-3 ${fill ? 'h-full' : ''}`}>
       <ScrollArea className={fill ? 'min-h-0 flex-1' : undefined} viewportClassName={`${fill ? '' : 'max-h-[320px]'} [&>div]:!block`}>
         <div className="relative flex flex-col">
-          <div className="pointer-events-none absolute inset-y-0 right-6 left-24"><ActionLines tl={tl} actions={actions} color={color} /></div>
+          <div className="pointer-events-none absolute inset-y-0 right-6 left-24"><Grid tl={tl} /><ActionLines tl={tl} actions={actions} color={color} /></div>
           {tl.vehicles.map((v) => (
             <div key={v.plate} className="flex h-7 items-center gap-3 rounded-sm hover:bg-(--neutral-800)">
               <span className="w-[84px] shrink-0"><Plate p={v.plate} /></span>
@@ -83,6 +90,7 @@ function TimeOfDay({ tl, reports, actions, color, fill }: Props) {
           {hours.map((h) => <span key={h} className="absolute right-0 -translate-y-1/2" style={{ top: `${y(h)}%` }}>{h}:00</span>)}
         </div>
         <div className={`relative ${fill ? '' : 'h-56'} flex-1 overflow-hidden`}>
+          <Grid tl={tl} />
           {hours.map((h) => <span key={h} className="absolute inset-x-0 border-t border-(--neutral-700)" style={{ top: `${y(h)}%` }} aria-hidden />)}
           {summary.peaked && PEAKS.filter((p) => p.to > lo && p.from < hi).map((p) => (
             <span key={p.name} className="absolute inset-x-0 rounded-sm bg-(--cobalt-400)/15" style={{ top: `${y(Math.max(lo, p.from))}%`, height: `${y(Math.min(hi, p.to)) - y(Math.max(lo, p.from))}%` }}>

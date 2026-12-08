@@ -56,6 +56,8 @@ type Data = { incidents: Incident[]; localities: Locality[]; categories: Categor
 
 
 interface Props {
+  /** The open case's title row on the map (Standard desktop). */
+  caseTitle?: ReactNode
   highlightIds: string[]
   placesFor?: PlacesShown | null // the agent's answer about places: the recurrence and the places the map draws
   solution?: PickedSolution | null // the option picked in the agent's answer, drawn around that recurrence
@@ -82,7 +84,7 @@ interface Props {
 const FILTERS_PUSH = true
 const FILTERS_W = 360 // the Filters panel's width (owner, 2026-11-27; 420 before); FiltersPanel.tsx draws the same
 
-export function Dashboard({ clearFor = null, solution = null, placesFor: askedPlaces = null, highlightIds, areas, spots, focusCode, zoomTo, onZoomLocality, onClearHighlight, closeCase, onInspect, focus, onRows, onSelection, children }: Props) {
+export function Dashboard({ clearFor = null, solution = null, placesFor: askedPlaces = null, highlightIds, areas, spots, focusCode, zoomTo, onZoomLocality, onClearHighlight, closeCase, onInspect, focus, onRows, onSelection, caseTitle, children }: Props) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [now] = useState(() => Date.now())
@@ -256,7 +258,6 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   // The modules' right column (decision 0049, behind /?modules=1) pushes the map content: --dock-w feeds .map-col.
   const modules = useModules()
   const caseOpen = !!selectedProblem || !!selectedId // modules exist only while a case is open: with none open they push nothing (owner, 2026-11-20: the stat cards stayed squeezed to the right, leaving an empty strip)
-  const dockW = modules.on && caseOpen ? pushOf(modules.placed, 'right', modules.follow, selectedProblem?.id ?? null, caseOpen) : 0
   const dockL = modules.on && caseOpen ? pushOf(modules.placed, 'left', modules.follow, selectedProblem?.id ?? null, caseOpen) : 0
   const filtersPush = FILTERS_PUSH && filtersOpen ? FILTERS_W : 0 // the panel, flush with the window's right edge (no page padding around it since 2026-11-15)
   // How many Stat Cards share a row follows the map column's width (owner, 2026-11-30); a hidden grid measures 0 and keeps the last count.
@@ -310,19 +311,11 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   const open = !!selected || !!panelProblem
   // The open panel (incident or recurrence). It leaves the screen the moment it closes (owner, 2026-11-26): the 350 ms hold for the old slide-out left the numbers card stuck on the map.
   const item = useMemo(() => (selected ? { kind: 'incident' as const, incident: selected } : panelProblem ? { kind: 'problem' as const, problem: panelProblem, detail: problemDetail } : null), [selected, panelProblem, problemDetail])
-  // From the cause question on, and while a solution is drawn, the map is cleared (owner, 2026-11-29): the menu sidebar, History and the AI modules step aside, until the recurrence is left. The History and AI modules buttons bring them back.
+  // From the cause question on, and while a solution is drawn, the map is cleared (owner, 2026-11-29): the menu sidebar and History step aside, until the recurrence is left. The History button brings History back.
   const mapClear = item?.kind === 'problem' && (clearFor === item.problem.id || solution?.problemId === item.problem.id)
-  const closedModules = useRef(false)
   useEffect(() => {
     window.dispatchEvent(new CustomEvent('map-clear', { detail: mapClear })) // the menu sidebar (Sidebar.tsx)
-    if ((mapClear || casing) && modules.sidebarOpen) {
-      closedModules.current = true
-      modules.toggleSidebar()
-    } else if (!mapClear && !casing && closedModules.current) {
-      closedModules.current = false
-      if (!modules.sidebarOpen) modules.toggleSidebar()
-    }
-  }, [mapClear, casing]) // eslint-disable-line react-hooks/exhaustive-deps -- only the change of mode moves them; what the person opens afterwards stays
+  }, [mapClear])
   const [keptHistory, setKeptHistory] = useState(false)
   useEffect(() => {
     if (!mapClear) setKeptHistory(false) // eslint-disable-line react-hooks/set-state-in-effect
@@ -340,7 +333,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   // What the right sidebar is for: a recurrence's is there from the tap on (the camera frames around it while it flies), its panel only after the flight; an incident's with its panel. Everything that places that sidebar reads this, or the column sits inset until the panel arrives (owner's bug, 2026-11-30).
   const dockKind = item?.kind === 'incident' ? ('incident' as const) : selectedProblem ? ('recurrence' as const) : null
   // An open case has its right sidebar (History and Modules; owner, 2026-11-29): the X and the map controls sit beside it. With modules off (/?modules=0) only a recurrence has one.
-  const rightCols = modules.rightHidden ? 0 : (dockKind === 'recurrence' && !tuckHistory ? 1 : 0) + (dockKind && modules.on && modules.sidebarOpen ? 1 : 0) // History, and the AI modules when open
+  const rightCols = !modules.rightHidden && dockKind === 'recurrence' && !tuckHistory ? 1 : 0 // History
   useEffect(() => {
     const t = setTimeout(() => onInspect(open), open && !selected ? 0 : SIDEBAR_DELAY_MS)
     return () => clearTimeout(t)
@@ -410,6 +403,9 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
     else select(focus.id)
   }, [focus]) // eslint-disable-line react-hooks/exhaustive-deps -- reacts to a new request only
 
+  // A locality picked on a highlight card or in the filters is outlined like the localities of an answer (owner, 2026-12-08).
+  const pickedCode = !selected && !selectedProblem ? Number(filters.locality) || null : null
+  const shownAreas = useMemo(() => (areas.length || !pickedCode ? areas : [{ code: pickedCode, value: 1 }]), [areas, pickedCode])
   const mapBase = 'calc(var(--agent-w) + var(--panel-gap))'
   // Both detail panels float over the map (owner, 2026-11-05), so the map and the controls over it never move for them.
   const statCards = ( // no fragment around it: the Chart Sidebar pages the cards and needs them as a list
@@ -430,8 +426,9 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
 
 
   return (
-    <div className="contents map-col" data-history={item?.kind === 'problem' && HEADER !== '3' ? '' : undefined} data-rp={dockKind && HEADER === '3' ? '' : undefined} data-rcol={rightCols || undefined} style={{ '--map-base': mapBase, '--map-left': mapBase, '--dock-w': `calc(${dockW + filtersPush}px + ${chartsOn ? 'var(--chart-w)' : '0px'})`, '--filters-push': `${filtersPush}px`, '--stat-row-h': statCols === 2 ? '276px' : '132px' /* two rows of Stat Cards, 12 px apart (16 until 2026-11-30): 2 x 132 + 16 */, '--dock-l': `${dockL}px`, '--banner-offset': chatMode ? 'calc(var(--answer-banner-h) + var(--page-pad))' : '0px' } as CSSProperties}>
+    <div className="contents map-col" data-history={item?.kind === 'problem' && HEADER !== '3' ? '' : undefined} data-rp={dockKind && HEADER === '3' ? dockKind : undefined} data-rcol={rightCols || undefined} data-hist={dockKind === 'recurrence' && !tuckHistory && !modules.rightHidden ? '' : undefined} style={{ '--map-base': mapBase, '--map-left': mapBase, '--dock-w': `calc(${filtersPush}px + ${chartsOn ? 'var(--chart-w)' : '0px'})`, '--filters-push': `${filtersPush}px`, '--stat-row-h': statCols === 2 ? '276px' : '132px' /* two rows of Stat Cards, 12 px apart (16 until 2026-11-30): 2 x 132 + 16 */, '--dock-l': `${dockL}px`, '--cards-h': TOP_CARDS ? 'calc(var(--stat-row-h) + 16px)' : '0px' /* the room under the Stat Cards, none while they are hidden */, '--banner-offset': chatMode ? 'calc(var(--answer-banner-h) + var(--page-pad))' : '0px' } as CSSProperties}>
       <h1 className="sr-only">Civic Pulse incident map and investigations</h1>
+      {caseTitle}
       <IncidentMap
         incidents={mapIncidents}
         problems={showProblems ? problemsFiltered : undefined}
@@ -448,7 +445,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
         onFlightEnd={onFlightEnd}
         selectedId={selected?.id ?? null}
         highlightIds={highlightIds}
-        areas={areas}
+        areas={shownAreas}
         spots={spots}
         focusCode={focusCode}
         zoomTo={zoomTo}
@@ -459,7 +456,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
 
       {/* Conversation mode banner (Figma Answer Banner): while an answer is on the map, filters narrow it; the button ends the mode. The banner sits under the filters row (owner, 2026-11-15; it was above the stat cards, then between them and the filters row); while an incident or recurrence is open the stat cards and filters are hidden, so it goes back to the top and the panel sits below it (`--banner-offset`, owner, 2026-11-07). */}
       {chatMode && (
-        <div data-float className={`z-10 flex h-(--answer-banner-h) items-center gap-1 bg-(--cobalt-800) px-2 text-meta text-(--cobalt-100) justify-center desk:absolute ${selected || selectedProblem ? 'desk:top-(--map-pad)' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px+var(--control-default)+16px)]'} desk:right-(--col-right) desk:left-(--col-left) desk:inset-x-auto desk:rounded-sm`}>
+        <div data-float className={`z-10 flex h-(--answer-banner-h) items-center gap-1 bg-(--cobalt-800) px-2 text-meta text-(--cobalt-100) justify-center desk:absolute ${selected || selectedProblem ? 'desk:top-[calc(var(--case-top)+var(--map-pad))]' : 'desk:top-[calc(var(--section-header-h)+var(--cards-h)+var(--map-pad)+var(--control-default)+var(--map-pad))]'} desk:right-(--col-right) desk:left-(--col-left) desk:inset-x-auto desk:rounded-sm`}>
           <span className="grid size-9 shrink-0 place-items-center"><ChatCircleDots weight="fill" className="fill-stroke size-5 text-(--cobalt-200)" aria-hidden /></span>
           <span>While showing the agent's answer on the map, filters will narrow it down.</span>
           <Button size="sm" variant="outline" className="ml-7 border-[0.5px] border-(--neutral-400) bg-(--neutral-900) px-3" onClick={onClearHighlight}> {/* Figma (owner, 2026-11-17): outline, small (32 px), `neutral-900` fill, a 0.5 px `neutral-400` line, 12 px at the sides */}
@@ -481,14 +478,14 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
 
       {/* Recurrences and Incidents chips (owner, 2026-11-14): at the top left of the same row as the Filters button, where they were at the bottom left. */}
       {TOP_CARDS && hasProblems && !selected && !selectedProblem && (
-        <div data-float className={`z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto ${chatMode ? 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]'} desk:left-(--col-left) desk:transition-[left] desk:duration-300`}>
+        <div data-float className={`z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto desk:top-[calc(var(--section-header-h)+var(--cards-h)+var(--map-pad))] desk:left-(--col-left) desk:transition-[left] desk:duration-300`}>
           <MapTypeChips filters={filters} onChange={setFilters} problemCount={problemsFiltered.length} incidentCount={filtered.length} />
         </div>
       )}
 
       {/* The Filters button (owner, 2026-11-14): it replaces the chip bar and sits at the right of the same row; it opens the Filters side panel. Hidden while an incident is open, like the bar was. */}
       {!selected && !selectedProblem && data && (
-        <div data-float className={`z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto ${chatMode ? 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]' : 'desk:top-[calc(var(--section-header-h)+var(--stat-row-h)+var(--map-pad)+16px)]'} desk:right-(--col-right)`}>
+        <div data-float className={`z-10 flex items-center gap-2 desk:absolute desk:inset-x-auto desk:top-[calc(var(--section-header-h)+var(--cards-h)+var(--map-pad))] desk:right-(--col-right)`}>
           {filterCount(filters) > 0 && ( // the Recurrences / Incidents toggles are not filters: switching them never shows Clear filters (owner, 2026-11-15)
             <Chip icon={<X className="size-4" aria-hidden />} onClick={() => setFilters({ ...NO_FILTERS, types: filters.types })}>
               Clear filters
@@ -523,11 +520,11 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       </div>
       )}
 
-      <div
+      <div data-agent-wrap
         className={`desk:transition-[width] desk:duration-300 min-h-0 flex-1 flex-col desk:pointer-events-none desk:absolute desk:top-0 desk:bottom-0 desk:left-0 desk:z-30 desk:flex desk:w-(--agent-w) desk:flex-none desk:pl-(--sidebar-gap)`}
       >
         {/* Outer container: no padding outside the panel any more (owner, 2026-11-15; it had the 12 px float padding since 2026-11-06): the sidebar and the agent panel touch the window's top, bottom and left edges. */}
-        <div data-float="left" data-agent-panel className="relative flex min-h-0 flex-1 flex-col gap-3 desk:pointer-events-auto desk:backdrop-blur-[32px] desk:border-r desk:border-r-(--neutral-600) large:border-r-(--neutral-500) xlarge:border-r-(--neutral-600) desk:bg-(--neutral-900) desk:p-0">
+        <div data-float="left" data-agent-panel className={`relative flex min-h-0 flex-1 flex-col gap-3 desk:pointer-events-auto desk:backdrop-blur-[32px] desk:border-r desk:border-r-(--neutral-600) large:border-r-(--neutral-500) xlarge:border-r-(--neutral-600) ${selected || selectedProblem ? 'border-r-(--neutral-500)! has-data-talk:desk:border-r-[0.5px]' : 'has-data-talk:desk:border-r-[0.5px] has-data-talk:border-r-(--neutral-500)!'} desk:bg-(--neutral-900) desk:p-0`}>
           {children}
         </div>
       </div>
@@ -561,11 +558,6 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       <div role="status" className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) right-[calc(var(--col-right)+var(--case-right,0px))] z-30 flex justify-center px-4">
         {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} by={sentCase.by} onShowHistory={tuckHistory ? toggleHistory : undefined} />}
       </div>
-      {openReportId && !selectedId && problemDetail?.incidents.find((i) => i.id === openReportId) && ( // the opened report's dot asks about itself (owner, 2026-12-02): same prefill as its History row
-        <div className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) z-20 px-4">
-          <Button type="button" variant="outline" size="sm" className="pointer-events-auto" onClick={() => window.dispatchEvent(new CustomEvent('civic:ask', { detail: `About report ${problemDetail.incidents.find((i) => i.id === openReportId)!.reference}: ` }))}>Ask about this</Button>
-        </div>
-      )}
       <ModuleDock hideHistory={tuckHistory} problems={problems} openProblemId={item?.kind === 'incident' ? item.incident.id : selectedProblem?.id ?? null} openIncident={item?.kind === 'incident' ? item.incident : null} openDetail={problemDetail} openKind={dockKind} />
     </div>
   )
@@ -583,7 +575,7 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
       role="region"
       data-float="left"
       aria-label="Incident details"
-      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-11 desk:left-(--col-left) desk:z-20 desk:max-h-[calc(100%-50px-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:rounded-md desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): under the top row, 44 px down, like the recurrence's (owner, 2026-12-04) */
+      className="max-h-[45%] shrink-0 gap-0 overflow-auto bg-card/95 py-0 outline-none desk:absolute desk:top-[calc(var(--case-top)+6px)] desk:left-(--col-left) desk:z-20 desk:max-h-[calc(100%-62px-var(--case-top)-var(--dock-b,0px)-var(--dock-lr,0px))] desk:w-[300px] desk:[anchor-name:--overview] desk:rounded-md desk:border-0 desk:bg-transparent desk:shadow-lg" /* the same place and width as the recurrence's Overview card (owner, 2026-11-27): under the top row, 44 px down, like the recurrence's (owner, 2026-12-04) */
     >
       <div className="hidden desk:block"><IncidentOverview incident={incident} /></div>
       <div className="desk:hidden">

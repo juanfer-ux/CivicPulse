@@ -129,3 +129,11 @@ Open `/#components` (no sign-in) to see real components on their own, with their
 
 ## 🟥 Gaps
 Listed in the [design system README](design-system/README.md#-gaps-and-decisions); accessibility gaps in [accessibility.md](design-system/accessibility.md).
+
+## My AI modules (2026-12-08)
+
+- **Way in:** the "My AI modules" button at the map's bottom left. Pointing at it or focusing it opens a shelf above it with up to four modules (newest added first), each with a grip. Drag by the grip to the left column or the bottom strip; a click docks it in its first area. The button has no click action. The old right-hand column is deleted.
+- **Close X:** beside the case's Overview, 12 px down.
+- **Default modules:** "Did actions hold?" (recurrence only: days from each action to the next report, or until the next action or today) and "Nearby recurrences" (four closest by straight-line distance, recurrence or incident). Charts added from an answer join them.
+- **Every docked module:** its title alone (no case reference), then "Created by AI · check before acting" in `caption-sm` with an info tooltip: "Civic Pulse AI built this module from the records of this case and those around it, following fixed rules. It shows only what your role allows, and it never changes or sends anything. Records can be incomplete or wrong, so verify before you act."
+- **Nothing is stored:** a refresh or another conversation starts with the two defaults and nothing docked.

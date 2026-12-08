@@ -1,4 +1,6 @@
-import { ArrowLeft, CaretDown, SidebarSimple } from '@phosphor-icons/react'
+import { useEffect } from 'react'
+import { CaretDown, SidebarSimple } from '@phosphor-icons/react'
+import { XLARGE } from '@/lib/breakpoints'
 import { useModules } from '@/components/modules/ModulesProvider'
 import { Button } from '@/components/ui/button'
 import { IncidentStatusPill } from '@/components/IncidentStatusPill'
@@ -6,10 +8,46 @@ import { ProblemStatusPill } from '@/components/ProblemStatusPill'
 import type { SidebarIncident, SidebarRecurrence } from '@/components/Sidebar'
 import { setRailSlot } from '@/lib/railSlot'
 
+type Case = { recurrence: SidebarRecurrence | null; incident: SidebarIncident | null }
+
+/** The open case's street, then reference and locality. */
+function CaseTitle({ open }: { open: SidebarRecurrence | SidebarIncident }) {
+  return (
+    <div className="flex min-w-0 items-center gap-4">
+      <h2 className="truncate text-body-sm-medium font-semibold text-(--fg-emphasis)" title={open.address}>{open.address}</h2>
+      <span className="h-3.5 w-px shrink-0 bg-(--neutral-500)" aria-hidden />
+      <p className="truncate text-body-sm text-(--fg-secondary)">{open.reference}{open.locality ? ` · ${open.locality}` : ''}</p>
+    </div>
+  )
+}
+
+/** Figma Investigation details: the category and the status, 12 px apart. */
+function CaseDetails({ recurrence, incident }: Case) {
+  const open = recurrence ?? incident
+  return (
+    <div className="flex shrink-0 items-center gap-3">
+      <p className="text-body-sm-medium text-(--fg-tertiary)">{open?.category ?? open?.title}</p>
+      {recurrence ? <ProblemStatusPill status={recurrence.status} /> : incident && <IncidentStatusPill group={incident.group} />}
+    </div>
+  )
+}
+
+/** At every size (owner's Figma **Recurrence Detail Header**, 2026-12-08): the case's title row tops the agent panel, as wide as it, 45 px; not in the app header and not on the map. */
+export function CaseTitleRow({ recurrence, incident }: Case) {
+  const open = recurrence ?? incident
+  if (!open) return null
+  return (
+    <div data-case-title className="absolute top-0 left-0 z-40 flex h-[45px] w-(--agent-w) items-center justify-between gap-6 border-b border-(--neutral-700) bg-(--neutral-800) px-[26px]">
+      <CaseTitle open={open} />
+      <CaseDetails recurrence={recurrence} incident={incident} />
+    </div>
+  )
+}
+
 /**
- * The desktop header across the agent panel, the map and the right sidebar (Figma **Header**, owner 2026-11-30; back since 2026-12-04). With a recurrence or an incident open: its street, the reference and locality, and at the right the category and status. With nothing open it shows only while the menu is collapsed (the logo box opens the menu). Back (arrow left, only with a case open) goes to the New investigation landing; the button at the far right collapses or expands the right sidebar (owner's Figma, 2026-12-05).
+ * The desktop header across the agent panel, the map and the right sidebar (Figma **Header**): the collapsed menu's logo box, "All localities" (landing only) and the right-sidebar button. An open case is named by `CaseTitleRow` on top of the agent panel (owner, 2026-12-08).
  */
-export function AppHeader({ recurrence, incident, onBack }: { recurrence: SidebarRecurrence | null; incident: SidebarIncident | null; onBack: () => void }) {
+export function AppHeader({ recurrence, incident }: Case) {
   const open = recurrence ?? incident
   const { rightHidden, setRightHidden } = useModules()
   const side = rightHidden ? 'Expand side panel' : 'Collapse side panel'
@@ -18,41 +56,24 @@ export function AppHeader({ recurrence, incident, onBack }: { recurrence: Sideba
       <SidebarSimple weight="regular" className="size-5 -scale-x-100 text-(--neutral-200)" />
     </Button>
   )
+  const id = recurrence?.id
+  useEffect(() => {
+    if (id && window.innerWidth >= XLARGE) setRightHidden(false) // no button to bring History back there
+  }, [id, setRightHidden])
   return (
     <header className={`hidden h-(--agent-header-h) shrink-0 bg-(--black) border-b-[0.5px] border-(--neutral-600) ${open ? 'desk:flex' : '[:root[data-sidebar-collapsed]_&]:desk:flex'}`}>
       <div ref={setRailSlot} className="hidden h-full shrink-0 [:root[data-sidebar-collapsed]_&]:desk:block" /> {/* the collapsed menu's logo box (209 x 56 with the wordmark, no fill of its own, owner's Figma 2026-12-07); empty while the menu is open */}
       <div className="flex min-w-0 flex-1 items-center gap-6 px-6">
-        {open && (
-          <Button size="icon" variant="ghost" aria-label="Back to New investigation" title="Back to New investigation" onClick={onBack} className="-mx-2 shrink-0">
-            <ArrowLeft weight="regular" className="size-4 text-(--neutral-200)" />
-          </Button>
-        )}
-        <div className="flex min-w-0 flex-1 items-center gap-4">
-          {open && (
-            <>
-              <h2 className="truncate text-label text-(--fg-emphasis)" title={open.address}>{open.address}</h2>
-              <span className="h-3.5 w-px shrink-0 bg-(--neutral-500)" aria-hidden />
-              <p className="truncate text-body-medium text-(--fg-secondary)">{open.reference}{open.locality ? ` · ${open.locality}` : ''}</p>
-            </>
-          )}
-        </div>
-        {open ? (
-          <div className="flex shrink-0 items-center gap-6">
-            <div className="flex items-center gap-3"> {/* Figma Investigation details (owner's Figma, 2026-12-07): the category and the status 12 px apart; 24 px to the side button */}
-              <p className="text-body-sm-medium text-(--fg-tertiary)">{open.category ?? open.title}</p>
-              {recurrence ? <ProblemStatusPill status={recurrence.status} /> : incident && <IncidentStatusPill group={incident.group} />}
-            </div>
-            {sideButton}
-          </div>
-        ) : (
-          <div className="flex shrink-0 items-center gap-6">
+        <div className="flex-1" />
+        <div className={`flex shrink-0 items-center gap-6 ${recurrence ? 'xlarge:hidden' : ''}`}> {/* with a case open only the side button stays, and on Extra large with a recurrence not even that (owner's Figma, 2026-12-08) */}
+          {!open && (
             <span className="flex items-center gap-1.5 text-body-sm text-(--fg-secondary)"> {/* no menu yet */}
               All localities
               <CaretDown weight="regular" className="size-5 text-(--neutral-200)" aria-hidden /> {/* Figma Dropdown icon is 20 px (2026-12-07; 16 before) */}
             </span>
-            {sideButton}
-          </div>
-        )}
+          )}
+          {sideButton}
+        </div>
       </div>
     </header>
   )

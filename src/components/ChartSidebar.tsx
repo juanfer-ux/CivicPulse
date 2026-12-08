@@ -54,7 +54,7 @@ function Spots({ spots, onOpen }: { spots: Spot[]; onOpen?: (id: string) => void
               <span className="min-w-0 flex-1 truncate text-(--fg-secondary)">{p.location_description || p.title}</span>
               <span className="text-body-sm-medium tabular-nums text-(--fg-primary)">{p.recurrences_n} {p.recurrences_n === 1 ? 'return' : 'returns'}</span>
             </span>
-            <span className="block h-1 w-full rounded-[1.5px] bg-(--neutral-900)"><span className="block h-full rounded-[1px] bg-(--neutral-200)" style={{ width: `${(p.recurrences_n / max) * 100}%` }} /></span>
+            <span className="block h-1 w-full rounded-[1.5px] bg-(--neutral-900)"><span className="block h-full rounded-[1px] bg-(--neutral-400) large:bg-(--neutral-200)" style={{ width: `${(p.recurrences_n / max) * 100}%` }} /></span>
           </button>
         </li>
       ))}

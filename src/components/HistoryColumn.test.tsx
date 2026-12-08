@@ -40,18 +40,18 @@ describe('HistoryColumn', () => {
     vi.unstubAllGlobals()
   })
   const withOverview = (openReportId: string | null = null) => <HistoryColumn above={[{ id: 'overview', title: 'Overview', icon: 'history', body: <p>The overview</p> }]} category="parking" status="resolved" detail={detail} openReportId={openReportId} onSelectIncident={() => {}} focus={null} viewport={{ current: null }} />
-  it('on desktop makes Reports history the last section, with its search and reports, and opens it for a report', async () => {
+  it('on desktop makes History the last section, with its search and reports, and opens it for a report', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true })) // desktop, and reduced motion
     const { rerender } = render(withOverview())
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Overview', 'Reports history']) // History is the last title
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Overview', 'History']) // History is the last title
     expect(screen.getByText('The overview')).toBeInTheDocument() // both sections are open
     expect(screen.getByRole('searchbox')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Reports history' }))
+    fireEvent.click(screen.getByRole('button', { name: 'History' }))
     await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull()) // closing History leaves the overview
     expect(screen.getByText('The overview')).toBeInTheDocument()
     rerender(withOverview('i1')) // a report picked on the map
     expect(screen.getByText('PRK-0001')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reports history' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'History' })).toHaveAttribute('aria-expanded', 'true')
     vi.unstubAllGlobals()
   })
   it('searches by reference or source', () => {
