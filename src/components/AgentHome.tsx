@@ -7,7 +7,7 @@ export function AgentHome() {
   return (
     <div className="flex flex-col gap-(--gap-headline) px-1.5"> {/* Figma Instruction (owner's Figma, 2026-12-06): headline to description 16 / 24 / 32 px at Standard / Large / Extra large (`--gap-headline`) */}
       <h2 className="font-display text-headline text-(--fg-emphasis)">What would you{' '}<br />like to investigate?</h2>
-      <p className="text-body-sm text-(--fg-secondary)">CivicPulse AI groups related reports into patterns.<br />Nothing goes to the authorities until you’ve reviewed it.</p> {/* Figma Description (owner's Figma, 2026-12-05): body-sm 13 / 20, `secondary`, a break after "patterns." */}
+      <p className="text-body text-(--fg-secondary)">CivicPulse AI groups related reports into patterns.<br />Nothing goes to the authorities until you’ve reviewed it.</p> {/* Figma Description (owner's Figma, 2026-12-07): body 14 / 24 at every size, `secondary`, a break after "patterns." */}
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { CATEGORIES, incidents, LOCALITIES } from '@/components/ChartSidebarGall
 describe('ChartSidebar', () => {
   it('draws the stacked columns of the five busiest localities', () => {
     render(<ChartSidebar highlights={<span />} incidents={incidents} localities={LOCALITIES} categories={CATEGORIES} />)
-    expect(screen.getByRole('group', { name: 'Reports by category: Chapinero 62, Suba 52, Kennedy 43, Engativá 36, Fontibón 30' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Categories by locality: Chapinero 62, Suba 52, Kennedy 43, Engativá 36, Fontibón 30' })).toBeInTheDocument()
   })
 
   it('lists the places that came back most and opens one', () => {
@@ -27,7 +27,7 @@ describe('ChartSidebar', () => {
 
   it('keeps dumping second (hatched) when the database lists it first', () => {
     render(<ChartSidebar highlights={<span />} incidents={incidents} localities={LOCALITIES} categories={[...CATEGORIES].reverse()} />)
-    const legend = within(screen.getByRole('region', { name: /Reports by categories/i })).getAllByRole('listitem')
+    const legend = within(screen.getByRole('region', { name: /Categories by locality/i })).getAllByRole('listitem')
     expect(legend.map((li) => li.textContent)).toEqual(['Obstructive parking', 'Illegal dumping'])
   })
 })
