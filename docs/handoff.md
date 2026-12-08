@@ -4,6 +4,10 @@
 
 For a new session (local or cloud) that has no memory of the earlier chats. Updated 2026-11-30. This is the only place for "where did we stop"; the decisions and the specs live in their own documents.
 
+## AI modules shelf cards (2026-12-08)
+
+Live: whole-card drag, byline and date, thumbnail on pointing (details in [design.md](design.md)). Galleries: `/#module-authors`, `/#module-previews`. Open: the 11 / 15, 5 % text on the cards is not a text style; added modules are not stored, so the author is always the signed-in person; no operator photos.
+
 ## AI modules rework (2026-12-08)
 
 Shelf on hover, two new default modules, AI note with tooltip, old column removed. Details: [design.md](design.md) (My AI modules). Dev gallery of the other ideas: `/#module-ideas`.
