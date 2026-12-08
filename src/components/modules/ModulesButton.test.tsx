@@ -35,12 +35,10 @@ describe('AI modules button', () => {
     expect(sparks()).toBeGreaterThan(40)
     expect(document.querySelector('.ai-star, .ai-ring')).toBeNull()
   })
-  it('grows the focused card into a thumbnail of the module, without a click', () => {
+  it('shows each module thumbnail without pointing at its card', () => {
     function Open() { const { setOpen } = useModules(); return <button onClick={() => setOpen({ id: 'p', kind: 'recurrence' })}>open</button> }
     render(<ModulesProvider conversation={1}><Open /><ModulesButton /></ModulesProvider>)
     fireEvent.click(screen.getByText('open'))
-    expect(document.querySelector('[data-thumbnail]')).toBeNull()
-    fireEvent.focus(screen.getByLabelText('Add Nearby recurrences to the map'))
     expect(document.querySelector('[data-thumbnail="nearby"]')).toBeTruthy()
   })
   it('does not sparkle again just because it reappears', () => {

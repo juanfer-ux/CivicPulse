@@ -102,12 +102,40 @@ function Demo({ id }: { id: Layout }) {
   )
 }
 
+const MODS_OPEN = [
+  { type: 'held', title: 'Did actions hold?', date: '8 Dec', by: undefined },
+  { type: 'nearby', title: 'Nearby recurrences', date: '8 Dec', by: undefined },
+  { type: 'timeline-calendar', title: 'Reports on a calendar', date: '6 Dec', by: 'Laura Gómez' },
+  { type: 'timeline-time', title: 'Reports by time of day', date: '2 Dec', by: 'Jose Ramírez' },
+] as const
+
 export function ModulePreviewGallery() {
   return (
     <main className="flex min-h-screen flex-col gap-8 bg-(--neutral-900) p-6 text-(--fg-primary)">
-      <ul aria-label="Thumbnails (live, W2)" className="flex w-max gap-4">
-        {(['held', 'nearby', 'timeline-calendar', 'timeline-time', 'timeline-vehicles'] as const).map((t) => <li key={t} className="flex h-[190px] w-[154px] rounded-md bg-[#19191f] p-2"><ModuleThumbnail type={t} /></li>)}
-      </ul>
+      {[120, 140, 160].map((h) => (
+        <section key={h} aria-label={`Always open, ${h} px box`} className="flex flex-col gap-2">
+          <h2 className="text-body-sm-medium">Always open · {h} px box</h2>
+          <ul className="flex w-max items-start gap-4 rounded-md border border-(--neutral-700) p-4">
+            {MODS_OPEN.map((mod) => (
+              <li key={mod.type}>
+                <button type="button" aria-label={`Add ${mod.title} to the map`} className="group relative flex w-[170px] cursor-grab flex-col gap-2 overflow-hidden rounded-md border border-(--neutral-700) p-2 text-left">
+                  <span className="line-clamp-2 min-h-[2lh] text-caption-medium text-(--fg-secondary)">{mod.title}</span>
+                  <span className="flex w-full rounded-md bg-[#19191f] p-2" style={{ height: h }}><ModuleThumbnail type={mod.type} /></span>
+                  <span className="flex w-full items-center gap-2">
+                    <span className="flex -space-x-1.5">
+                      <Face m={{ title: mod.title }} />
+                      {mod.by && <Face m={mod} />}
+                    </span>
+                    <span className="truncate text-[11px]/[15px] tracking-[0.05em] text-(--fg-tertiary)">{mod.by?.split(' ')[0] ?? 'Built in'}</span>
+                    <CountBadge className="ml-auto">{mod.date}</CountBadge>
+                  </span>
+                  <DragOver />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       {OPTIONS.map((o) => (
         <section key={o.id} aria-label={o.name} className="flex flex-col gap-2">
           <h2 className="text-body-sm-medium">{o.name}</h2>
