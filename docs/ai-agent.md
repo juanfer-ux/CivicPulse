@@ -174,3 +174,5 @@ None is answerable today: the data holds parking and dumping reports, not the st
 ## AI modules
 
 A module is a read-only panel computed in the browser by fixed rules from records row-level security lets the user read. No model writes its content. Its note says it was created by AI and asks the person to check before acting (owner, 2026-12-08).
+
+**Every module has a thumbnail (owner, 2026-12-08):** a module added to My AI modules has a small thumbnail, its preview on the shelf: the pointed card grows to show it (option D of `/#module-previews`). It is the module's own component drawn small, from the same records, so nothing is invented and a new module type gets its thumbnail with no extra work.

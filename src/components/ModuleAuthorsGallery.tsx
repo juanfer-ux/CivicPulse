@@ -15,12 +15,19 @@ const MODS: Mod[] = [
 const who = (m: Mod) => m.by ?? 'Civic Pulse AI'
 const when = (m: Mod) => m.date ?? 'Built in'
 
-const Face = ({ m, className = '' }: { m: Mod; className?: string }) => m.by
+export const Face = ({ m, className = '' }: { m: Mod; className?: string }) => m.by
   ? <Avatar size="sm" name={m.by} className={`border-(--cobalt-500) bg-(--cobalt-900) ${className}`} />
   : <span role="img" aria-label="Civic Pulse AI" className={`grid size-6 shrink-0 place-items-center rounded-full border border-(--neutral-600) bg-(--neutral-900) text-(--cobalt-200) ${className}`}><Sparkle weight="fill" className="fill-stroke size-4" aria-hidden /></span>
 
 /** On pointing or focusing: the drag mark in the middle of the box it sits in. */
 const Grab = () => <span className="pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden><DotsSixVertical className="size-6 text-(--fg-primary)" /></span>
+
+/** F and G: the whole card answers the pointer. */
+export const DragOver = () => (
+  <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 bg-(--neutral-800)/95 text-caption-medium text-(--fg-primary) opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
+    <HandGrabbing className="size-6" />Drag to the map
+  </span>
+)
 
 /** Everything inside one 170 px card: the name on top, the byline at the bottom, room for a preview between. */
 const Inside = ({ m, children }: { m: Mod; children: ReactNode }) => (
@@ -118,10 +125,27 @@ const OPTIONS: { name: string; note: string; card: (m: Mod) => ReactNode }[] = [
     note: 'Same card. Pointing covers it with a hand and “Drag to the map”: the clearest invitation, but it hides the information while you point.',
     card: (m) => (
       <Inside m={m}>
-        <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 bg-(--neutral-800)/95 text-caption-medium text-(--fg-primary) opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
-          <HandGrabbing className="size-6" />Drag to the map
-        </span>
+        <DragOver />
       </Inside>
+    ),
+  },
+  {
+    name: 'G · Title first, author last',
+    note: 'The bordered card of C turned around: name on top, preview in the middle, author at the bottom with the date in the corner. Pointing shows the hand, as in F.',
+    card: (m) => (
+      <span className="relative flex flex-col gap-2 overflow-hidden rounded-md border border-(--neutral-700) p-2">
+        <span className="line-clamp-2 min-h-[2lh] text-caption-medium text-(--fg-secondary)">{m.title}</span>
+        <span className="block h-[72px] w-full rounded-md bg-[#19191f]" />
+        <span className="flex items-center gap-2">
+          <span className="flex -space-x-1.5">
+            <Face m={{ title: m.title }} />
+            {m.by && <Face m={m} />}
+          </span>
+          <span className="truncate text-[11px]/[15px] tracking-[0.05em] text-(--fg-tertiary)">{m.by?.split(' ')[0] ?? 'Built in'}</span>
+          <CountBadge className="ml-auto">{m.date}</CountBadge>
+        </span>
+        <DragOver />
+      </span>
     ),
   },
 ]

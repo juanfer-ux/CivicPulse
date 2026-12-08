@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, type CSSProperties } from 'react'
 import { Info, List, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { COLUMN_MIN_H, COLUMN_NATURAL_H, MODULES, OVERVIEW_W, dockedIn, fitsArea, shapeFor, suggestedArea, type Area, type Placed, viewOfModule } from '@/lib/modules'
+import { COLUMN_MIN_H, COLUMN_NATURAL_H, MODULES, OVERVIEW_W, dockedIn, fitsArea, shapeFor, suggestedArea, type Area, type ModuleType, type Placed, viewOfModule } from '@/lib/modules'
 import type { Incident } from '@/lib/incidents'
 import type { ProblemDetailData, ProblemRow } from '@/lib/problems'
 import { useModules } from '@/components/modules/ModulesProvider'
@@ -43,10 +43,23 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   useEffect(() => void window.dispatchEvent(new Event('civic:float')), [left.length, bottom.length, openKind, history])
   if (!on) return null
 
-  const card = (m: Placed, area: Area) => {
-    const id = follow ? openProblemId : m.target
+  /** A module's content for a case: drawn in the docked card, and small as its thumbnail on the shelf. */
+  const body = (type: ModuleType, area: Area, id: string | null) => {
     const problem = id ? problems.find((p) => p.id === id) : undefined
     const incident = !problem && id && openIncident?.id === id ? openIncident : undefined // an incident (it offers only the nearby recurrences)
+    return !problem && !(incident && type === 'nearby') ? (
+      <p className="grid h-full place-items-center text-center text-meta text-muted-foreground">{type === 'nearby' ? 'Open a recurrence or an incident to fill this module.' : 'Open a recurrence to fill this module.'}</p>
+    ) : (
+      <Suspense fallback={<p className="text-meta text-muted-foreground">Loading…</p>}>
+        {type === 'nearby' ? <NearbyModule here={(problem ?? incident)!} problems={problems} shape={shapeFor(area)} />
+          : problem && type === 'held' ? <HeldModule problem={problem} openDetail={problem.id === openProblemId ? openDetail : null} shape={shapeFor(area)} />
+          : problem && <TimelineModule problem={problem} openDetail={problem.id === openProblemId ? openDetail : null} view={viewOfModule(type)!} />}
+      </Suspense>
+    )
+  }
+
+  const card = (m: Placed, area: Area) => {
+    const id = follow ? openProblemId : m.target
     const { title } = MODULES[m.type]
     const style: CSSProperties = area === 'bottom' ? { flex: '1 1 0' } : { flex: `0 1 ${COLUMN_NATURAL_H}px`, minHeight: COLUMN_MIN_H }
     return (
@@ -64,17 +77,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
           </Button> {/* closing one sends it back to the AI modules shelf */}
         </div>
         <AiNote />
-        <div className="min-h-0 flex-1 overflow-hidden px-4 pb-4">
-          {!problem && !(incident && m.type === 'nearby') ? (
-            <p className="grid h-full place-items-center text-center text-meta text-muted-foreground">{m.type === 'nearby' ? 'Open a recurrence or an incident to fill this module.' : 'Open a recurrence to fill this module.'}</p>
-          ) : (
-            <Suspense fallback={<p className="text-meta text-muted-foreground">Loading…</p>}>
-              {m.type === 'nearby' ? <NearbyModule here={(problem ?? incident)!} problems={problems} shape={shapeFor(area)} />
-                : problem && m.type === 'held' ? <HeldModule problem={problem} openDetail={problem.id === openProblemId ? openDetail : null} shape={shapeFor(area)} />
-                : problem && <TimelineModule problem={problem} openDetail={problem.id === openProblemId ? openDetail : null} view={viewOfModule(m.type)!} />}
-            </Suspense>
-          )}
-        </div>
+        <div className="min-h-0 flex-1 overflow-hidden px-4 pb-4">{body(m.type, area, id)}</div>
       </div>
     )
   }
@@ -108,7 +111,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
       {openKind && (
         // the button sits at the map's bottom left, above the bottom strip (owner's Figma, 2026-12-08)
         <div className="absolute z-30 hidden desk:flex" style={{ left: 'var(--col-left)', bottom: 'calc(var(--dock-b, 0px) + 6px)' }}>
-          <ModulesButton />
+          <ModulesButton preview={(type) => body(type, 'left', openProblemId ?? openIncident?.id ?? null)} />
         </div>
       )}
       {bottom.length > 0 && (
