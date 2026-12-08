@@ -29,6 +29,8 @@ const DumpingModelsGallery = lazy(() => import('@/components/DumpingModelsGaller
 const dumpingModels = location.hash === '#dumping-models' // the candidate 3D models for dumping, each in context
 const ModuleStripQuiz = lazy(() => import('@/components/ModuleStripQuiz').then((m) => ({ default: m.ModuleStripQuiz })))
 const moduleQuiz = location.hash === '#module-quiz' // the owner picks strip layouts
+const CaseExitGallery = lazy(() => import('@/components/CaseExitGallery').then((m) => ({ default: m.CaseExitGallery })))
+const caseExit = location.hash === '#case-exit' // the button that leaves a case
 const ModuleStripGallery = lazy(() => import('@/components/ModuleStripGallery').then((m) => ({ default: m.ModuleStripGallery })))
 const moduleStrip = location.hash === '#module-strip' // column content docked in the bottom strip
 const ModulePreviewGallery = lazy(() => import('@/components/ModulePreviewGallery').then((m) => ({ default: m.ModulePreviewGallery })))
@@ -109,7 +111,7 @@ createRoot(document.getElementById('root')!).render(
     {/* Every Phosphor icon is the regular weight (owner, 2026-11-25; bold from 2026-10-30) unless it asks for another (fill, duotone). */}
     <IconContext.Provider value={{ weight: 'regular' }}>
       <ErrorBoundary>
-        {moduleQuiz ? <Suspense fallback={null}><ModuleStripQuiz /></Suspense> : moduleStrip ? <Suspense fallback={null}><ModuleStripGallery /></Suspense> : modulePreviews ? <Suspense fallback={null}><ModulePreviewGallery /></Suspense> : moduleAuthors ? <Suspense fallback={null}><ModuleAuthorsGallery /></Suspense> : moduleIdeas ? <Suspense fallback={null}><ModuleIdeasGallery /></Suspense> : chartSidebar ? <Suspense fallback={null}><ChartSidebarGallery /></Suspense> : caseGallery ? <Suspense fallback={null}><CaseGallery /></Suspense> : solutionsChat ? <Suspense fallback={null}><SolutionsChatGallery /></Suspense> : solutions ? <Suspense fallback={null}><SolutionsGallery /></Suspense> : connectors ? <Suspense fallback={null}><ConnectorGallery /></Suspense> : dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
+        {caseExit ? <Suspense fallback={null}><CaseExitGallery /></Suspense> : moduleQuiz ? <Suspense fallback={null}><ModuleStripQuiz /></Suspense> : moduleStrip ? <Suspense fallback={null}><ModuleStripGallery /></Suspense> : modulePreviews ? <Suspense fallback={null}><ModulePreviewGallery /></Suspense> : moduleAuthors ? <Suspense fallback={null}><ModuleAuthorsGallery /></Suspense> : moduleIdeas ? <Suspense fallback={null}><ModuleIdeasGallery /></Suspense> : chartSidebar ? <Suspense fallback={null}><ChartSidebarGallery /></Suspense> : caseGallery ? <Suspense fallback={null}><CaseGallery /></Suspense> : solutionsChat ? <Suspense fallback={null}><SolutionsChatGallery /></Suspense> : solutions ? <Suspense fallback={null}><SolutionsGallery /></Suspense> : connectors ? <Suspense fallback={null}><ConnectorGallery /></Suspense> : dumpingModels ? <Suspense fallback={null}><DumpingModelsGallery /></Suspense> : warningGallery ? <Suspense fallback={null}><WarningHeightGallery /></Suspense> : filtersPanel ? (
           <Suspense fallback={null}>
             <FiltersPanelGallery />
           </Suspense>

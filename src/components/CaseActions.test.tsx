@@ -5,14 +5,14 @@ import type { ProblemDetailData, ProblemRow } from '@/lib/problems'
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} })) // tests run without an .env
 
-const row = () => screen.getByRole('button', { name: 'Close' }).parentElement!
+const row = () => screen.getByRole('button', { name: 'Exit recurrence' }).parentElement!
 
 describe('CaseActions', () => {
   it('spans the map for a recurrence and an incident alike', () => {
-    const { rerender } = render(<CaseActions onClose={() => {}} onShowHistory={() => {}} />)
+    const { rerender } = render(<CaseActions kind="recurrence" onClose={() => {}} onShowHistory={() => {}} />)
     expect(row().className).toContain('desk:left-(--col-left)')
     expect(screen.getByRole('button', { name: 'History' })).toBeInTheDocument()
-    rerender(<CaseActions onClose={() => {}} />)
+    rerender(<CaseActions kind="recurrence" onClose={() => {}} />)
     expect(row().className).toContain('desk:left-(--col-left)')
   })
 })

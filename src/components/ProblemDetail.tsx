@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from 'react'
 import { ToolsWindowHeader } from '@/components/ToolsWindowHeader'
 import { useRef, Fragment } from 'react'
-import { ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, ClockCounterClockwise, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Sparkle, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll, Question, Siren } from '@phosphor-icons/react'
+import { ArrowUUpLeft, ArrowsClockwise, Bus, Calendar, CalendarCheck, CarProfile, ClockCounterClockwise, FileText, Motorcycle, Stack, SteeringWheel, Truck, Van, Sparkle, Wrench, X, UserCheck, type Icon, type IconWeight, Scroll, Question, Siren } from '@phosphor-icons/react'
 import exampleParking from '@/assets/example-parking.jpg'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -42,7 +42,7 @@ export function ProblemDetail({
   useRestoreFocus(panel)
   return (
     <>
-    {WIDE && <CaseActions ref={actionsOnly ? panel : undefined} label="Recurrence" onClose={onClose} onShowHistory={onShowHistory} />}
+    {WIDE && <CaseActions kind="recurrence" ref={actionsOnly ? panel : undefined} label="Recurrence" onClose={onClose} onShowHistory={onShowHistory} />}
     {WIDE && <RecurrenceOverview problem={problem} detail={detail} />}
     <Card
       ref={actionsOnly ? undefined : panel}
@@ -94,8 +94,8 @@ export function ProblemDetail({
 /** A labelled button floating on the map, on the top line of an open case. */
 const MAP_BUTTON = 'h-(--control-icon) gap-1.5 rounded-md border border-(--neutral-600) bg-(--neutral-900) px-3 text-body-sm shadow-lg hover:bg-(--neutral-700)'
 
-/** The top row of an open case, 6 px down (a recurrence since the owner's Figma 2026-11-30, an incident too since 2026-12-04): the AI modules button at the map's left, the X (and History while it is put away) at the right. The Overview card sits under it. The button shows and hides the AI modules sidebar (owner, 2026-11-28). */
-export function CaseActions({ onClose, onShowHistory, ref, label }: { onClose: () => void; onShowHistory?: () => void; ref?: Ref<HTMLDivElement> /* takes the focus when the buttons are all the case shows */; label?: string }) {
+/** The top row of an open case, 6 px down (a recurrence since the owner's Figma 2026-11-30, an incident too since 2026-12-04): the AI modules button at the map's left, "Exit recurrence" or "Exit incident" beside the Overview (owner, 2026-12-08; an X before) and History, while it is put away, at the right. The Overview card sits under it. The button shows and hides the AI modules sidebar (owner, 2026-11-28). */
+export function CaseActions({ kind, onClose, onShowHistory, ref, label }: { kind: 'recurrence' | 'incident'; onClose: () => void; onShowHistory?: () => void; ref?: Ref<HTMLDivElement> /* takes the focus when the buttons are all the case shows */; label?: string }) {
   return (
     <div ref={ref} tabIndex={ref ? -1 : undefined} role={label ? 'group' : undefined} aria-label={label} className="hidden items-center justify-end gap-2 outline-none desk:absolute desk:top-[calc(var(--case-top)+12px)] desk:right-[calc(var(--col-right)+var(--case-right)+6px)] desk:left-(--col-left) desk:z-[21] desk:flex desk:pointer-events-none desk:*:pointer-events-auto">{/* the row spans the map, so only its buttons take the pointer */}
       {onShowHistory && (
@@ -104,8 +104,9 @@ export function CaseActions({ onClose, onShowHistory, ref, label }: { onClose: (
           History
         </Button>
       )}
-      <Button size="icon" variant="ghost" aria-label="Close" onClick={onClose} className="order-first mr-auto ml-[312px] size-11 rounded-md border border-(--neutral-600) bg-(--neutral-900) shadow-lg hover:bg-(--neutral-700)">
-        <X className="size-4" />
+      <Button variant="ghost" onClick={onClose} className={`${MAP_BUTTON} order-first mr-auto ml-[312px] h-11`}>
+        <ArrowUUpLeft className="size-4" aria-hidden />
+        Exit {kind}
       </Button>
     </div>
   )
@@ -288,7 +289,7 @@ const overviewRows = (problem: ProblemRow, event?: ProblemEvent) => {
   const last = stats(problem)[4]
   return [...(event ? [{ Icon: event.kind === 'resolved' ? UserCheck : last.Icon, label: event.kind === 'resolved' ? 'Resolved on' : 'Reopened on', value: day(event.created_at) }] : []), { Icon: last.Icon, label: last.label, value: last.value }] // the status first, as in the Figma
 }
-/** The Overview card at the map's top left on a recurrence (Figma **Recurrence Overview**), 300 px wide, 6 px under the case's title row; the close X sits to its right (`CaseActions`; the AI modules button is at the map's bottom left, in `ModuleDock`, owner 2026-12-08). */
+/** The Overview card at the map's top left on a recurrence (Figma **Recurrence Overview**), 300 px wide, 6 px under the case's title row; the exit button sits to its right (`CaseActions`; the AI modules button is at the map's bottom left, in `ModuleDock`, owner 2026-12-08). */
 export function RecurrenceOverview({ problem, detail }: { problem: ProblemRow; detail?: ProblemDetailData | null }) {
   const event = detail?.events.filter((e) => e.kind === 'resolved' || e.kind === 'reopened').sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1)
   const newest = detail?.incidents.at(-1)

@@ -349,13 +349,14 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
   }, [filters.locality]) // eslint-disable-line react-hooks/exhaustive-deps -- only a change of the locality, not a new callback
   // A recurrence is open (owner, 2026-11-09): a click on one of its incidents (a dot, a row of the history, a point of the timeline) opens that report inside the history, it does not leave for the Incident Panel; a second click or Escape closes it before the recurrence.
   const [openReportId, setOpenReportId] = useState<string | null>(null)
-  const select = (id: string | null) => {
+  const select = (id: string | null, emptyMap?: boolean) => {
     if (selectedProblemId && !selectedId && (!id ? openReportId : problemIncidentIds.includes(id))) {
       setOpenReportId((cur) => (!id || cur === id ? null : id))
       return
     }
+    if (!id && emptyMap) return // only the case's own button or Escape leaves it
     if (!id && !selectedId && selectedProblemId) {
-      setSelectedProblemId(null) // a click on empty map (or Escape) closes the incident first, then the problem
+      setSelectedProblemId(null) // Escape closes the incident first, then the problem
       setShownProblemId(null)
     }
     if (id && id === selectedId) return // a second click on the open incident does nothing (owner, 2026-11-01)
@@ -568,7 +569,7 @@ function IncidentDetail({ incident, localityName, categoryName, onClose }: { inc
   useRestoreFocus(panel)
   return (
     <>
-    <CaseActions onClose={onClose} />
+    <CaseActions kind="incident" onClose={onClose} />
     <Card
       ref={panel}
       tabIndex={-1}

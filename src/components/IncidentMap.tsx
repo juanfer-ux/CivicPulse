@@ -194,7 +194,7 @@ interface Props {
   focusCode?: number | null
   /** Locality to zoom to (a bar was clicked); n changes on every click. */
   zoomTo?: { code: number | null; n: number } | null
-  onSelect: (id: string | null) => void
+  onSelect: (id: string | null, emptyMap?: boolean) => void // emptyMap: a click on nothing, which never leaves an open case
   /** Recurrences to draw as one marker each (the Recurrences view); the incidents prop then holds only the open problem's incidents. */
   problems?: ProblemRow[]
   selectedProblemId?: string | null
@@ -650,7 +650,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
       carLayerRef.current = carLayer
       map.addLayer(carLayer, 'incident-selected-pin') // real 3D cars with their warning floating above (owner's try, 2026-11-15)
 
-      // A click on an incident selects it; a click anywhere else on the map clears the selection.
+      // A click on an incident selects it; a click on empty map never leaves an open case (owner, 2026-12-08), it only puts an opened report away.
       map.on('click', (e) => {
         // A problem counts only if the tap is on its visible circle or triangle, not in the empty corners of its image; a finger also gets a small box (12 px) around the tap to find the nearest incident (owner, 2026-11-01).
         const size = PROBLEM_CIRCLE_PX[PROBLEM_SWITCH_ZOOMS.filter((w) => map.getZoom() >= w).length]
@@ -671,7 +671,7 @@ export function IncidentMap({ incidents, selectedId, highlightIds, areas, spots 
         const hit = map.queryRenderedFeatures(box, { layers: ['incident-selected-pin', 'incidents', 'incident-badges', 'problem-incident-dots'] }).sort((a, b) => dist(a) - dist(b))[0]
         // A tap on a recurrence's body (the car's middle, or a circle) opens it; between its middle and its edge, an incident that is nearer to the tap than the recurrence's point wins (owner, 2026-11-13: room between recurrences and incidents so neither is hard to tap).
         if (problem && !(hit && dist(problem) > bodyCore(size, isCar(problem)) && dist(hit) < dist(problem))) return onSelectProblemRef.current?.(String(problem.properties.id))
-        onSelectRef.current(hit ? String(hit.properties.id) : null)
+        onSelectRef.current(hit ? String(hit.properties.id) : null, !hit)
       })
       for (const layer of ['incident-selected-pin', 'incidents', 'incident-badges', 'problem-incident-dots', 'problem-markers', 'problem-cars']) {
         map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'))
