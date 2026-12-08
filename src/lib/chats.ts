@@ -14,3 +14,6 @@ export const moveLastTurn = <T>(chats: Chat<T>[], from: number, id: number): Cha
   const left = chats.map((c) => (c.id === from ? { ...c, turns: c.turns.slice(0, -1) } : c))
   return [...left.filter((c) => c.id !== from || c.turns.length), { id, turns: [turn] }]
 }
+
+/** The map is for "where" (owner, 2026-12-08): an answer about when, or a comparison of periods, draws nothing until its "Show on map" button is pressed. */
+export const drawsOnMap = (a: { chart?: string }) => a.chart !== 'time' && a.chart !== 'period'

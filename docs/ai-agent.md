@@ -39,6 +39,8 @@ Say "illegal dumping" or "parking" in the question to limit it to that category.
 
 ⏳ **Loading takes its time (owner, 2026-11-30):** every answer shows what it is doing, one step at a time, 1.1 s a step (the options four steps, about 4.4 s; the others two, about 2.2 s); preparing the case 2.8 s, sending 2.6 s. With reduced motion there is no wait before an answer.
 
+🗺️ **The map is for “where” (owner, 2026-12-08):** an answer about when, or a comparison of periods, draws nothing until its **Show on map** button is pressed (`drawsOnMap` in `lib/chats.ts`); inside a case it therefore stays in the case until then. Where a line below says every answer draws, this one wins.
+
 🗂️ **A city-wide question inside a case (owner, 2026-12-01):** when its answer draws on the map, the open recurrence or incident closes and that question and answer **move to a new investigation**; the case keeps its earlier turns (`moveLastTurn` in `lib/chats.ts`).
 
 Unsupported questions get an honest "I cannot answer that yet". The agent does not guess.
@@ -71,7 +73,7 @@ The next question shows as a button above the composer (`lib/demoScript.ts`); **
 | 3 | What is around this recurrence? | The nearest places, on the map at once |
 | 4 | What nearby could explain why it keeps coming back? | Three kinds with reasons and timing, joined to the recurrence on the map |
 | 5 | Do you have any recommendations for solving this for good? | The thinking steps, three options; tap one to draw it, then create the case and send it (simulated) |
-| 6 | When do parking obstruction incidents occur most frequently in La Candelaria? | The day's chart; the recurrence closes, the question and answer open as a new investigation, and the map shows the locality (2026-12-01) |
+| 6 | When do parking obstruction incidents occur most frequently in La Candelaria? | The day's chart, in the case; **Show on map** closes the recurrence, opens the question and answer as a new investigation and shows the locality (2026-12-08) |
 | 7 | Which parking obstruction recurrences need the most attention? | The ranked list |
 
 ### 🕰️ The history of a recurrence: ask the goal first (owner, 2026-11-30)
@@ -168,3 +170,7 @@ None is answerable today: the data holds parking and dumping reports, not the st
 - The planner understands a limited set of phrasings (the five Quick questions, the parking and dumping investigate cards and close variants, including the "increased in Chapinero" question that is no longer a suggestion).
 - It cannot yet follow up on a previous answer.
 - **Offers a module (superseded 2026-11-30 for the timeline: the agent now asks the goal, see “The history of a recurrence”; owner, 2026-11-09, behind `/?modules=1`; decision [0049](decisions/0049-agent-modules-dock-and-library.md)):** two new plans. **Attention:** "Which parking obstruction recurrences need the most attention?" ranks the recurrences by a stated rule in code (`rankForAttention` in `agent.ts`: Active before Monitoring, then the most returns, then the latest report; top three; a rule, not a risk score), answers with pickable numbered rows (chart kind `recurrences`) and lights the incidents of those recurrences on the map; picking a row opens that recurrence. **Timeline:** with a recurrence open, a question like "I would like to see the occurrences in a different way" describes its history from the recurrence's numbers and offers the timeline module (`Answer.offers`): a deterministic suggestion with a reason and a zone shape (4:2 when it has more than 8 reports, else 4:3) that the person accepts (Yes), previews as a chart card and docks by dragging or with "Add to side panel". The agent never invents UI or numbers; without an open recurrence it asks to pick one.
+
+## AI modules
+
+A module is a read-only panel computed in the browser by fixed rules from records row-level security lets the user read. No model writes its content. Its note says it was created by AI and asks the person to check before acting (owner, 2026-12-08).

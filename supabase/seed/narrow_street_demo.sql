@@ -24,7 +24,7 @@ select gen_random_uuid() as id, t.* from (values
   (11,  9, time '13:10', 'car',   'FIC-241', 'bogota_te_escucha',  -3, 'Traffic jam on the block because of parked cars. There is no sign that forbids it.'),
   (12,  9, time '18:40', 'car',   'FIC-242', 'civic_pulse',         8, 'Evening: another car stopped by the restaurants, the lane is blocked.'),
   (13,  8, time '19:15', 'motorcycle', 'FIC-243', 'community_channel', 14, 'Motorcycle and car parked together, only a motorbike fits through.'),
-  (14,  4, time '19:50', 'car',   'FIC-251', 'salvajes_en_la_via',  1, 'Same street, same problem tonight. An emergency vehicle would not fit.')
+  (14,  4, time '19:50', 'car',   'FIC-251', 'salvajes_en_la_via',  1, 'Cars parked along the narrow street again at dinner time, by the restaurants. The only lane is blocked and traffic cannot get past.')
 ) as t(n, days_ago, at_time, vehicle, plate, platform, along_m, said);
 
 insert into public.incidents (id, reference, category, title, description, locality_code, lat, lng, location_description,

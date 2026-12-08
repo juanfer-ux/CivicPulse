@@ -40,3 +40,7 @@ The recurrence's floating Overview card is gone, so modules docked left start on
 
 ## Update 2026-11-30 (owner): the History column's containers move again
 Inside the History column, Overview, Trend and History reorder by dragging their title rows (or arrow keys on the grip) and each folds. The History and AI modules columns still do not swap. Order and folded state are not stored: a refresh restores them.
+
+## Update 2026-12-08
+
+Modules are found in a shelf above the "My AI modules" button; the sidebar column and its right docking area are gone, and Numbers was replaced by two default modules. Current behavior: [design.md](../design.md) (My AI modules).

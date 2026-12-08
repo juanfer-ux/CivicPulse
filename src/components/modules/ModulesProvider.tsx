@@ -4,7 +4,7 @@ import { followHeader, type Ghost } from '@/lib/dragGhost'
 import { MODULES, MODULES_ON, canDock, insertPos, place, type Area, type ModuleType, type Placed } from '@/lib/modules'
 
 /**
- * The modules' shared state (decision 0049, behind /?modules=1): what is docked where, the follow / stay option, the drag in progress and the case that is open. Modules live in the right sidebar and can be dragged out to the left or the bottom of the map; the dock (in Dashboard) shows the zones and takes the drop. Nothing is stored (prototype, owner 2026-11-30): a refresh, or another conversation, starts with no module added or docked. Safe to use without the provider (tests): everything is off.
+ * The modules' shared state (decision 0049, behind /?modules=1): what is docked where, the follow / stay option, the drag in progress and the case that is open. Modules live in the AI modules shelf and can be dragged to the left or the bottom of the map; the dock (in Dashboard) shows the zones and takes the drop. Nothing is stored (prototype, owner 2026-11-30): a refresh, or another conversation, starts with no module added or docked. Safe to use without the provider (tests): everything is off.
  */
 type Drag = { type: ModuleType; x: number; y: number }
 type Open = { id: string | null; kind: 'recurrence' | 'incident' | null }
@@ -18,10 +18,7 @@ type Ctx = {
   /** The timeline view that was added (the answer's chart): the module draws that one. */
   /** Where the Add button was (its centre, in the viewport's y) when the last module was added: the neon line to the AI modules button starts level with it. */
   addedY: number | null
-  /** The AI modules sidebar shows, beside History (which moves left). */
-  sidebarOpen: boolean
-  toggleSidebar: () => void
-  rightHidden: boolean // the whole right sidebar (History and the AI modules) is collapsed by the button beside the X (owner, 2026-12-04)
+  rightHidden: boolean // the whole right sidebar (History) is collapsed by the button beside the X (owner, 2026-12-04)
   setRightHidden: (v: boolean | ((v: boolean) => boolean)) => void
   drag: Drag | null
   open: Open
@@ -34,7 +31,7 @@ type Ctx = {
   dockAt: (area: Area | null | undefined, type: ModuleType, pos?: number) => void
   remove: (p: Placed) => void
 }
-const OFF: Ctx = { on: false, saved: [], save: () => {}, addedY: null, placed: [], follow: true, sidebarOpen: false, toggleSidebar: () => {}, rightHidden: false, setRightHidden: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
+const OFF: Ctx = { on: false, saved: [], save: () => {}, addedY: null, placed: [], follow: true, rightHidden: false, setRightHidden: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
 const ModulesContext = createContext<Ctx>(OFF)
 export const useModules = () => useContext(ModulesContext)
 
@@ -54,13 +51,11 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
   const [addedY, setAddedY] = useState<number | null>(null)
   const save = useCallback((type: ModuleType, fromY?: number) => { setAddedY(fromY ?? null); setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
   const follow = true // the docked modules follow the open case (the "stay with each case" choice left with the Modules menu, 2026-11-29)
-  const [sidebarOpen, setSidebarOpen] = useState(false) // the AI modules sidebar is hidden until its button asks for it (owner, 2026-11-28)
   const [rightHidden, setRightHidden] = useState(false)
-  const toggleSidebar = useCallback(() => setSidebarOpen((v) => !v), [])
   const [drag, setDrag] = useState<Drag | null>(null)
   const [ghost, setGhost] = useState<Ghost | null>(null)
   const [open, setOpenState] = useState<Open>({ id: null, kind: null })
-  const setOpen = useCallback((o: Open) => { setOpenState(o); if (o.id === null) setSidebarOpen(false) }, []) // leaving a case hides the AI modules: the next one opens without them (owner, 2026-12-04)
+  const setOpen = setOpenState
   const [message, setMessage] = useState('')
   const [rightSlot, setRightSlot] = useState<HTMLElement | null>(null)
 
@@ -77,7 +72,6 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
       if (!area) return
       if (!canDock(type, open.kind)) return setMessage('Recurrence modules dock on a recurrence: open one first.')
       setMessage('')
-      if (area === 'right') return setPlaced((list) => list.filter((p) => p.type !== type)) // back home, into the sidebar's Modules window
       setPlaced((list) => place(list, area, type, open.id, pos))
     },
     [open],
@@ -107,7 +101,7 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
     [dockAt],
   )
   const remove = useCallback((p: Placed) => setPlaced((list) => list.filter((x) => x !== p)), [])
-  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, addedY, sidebarOpen, toggleSidebar, rightHidden, setRightHidden, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, addedY, sidebarOpen, toggleSidebar, rightHidden, drag, open, setOpen, message, rightSlot, startDrag, dockAt, remove])
+  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, addedY, rightHidden, setRightHidden, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, addedY, rightHidden, drag, open, setOpen, message, rightSlot, startDrag, dockAt, remove])
   return (
     <ModulesContext.Provider value={value}>
       {children}

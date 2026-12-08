@@ -20,11 +20,12 @@ describe('CaseActions', () => {
 describe('RecurrenceOverview actions', () => {
   const problem = { occurrences_n: 1, recurrences_n: 0, reports_n: 1, interventions_n: 0, last_seen: null, first_seen: null } as unknown as ProblemRow
   const detail = (events: unknown[]) => ({ incidents: [], events } as unknown as ProblemDetailData)
-  it('has no "Create case" in the Overview; once a case is sent it offers "View sent case"', () => {
+  it('offers "Create case", which becomes "View sent case" once a case is sent', () => {
     const { rerender } = render(<RecurrenceOverview problem={problem} detail={detail([])} />)
-    expect(screen.queryByRole('button', { name: 'Create case' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Ask the agent' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create case' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ask about this' })).toBeInTheDocument()
     rerender(<RecurrenceOverview problem={problem} detail={detail([{ kind: 'case_sent', created_at: '2026-12-04T10:00:00Z', to: 'Police' }])} />)
     expect(screen.getByRole('button', { name: 'View sent case' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Create case' })).toBeNull()
   })
 })

@@ -1,4 +1,3 @@
-import { modulesNeedSidebar } from '@/lib/modules'
 import { activeRow, type Pick } from '@/lib/sidebarActive'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useFocusTrap, useRestoreFocus } from '@/lib/useRestoreFocus'
@@ -177,6 +176,12 @@ function sortItems<T extends { created?: number; updated?: number }>(items: T[],
 /** The view menu behind the funnel button: View all or By status, Last updated or Date created, newest or oldest first. */
 function ViewMenu({ view, onChange, onClose, groups = true }: { view: View; onChange: (v: View) => void; onClose: () => void; groups?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
+  // It opens downward, or upward where the list would cut it off (Investigations, the last section; owner, 2026-12-08).
+  useLayoutEffect(() => {
+    const el = box.current!
+    const limit = el.closest('[data-radix-scroll-area-viewport]')?.getBoundingClientRect().bottom ?? window.innerHeight
+    if (el.getBoundingClientRect().bottom > limit) el.classList.replace('top-full', 'bottom-full')
+  }, [])
   useEffect(() => {
     // A press on the button that opened the menu is not "outside": that button's own click closes the menu (owner, 2026-11-23: the second click closed it on pointer down and the click opened it again).
     const down = (e: globalThis.PointerEvent) => !box.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[aria-haspopup="menu"]') && onClose()
@@ -193,7 +198,7 @@ function ViewMenu({ view, onChange, onClose, groups = true }: { view: View; onCh
   )
   const Label = ({ children }: { children: ReactNode }) => <p className="px-2 pt-1 pb-0.5 text-caption-medium text-(--neutral-300)">{children}</p>
   return (
-    <div ref={box} role="menu" aria-label="View options" className="absolute top-full right-0 z-20 mt-1 w-52 rounded-sm border border-(--neutral-500) bg-(--neutral-900) p-1 shadow-lg">
+    <div ref={box} role="menu" aria-label="View options" className="absolute top-full right-0 z-20 my-1 w-52 rounded-sm border border-(--neutral-500) bg-(--neutral-900) p-1 shadow-lg">
       {groups && (
         <>
           <Label>View</Label>
@@ -587,11 +592,8 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
     window.dispatchEvent(new Event('sidebar-now'))
   }, [collapsed, width])
   // At any width (owner, 2026-11-23; before, 1,600 px or below with the agent panel open): opening the filters collapses an expanded sidebar, and closing them (or applying) brings it back as it was, only if the filters collapsed it.
-  // The AI modules do the same where the screen is short of room for them (owner, 2026-11-28); it comes back when neither asks.
   const stepped = useRef(false)
   const asking = useRef(new Set<string>())
-  const wide = useRef(width)
-  wide.current = width
   useEffect(() => {
     const step = (who: string, open: boolean) => {
       if (open) asking.current.add(who)
@@ -605,12 +607,10 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
       }
     }
     const filters = (e: Event) => step('filters', (e as CustomEvent<boolean>).detail)
-    const modules = (e: Event) => step('modules', (e as CustomEvent<boolean>).detail && modulesNeedSidebar(window.innerWidth, wide.current))
     window.addEventListener('filters-open', filters)
-    window.addEventListener('modules-open', modules)
     const clear = (e: Event) => step('clear', (e as CustomEvent<boolean>).detail) // the map cleared for the cause and solutions steps (owner, 2026-11-29)
     window.addEventListener('map-clear', clear)
-    return () => (window.removeEventListener('filters-open', filters), window.removeEventListener('modules-open', modules), window.removeEventListener('map-clear', clear))
+    return () => (window.removeEventListener('filters-open', filters), window.removeEventListener('map-clear', clear))
   }, [])
   useEffect(() => {
     const expand = () => ((auto.current = false), (byRow.current = false), drop(), setCollapsed(false)) // it opens at the width it had (owner, 2026-11-26; before, always at the minimum)

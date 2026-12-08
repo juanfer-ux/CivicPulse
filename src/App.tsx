@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { gsap } from 'gsap'
 import { ViewportBadge } from '@/components/ViewportBadge'
 import { mockChats } from '@/lib/mockChats'
-import { editChat, investigationsOf, moveLastTurn, type Chat } from '@/lib/chats'
+import { drawsOnMap, editChat, investigationsOf, moveLastTurn, type Chat } from '@/lib/chats'
 import { DEMO_ADDRESS } from '@/lib/demoScript'
 import { caseLink, parseCaseLink } from '@/lib/caseLink'
 import { Dashboard } from '@/components/Dashboard'
@@ -10,10 +10,10 @@ import type { Area, PlacesShown } from '@/lib/agent'
 import type { PickedSolution } from '@/lib/solutions'
 import { XLARGE } from '@/lib/breakpoints'
 import { AGENT_FLOOR, agentDefaultFor, agentMaxFor, AgentResizer } from '@/components/AgentResizer'
-import { AppHeader } from '@/components/AppHeader'
+import { AppHeader, CaseTitleRow } from '@/components/AppHeader'
 import { InvestigatePanel, type Turn } from '@/components/InvestigatePanel'
 import { ModulesProvider } from '@/components/modules/ModulesProvider'
-import { CASE_MAP_W, MODULES_MAP_W } from '@/lib/modules'
+import { CASE_MAP_W } from '@/lib/modules'
 import { Sidebar, type SidebarIncident, type SidebarRecurrence, type SidebarSelection } from '@/components/Sidebar'
 
 /** The agent panel's width on desktop: its maximum until the handle is dragged, then that width for this visit only (owner, 2026-11-16: nothing is saved, so every load starts at the maximum). */
@@ -36,12 +36,6 @@ export default function App() {
     return () => (window.removeEventListener('resize', on), window.removeEventListener('sidebar-now', on))
   }, [])
   const [selection, setSelection] = useState<SidebarSelection | null>(null)
-  const [modulesOpen, setModulesOpen] = useState(false) // the AI modules column shows: the map needs more room
-  useEffect(() => {
-    const on = (e: Event) => setModulesOpen((e as CustomEvent<boolean>).detail)
-    window.addEventListener('modules-open', on) // sent by ModuleDock
-    return () => window.removeEventListener('modules-open', on)
-  }, [])
   const caseOpen = selection?.kind === 'recurrence' || selection?.kind === 'incident'
   const [narrow, setNarrow] = useState(false) // the panel narrows for an open case only after the case has loaded: a beat after it opens (owner, 2026-12-04); it widens again at once when the case closes
   useEffect(() => {
@@ -49,7 +43,7 @@ export default function App() {
     const t = window.setTimeout(() => setNarrow(true), CASE_NARROW_DELAY)
     return () => window.clearTimeout(t)
   }, [caseOpen])
-  const maxW = agentMaxFor(vw, sidebarW, modulesOpen ? MODULES_MAP_W : narrow && selection?.kind === 'recurrence' ? CASE_MAP_W : 0) // 920 under 1,800 px, 1,100 up to 2,560, 1,250 from there, never so wide that the map is under 45 % of the viewport (owner, 2026-11-17) or too narrow for the AI modules or for an open recurrence's top line (2026-11-28)
+  const maxW = agentMaxFor(vw, sidebarW, narrow && selection?.kind === 'recurrence' ? CASE_MAP_W : 0) // 920 under 1,800 px, 1,100 up to 2,560, 1,250 from there, never so wide that the map is under 45 % of the viewport (owner, 2026-11-17) or too narrow for an open recurrence's top line (2026-11-28)
   // The agent panel's width (`--agent-w` on <main>) moves with GSAP (owner, 2026-11-13): when the window or the sidebar change what it may be, it glides to the new width (0.3 s, power2.out, the sidebar's curve); while the handle is dragged it follows the pointer at once.
   const mainRef = useRef<HTMLElement>(null)
   const instant = useRef(true)
@@ -60,7 +54,7 @@ export default function App() {
   }, [])
   const [held, setHeld] = useState<number | null>(null) // while the map is cleared the panel keeps the width it had, so the space of what stepped aside goes to the map (owner, 2026-11-29)
   const k = narrow && vw < XLARGE ? 0.85 : 1 // Extra large (2,560 px and up) keeps the panel as it is with a case open (owner, 2026-12-04) // an open case takes the panel to 85 % of its width (owner, 2026-12-02; 80 % for part of that day)
-  const target = Math.min(maxW, held ?? agentW ?? Math.max(AGENT_FLOOR, Math.min(maxW, agentDefaultFor(vw)) * k)) // the automatic width is 85 % with a case open; a width the person dragged, or the one held while the map is cleared, is the visible width as it is, up to the map's room (owner, 2026-12-02). No dragged width yet: it opens at 555, 650 or 900 by desktop tier every time (owner, 2026-12-05; the 85 % of a case never goes under the 480 floor) the page loads (owner, 2026-11-17; tiers 2026-11-30)
+  const target = Math.min(maxW, held ?? agentW ?? Math.max(AGENT_FLOOR, Math.min(maxW, narrow && vw >= XLARGE && selection?.kind === 'recurrence' ? 900 /* owner's Figma, 2026-12-08: Extra large with a recurrence open */ : agentDefaultFor(vw)) * k)) // the automatic width is 85 % with a case open; a width the person dragged, or the one held while the map is cleared, is the visible width as it is, up to the map's room (owner, 2026-12-02). No dragged width yet: it opens at 555, 650 or 900 by desktop tier every time (owner, 2026-12-05; the 85 % of a case never goes under the 480 floor) the page loads (owner, 2026-11-17; tiers 2026-11-30)
   const targetNow = useRef(target)
   useLayoutEffect(() => {
     targetNow.current = target
@@ -114,7 +108,8 @@ export default function App() {
     setActiveId(id)
     setLanding((n) => n + 1) // an investigation is just a chat: opening one closes the open recurrence or incident (owner, 2026-11-28)
     const last = chats.find((c) => c.id === id)?.turns.findLast((t) => t.result)?.result
-    show(last?.highlightIds ?? [], last?.areas, last?.spots) // the map shows the answer of the last question of that conversation
+    if (last && drawsOnMap(last)) show(last.highlightIds, last.areas, last.spots) // the map shows the answer of the last question of that conversation, if it is about where
+    else show([])
   }
   const [landing, setLanding] = useState(0) // a new number closes the open recurrence or incident
   const newInvestigation = () => { freshChat(); setLanding((n) => n + 1) } // the New investigation row also closes the open recurrence or incident, so the panel shows "Welcome back"
@@ -238,12 +233,12 @@ export default function App() {
       <Sidebar pinnedIds={new Set(Object.values(mockIds).flat())} ongoingIds={featured && !ongoing.includes(featured) ? [...ongoing, featured] : ongoing} chatItems={chatItems} recurrences={rows.recurrences} incidents={rows.incidents} onOpenRecurrence={open('recurrence')} onOpenIncident={open('incident')} selected={selection} chats={investigationsOf(chats).reverse().map((c) => ({ id: c.id, title: c.turns[0].question, ...(mockTimes[c.id] ?? { created: loadedAt + c.id, updated: loadedAt + c.id }) }))} activeId={active.id} exploring={active.turns.length === 0} onPick={pick} onNew={newInvestigation} cases={cases} onNewCase={newCase} />
       {/* The agent panel is always 30 % of the browser window width (30vw), no minimum or maximum (owner, 2026-11-08; it was clamp(550px, 38%, 680px), which kept the cards and the composer from breaking on narrow windows). */}
       <main ref={mainRef} id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col" style={{ '--map-left': `calc(var(--agent-w) + var(--panel-gap)${inspecting ? ' + 360px + var(--panel-gap)' : ''})` } as CSSProperties}>
-        <AppHeader recurrence={openRecurrence} incident={openIncident} onBack={newInvestigation} />
+        <AppHeader recurrence={openRecurrence} incident={openIncident} />
         <div className="relative min-h-0 flex-1"> {/* everything floating on the map is placed inside this box, so it starts under the header */}
         <AgentResizer max={maxW} onChange={drag} />
         {/* The map is always the page; the sidebar's conversations only change what the Investigate and Ask panel shows. (The Users page has no entry in the menu for now.) */}
         <div className="contents">
-          <Dashboard closeCase={landing} placesFor={placesFor} solution={solution} clearFor={clearFor} highlightIds={highlightIds} areas={areas} spots={spots} focusCode={focusCode} zoomTo={zoomTo} onZoomLocality={zoomArea} onClearHighlight={() => show([])} onInspect={setInspecting} focus={focus} onRows={setRows} onSelection={setSelection}>
+          <Dashboard caseTitle={<CaseTitleRow recurrence={openRecurrence} incident={openIncident} />} closeCase={landing} placesFor={placesFor} solution={solution} clearFor={clearFor} highlightIds={highlightIds} areas={areas} spots={spots} focusCode={focusCode} zoomTo={zoomTo} onZoomLocality={zoomArea} onClearHighlight={() => show([])} onInspect={setInspecting} focus={focus} onRows={setRows} onSelection={setSelection}>
             <div className="contents">
               <InvestigatePanel placesFor={placesFor} onPlaces={showPlaces} solution={solution} onSolution={showSolution} onClearMap={setClearFor} chatId={active.id} turns={active.turns} onTurns={typed} onHighlight={show} highlightIds={highlightIds} onFocusArea={setFocusCode} onZoomArea={zoomArea} recurrenceId={selection?.kind === 'recurrence' ? selection.id : null} recurrence={openRecurrence} incident={openIncident} emptyFor={selection?.kind ?? null} onOpenRecurrence={open('recurrence')} />
             </div>

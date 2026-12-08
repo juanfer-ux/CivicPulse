@@ -1,8 +1,17 @@
 # 🤝 Handoff: where we are and how we work
 
+**Official-data demo recurrences (owner, 2026-12-08, run in the live database):** `supabase/seed/official_spots_demo.sql` added PR-00099 to PR-00104 (three on UAESP dumping hotspots, three at the end of paid parking stretches; CC BY-SA 4.0 and CC BY 4.0, credited in the file). Remove with `official_spots_remove.sql`. Not built yet: the switch that lets the agent mention the official data, and their OpenStreetMap places.
+
 For a new session (local or cloud) that has no memory of the earlier chats. Updated 2026-11-30. This is the only place for "where did we stop"; the decisions and the specs live in their own documents.
 
+## AI modules rework (2026-12-08)
+
+Shelf on hover, two new default modules, AI note with tooltip, old column removed. Details: [design.md](design.md) (My AI modules). Dev gallery of the other ideas: `/#module-ideas`.
+
 ## 📍 Where we stopped
+- **Latest (2026-12-08, branch `standard-case-header`, not committed):** the case title row on the map and the new Overview apply at every size; this replaces the two entries below where they differ. Large and Extra large Figma recurrence frames still show the old header.
+- **Recurrence Overview pass and View more (2026-12-08, same branch, not committed):** see CLAUDE.md. Figma has no View more or Interventions row, and still says Create case.
+- **Standard landing colors and case title on the map (owner's Figma, 2026-12-08, branch `standard-case-header`, not committed):** see CLAUDE.md. Kept from code though Figma differs: the X and AI modules buttons, no grip or Create case on the cards, sentence-case titles. Large and Extra large recurrence frames still have the title in the header. Not checked in the app.
 - **Role badge colors and up-right section arrows (owner, 2026-12-07, branch `role-badge-colors`):** badges take the Figma Role Badge colors and new position; the highlights' section arrows are `ArrowUpRight` in code and in the three landing frames (new set `icon/arrow-up-right`). The arrows still open nothing. **Open:** code outlines colored badge icons in black (project rule), Figma in the icon's color.
 - **Sidebar pass, role badge and Sign in star (owner's Figma and voice, 2026-12-07, branch `sidebar-figma-pass`):** "Highlights" sidebar 320 / 360 / 400 px with new titles, four spot rows removed (three), 4 px spot bars, category bars 24 px; operator role badge is `HardHat`, role icons 14 px (owner's exception); Sign in star in the landing's colors at 20 %; landing description `body`. **Open:** Figma still has the old section titles and one 3 px spot track; "Today" does nothing.
 - **Right sidebar "Your highlights", header and height cut (owner's Figma and voice, 2026-12-07):** sections are Citizen's Reports (4 cards), Top recurring spots (3, hugs, click opens the recurrence), Team activity (made-up people, from 1,100 px of window height, `tall:`), Reports by categories (fills; columns grow, minimum 141 / 164 px). Stat Card graph fades to `neutral-300`; header is `black`; Button has `padding="none"`. Rules in `CLAUDE.md`. **Open:** no "tall" frame in Figma; "Today" and the section arrows do nothing yet; Team activity numbers are invented. Not checked by the agent in the app (the owner checks localhost).

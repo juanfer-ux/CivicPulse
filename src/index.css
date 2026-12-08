@@ -217,7 +217,7 @@
   --control-icon: 32px; /* Figma control/icon, desktop (2026-10-29); it was 36. Phones keep 44. */
   --control-icon-lg: 44px;
   --fs-headline: 24px;
-  --lh-headline: 32px; --gap-headline: 16px; --gap-landing: 40px; --sb-card: #181820; --sb-chart: #181820;
+  --lh-headline: 32px; --gap-headline: 16px; --gap-landing: 40px; --sb-card: #19191f; --sb-chart: #19191f;
   --fs-subtitle: 13px; /* Figma `subtitle` per breakpoint (owner's Device variable, 2026-12-05): Standard 13, Large 14, Extra large 16, line 19 */
 }
 @media (min-width: 112.5rem) { :root { --fs-subtitle: 14px; --fs-headline: 32px; --lh-headline: 40px; --gap-headline: 24px; --gap-landing: 48px; --sb-card: #181820; --sb-chart: #17171c; } }
@@ -458,9 +458,13 @@
 .map-col { --chart-w: 320px; } /* the Chart Sidebar's width (owner's Figma, 2026-12-05, third pass): Standard 320, Large 360, Extra large 400 (450 at both until 2026-12-07) */
 @media (min-width: 112.5rem) { .map-col { --chart-w: 360px; } }
 @media (min-width: 160rem) { .map-col { --chart-w: 400px; } }
-.map-col { --case-right: 6px; } /* from the right edge to the X and the map controls of an open case */
-.map-col[data-rcol] { --case-right: 320px; } /* ... past the right column when there is one */
-.map-col[data-rcol='2'] { --case-right: calc(640px + 6px); } /* History and the AI modules side by side */
+.map-col { --case-top: 0px; --title-right: 0px; } /* the case's title row tops the agent panel, so the map cards start 6 px down (owner, 2026-12-08) */
+.map-col[data-rp] [data-agent-wrap] { top: 45px; } /* room for that row */
+/* The map's sidebar floats 6 px in (owner's Figma, 2026-12-08): History is 300 / 360 / 400 wide, the AI modules 320. --case-right: past the sidebar to the X and the map controls (--col-right adds the 6 px). */
+.map-col { --case-right: 0px; --hist-w: 300px; }
+@media (min-width: 112.5rem) { .map-col { --hist-w: 360px; } }
+@media (min-width: 160rem) { .map-col { --hist-w: 400px; } }
+.map-col[data-hist][data-rcol] { --title-right: calc(var(--hist-w) + 6px); --case-right: calc(var(--hist-w) + 6px); }
 .map-col[data-rp] { --map-pad: 6px; --map-max: 100000px; --group-gap: 6px; } /* a recurrence is open (owner's Figma Map · Recurrence selected, 2026-11-23): the header and the right column touch the map area's top, left, right and bottom edges, no padding and no maximum width (owner, 2026-11-23: they fill the map area at any window size) */
 
 /* Every coloured filled icon (status/accent colour, not neutral) has a black stroke, 0.2 px (owner, 2026-12-03; Figma icon/<name>-fill). */

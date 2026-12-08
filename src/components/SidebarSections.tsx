@@ -77,7 +77,7 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
 
   const others = ids.filter((id) => id !== drag?.id)
   return (
-    <div ref={box} className="pointer-events-auto flex h-full min-h-0 flex-col border-l border-(--neutral-600) bg-(--neutral-900)"> {/* a docked sidebar (owner, voice, 2026-12-04): flush with the right, top and bottom edges, one 1 px line at its left, no padding or cards of its own. */} {/* Cards hug their content and scroll only when the column is full (owner, 2026-12-03: no longer filling the height). Floating (owner, 2026-12-03): each section is its own card, 6 px apart. Figma (2026-12-02, newest): the sidebar is filled top to bottom: an open section takes the free height (two open share it) and scrolls inside; a closed one is only its title */}
+    <div ref={box} className="pointer-events-auto flex h-full min-h-0 flex-col bg-(--neutral-900)"> {/* a docked sidebar (owner, voice, 2026-12-04): flush with the right, top and bottom edges, one 1 px line at its left, no padding or cards of its own. */} {/* Cards hug their content and scroll only when the column is full (owner, 2026-12-03: no longer filling the height). Floating (owner, 2026-12-03): each section is its own card, 6 px apart. Figma (2026-12-02, newest): the sidebar is filled top to bottom: an open section takes the free height (two open share it) and scrolls inside; a closed one is only its title */}
       {shown.map((s, i) => {
         const open = !closed.includes(s.id)
         const before = drag && others[drag.to] === s.id
@@ -90,6 +90,7 @@ export function SidebarSections({ sections, onHide }: { sections: Section[]; onH
                 onHide={i === 0 ? onHide : undefined}
                 fold={{ open, toggle: () => fold(s.id) }}
                 plain
+                grip
                 move={ids.length < 2 ? undefined : { // a lone section has nothing to move: no grip (owner, voice, 2026-12-04)
                   start: start(s),
                   step: (by) => {
