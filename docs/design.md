@@ -132,8 +132,9 @@ Listed in the [design system README](design-system/README.md#-gaps-and-decisions
 
 ## My AI modules (2026-12-08)
 
-- **Way in:** the "My AI modules" button at the map's bottom left. Pointing at it or focusing it opens a shelf above it with up to four modules (newest added first), each with a grip. Drag by the grip to the left column or the bottom strip; a click docks it in its first area. The button has no click action. The old right-hand column is deleted.
+- **Way in:** the "My AI modules" button at the map's bottom left. Pointing at it or focusing it opens a shelf above it with up to four modules (newest added first), each a 170 × 128 card. The whole card drags to the left column or the bottom strip; a click docks it in its first area. Pointing covers the card with a hand and “Drag to the map”. The button has no click action. The old right-hand column is deleted.
 - **Close X:** beside the case's Overview, 12 px down.
 - **Default modules:** "Did actions hold?" (recurrence only: days from each action to the next report, or until the next action or today) and "Nearby recurrences" (four closest by straight-line distance, recurrence or incident). Charts added from an answer join them.
 - **Every docked module:** its title alone (no case reference), then "Created by AI · check before acting" in `caption-sm` with an info tooltip: "Civic Pulse AI built this module from the records of this case and those around it, following fixed rules. It shows only what your role allows, and it never changes or sends anything. Records can be incomplete or wrong, so verify before you act."
 - **Nothing is stored:** a refresh or another conversation starts with the two defaults and nothing docked.
+- **Byline on shelf cards (2026-12-08):** inside the card, under the name: filled sparkle for the AI, the adder's initials (`cobalt-900` circle, `cobalt-500` line) and first name (11 / 15, 5 %, not yet a text style), and the day in the count badge at the bottom right. The two defaults say "Built in", 8 Dec. Nothing is stored, so it is always the signed-in person.

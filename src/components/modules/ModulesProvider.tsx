@@ -14,6 +14,9 @@ type Ctx = {
   follow: boolean
   /** Modules the person added to their AI modules from an answer: not offered again. */
   saved: ModuleType[]
+  /** The signed-in person's name, and the day each module was added ("8 Dec"), for the shelf's byline. */
+  by?: string
+  addedOn: Partial<Record<ModuleType, string>>
   save: (type: ModuleType, fromY?: number) => void
   /** The timeline view that was added (the answer's chart): the module draws that one. */
   /** Where the Add button was (its centre, in the viewport's y) when the last module was added: the neon line to the AI modules button starts level with it. */
@@ -31,7 +34,7 @@ type Ctx = {
   dockAt: (area: Area | null | undefined, type: ModuleType, pos?: number) => void
   remove: (p: Placed) => void
 }
-const OFF: Ctx = { on: false, saved: [], save: () => {}, addedY: null, placed: [], follow: true, rightHidden: false, setRightHidden: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
+const OFF: Ctx = { on: false, saved: [], addedOn: {}, save: () => {}, addedY: null, placed: [], follow: true, rightHidden: false, setRightHidden: () => {}, drag: null, open: { id: null, kind: null }, setOpen: () => {}, message: '', rightSlot: null, setRightSlot: () => {}, startDrag: () => () => {}, dockAt: () => {}, remove: () => {} }
 const ModulesContext = createContext<Ctx>(OFF)
 export const useModules = () => useContext(ModulesContext)
 
@@ -45,11 +48,12 @@ function dropPos(area: Area, type: ModuleType, x: number, y: number) {
   return insertPos(items, area === 'bottom' ? x : y)
 }
 
-export function ModulesProvider({ conversation, children }: { conversation: number; children: ReactNode }) {
+export function ModulesProvider({ conversation, by, children }: { conversation: number; by?: string; children: ReactNode }) {
   const [placed, setPlaced] = useState<Placed[]>([])
   const [saved, setSaved] = useState<ModuleType[]>([])
   const [addedY, setAddedY] = useState<number | null>(null)
-  const save = useCallback((type: ModuleType, fromY?: number) => { setAddedY(fromY ?? null); setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
+  const [addedOn, setAddedOn] = useState<Ctx['addedOn']>({})
+  const save = useCallback((type: ModuleType, fromY?: number) => { setAddedY(fromY ?? null); setAddedOn((d) => ({ [type]: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), ...d })); setSaved((l) => (l.includes(type) ? l : [...l, type])); setPlaced((l) => l.filter((x) => x.type !== type)) }, []) // its home is the AI modules window
   const follow = true // the docked modules follow the open case (the "stay with each case" choice left with the Modules menu, 2026-11-29)
   const [rightHidden, setRightHidden] = useState(false)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -65,6 +69,7 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
     setOf(conversation)
     setPlaced([])
     setSaved([])
+    setAddedOn({})
   }
 
   const dockAt = useCallback(
@@ -101,7 +106,7 @@ export function ModulesProvider({ conversation, children }: { conversation: numb
     [dockAt],
   )
   const remove = useCallback((p: Placed) => setPlaced((list) => list.filter((x) => x !== p)), [])
-  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, placed, follow, saved, save, addedY, rightHidden, setRightHidden, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [placed, follow, saved, save, addedY, rightHidden, drag, open, setOpen, message, rightSlot, startDrag, dockAt, remove])
+  const value = useMemo<Ctx>(() => ({ on: MODULES_ON, by, addedOn, placed, follow, saved, save, addedY, rightHidden, setRightHidden, drag, open, setOpen, message, rightSlot, setRightSlot, startDrag, dockAt, remove }), [by, addedOn, placed, follow, saved, save, addedY, rightHidden, drag, open, setOpen, message, rightSlot, startDrag, dockAt, remove])
   return (
     <ModulesContext.Provider value={value}>
       {children}
