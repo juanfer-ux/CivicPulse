@@ -200,7 +200,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
       else if (age < 60) c.before++
       counts.set(i.locality_code, c)
     }
-    return [...counts].sort((a, b) => b[1].n - a[1].n).slice(0, 6).map(([code, c]) => [code, { ...c, series: rolling30(c.times, end) }] as const)
+    return [...counts].sort((a, b) => b[1].n - a[1].n).slice(0, 4).map(([code, c]) => [code, { ...c, series: rolling30(c.times, end) }] as const)
   }, [data])
 
   // Recurrences view: the same filters, applied to problems. Days means "reported in that window"; a problem has no incident status, it has its own.
@@ -412,9 +412,8 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
 
   const mapBase = 'calc(var(--agent-w) + var(--panel-gap))'
   // Both detail panels float over the map (owner, 2026-11-05), so the map and the controls over it never move for them.
-  const statCards = (
-    <>
-      {error ? (
+  const statCards = ( // no fragment around it: the Chart Sidebar pages the cards and needs them as a list
+      error ? (
         <p className="col-span-full text-incident">{error}</p>
       ) : !data ? (
         <p className="col-span-full text-muted-foreground">Loading…</p>
@@ -426,8 +425,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
             }} />)
       ) : (
         <p className="col-span-full text-muted-foreground">No incidents in your scope.</p>
-      )}
-    </>
+      )
   )
 
 
@@ -558,7 +556,7 @@ export function Dashboard({ clearFor = null, solution = null, placesFor: askedPl
           </>
         )
       )}
-      {chartsMounted && <ChartSidebar shown={chartsOn} delay={filtersChanged && !filtersOpen ? 0.3 : 0} highlights={statCards} incidents={data.incidents} localities={data.localities} categories={data.categories} />}
+      {chartsMounted && <ChartSidebar shown={chartsOn} delay={filtersChanged && !filtersOpen ? 0.3 : 0} highlights={statCards} incidents={data.incidents} localities={data.localities} categories={data.categories} problems={problems} onOpenProblem={selectProblem} />}
       {/* Always there, so a screen reader hears the notice when it arrives. */}
       <div role="status" className="pointer-events-none absolute bottom-[calc(var(--dock-b,0px)+16px)] left-(--col-left) right-[calc(var(--col-right)+var(--case-right,0px))] z-30 flex justify-center px-4">
         {sentCase && sentCase.problemId === selectedProblemId && <CaseSentNotice key={sentCase.created_at} to={sentCase.to} by={sentCase.by} onShowHistory={tuckHistory ? toggleHistory : undefined} />}

@@ -1,14 +1,11 @@
 import { titleCase } from '@/lib/titleCase'
 import { capitalizeName } from '@/lib/utils'
 import { supabase } from '@/lib/supabase'
+import { ROLE_LABELS } from '@/lib/roles'
 import type { AppRole } from '@/lib/auth'
 import type { Locality } from '@/lib/incidents'
 
-export const ROLE_LABELS: Record<AppRole, string> = {
-  super_admin: 'Super Admin',
-  locality_admin: 'Locality (Zone) Admin',
-  specialist_operator: 'Specialist Operator',
-}
+export { ROLE_LABELS }
 export const ROLES = Object.keys(ROLE_LABELS) as AppRole[]
 
 export interface UserRow {

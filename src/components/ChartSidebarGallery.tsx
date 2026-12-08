@@ -9,7 +9,7 @@ const WEIGHTS = [62, 52, 43, 36, 30, 20, 11]
 export const incidents = WEIGHTS.flatMap((n, l) => Array.from({ length: n }, (_, k) => ({ locality_code: l + 1, category: CATEGORIES[k % 3 === 0 ? 1 : 0].code }))) as Incident[]
 
 export function ChartSidebarGallery() {
-  const cards = LOCALITIES.slice(0, 6).map((l, i) => <StatCard key={l.code} label={l.name} value={WEIGHTS[i]} trend={(['above', 'about', 'low', 'below'] as const)[i % 4]} series={[3, 5, 4, 8, 6, 9, 12]} />)
+  const cards = LOCALITIES.map((l, i) => <StatCard key={l.code} label={l.name} value={WEIGHTS[i]} trend={(['above', 'about', 'low', 'below'] as const)[i % 4]} series={[3, 5, 4, 8, 6, 9, 12]} />)
   return (
     <div className="map-col relative h-screen bg-(--neutral-800)">
       <ChartSidebar highlights={cards} incidents={incidents} localities={LOCALITIES} categories={CATEGORIES} />

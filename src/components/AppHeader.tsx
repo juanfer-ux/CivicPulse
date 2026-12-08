@@ -14,13 +14,13 @@ export function AppHeader({ recurrence, incident, onBack }: { recurrence: Sideba
   const { rightHidden, setRightHidden } = useModules()
   const side = rightHidden ? 'Expand side panel' : 'Collapse side panel'
   const sideButton = ( // the right-sidebar button at the far right of the header, 20 px icon (owner's Figma, 2026-12-05; on the landing it hides the Chart Sidebar)
-    <Button size="icon" variant="ghost" aria-label={side} title={side} aria-pressed={!rightHidden} onClick={() => setRightHidden((v) => !v)} className="-mr-2">
+    <Button size="icon" variant="ghost" aria-label={side} title={side} aria-pressed={!rightHidden} onClick={() => setRightHidden((v) => !v)} className="-mx-1.5">
       <SidebarSimple weight="regular" className="size-5 -scale-x-100 text-(--neutral-200)" />
     </Button>
   )
   return (
-    <header className={`hidden h-(--agent-header-h) shrink-0 border-b-[0.5px] border-(--neutral-600) bg-(--neutral-900) ${open ? 'desk:flex' : '[:root[data-sidebar-collapsed]_&]:desk:flex'}`}>
-      <div ref={setRailSlot} className="hidden h-full shrink-0 [:root[data-sidebar-collapsed]_&]:desk:block" /> {/* the collapsed menu's logo box (209 x 52 with the wordmark, `black-extreme`); empty while the menu is open */}
+    <header className={`hidden h-(--agent-header-h) shrink-0 bg-(--black) border-b-[0.5px] border-(--neutral-600) ${open ? 'desk:flex' : '[:root[data-sidebar-collapsed]_&]:desk:flex'}`}>
+      <div ref={setRailSlot} className="hidden h-full shrink-0 [:root[data-sidebar-collapsed]_&]:desk:block" /> {/* the collapsed menu's logo box (209 x 56 with the wordmark, no fill of its own, owner's Figma 2026-12-07); empty while the menu is open */}
       <div className="flex min-w-0 flex-1 items-center gap-6 px-6">
         {open && (
           <Button size="icon" variant="ghost" aria-label="Back to New investigation" title="Back to New investigation" onClick={onBack} className="-mx-2 shrink-0">
@@ -45,11 +45,13 @@ export function AppHeader({ recurrence, incident, onBack }: { recurrence: Sideba
             {sideButton}
           </div>
         ) : (
-          <span className="flex shrink-0 items-center gap-1.5 text-body-sm text-(--fg-secondary)"> {/* no menu yet */}
-            All localities
-            <CaretDown weight="regular" className="size-5 text-(--neutral-200)" aria-hidden /> {/* Figma Dropdown icon is 20 px (2026-12-07; 16 before) */}
+          <div className="flex shrink-0 items-center gap-6">
+            <span className="flex items-center gap-1.5 text-body-sm text-(--fg-secondary)"> {/* no menu yet */}
+              All localities
+              <CaretDown weight="regular" className="size-5 text-(--neutral-200)" aria-hidden /> {/* Figma Dropdown icon is 20 px (2026-12-07; 16 before) */}
+            </span>
             {sideButton}
-          </span>
+          </div>
         )}
       </div>
     </header>

@@ -4,6 +4,7 @@
 
 /* Civic Pulse is dark-only: <html class="dark"> is set in index.html. */
 @custom-variant dark (&:is(.dark *));
+@custom-variant tall (@media (min-height: 1100px)); /* the one height cut (owner, 2026-12-07): from here there is room for Team activity */
 
 /* Manrope (Google Fonts, open licence), served from our own site by the fontsource package. Variable font (weights 200 to 800). */
 @import "@fontsource-variable/manrope";
@@ -216,10 +217,10 @@
   --control-icon: 32px; /* Figma control/icon, desktop (2026-10-29); it was 36. Phones keep 44. */
   --control-icon-lg: 44px;
   --fs-headline: 24px;
-  --lh-headline: 32px; --gap-headline: 16px; --gap-landing: 40px; --sb-card: #17171c; --sb-others: var(--neutral-300);
+  --lh-headline: 32px; --gap-headline: 16px; --gap-landing: 40px; --sb-card: #181820; --sb-chart: #181820;
   --fs-subtitle: 13px; /* Figma `subtitle` per breakpoint (owner's Device variable, 2026-12-05): Standard 13, Large 14, Extra large 16, line 19 */
 }
-@media (min-width: 112.5rem) { :root { --fs-subtitle: 14px; --fs-headline: 32px; --lh-headline: 40px; --gap-headline: 24px; --gap-landing: 48px; --sb-card: #181820; --sb-others: var(--neutral-400); } }
+@media (min-width: 112.5rem) { :root { --fs-subtitle: 14px; --fs-headline: 32px; --lh-headline: 40px; --gap-headline: 24px; --gap-landing: 48px; --sb-card: #181820; --sb-chart: #17171c; } }
 @media (min-width: 160rem) { :root { --fs-subtitle: 16px; --fs-headline: 48px; --lh-headline: 52px; --gap-headline: 32px; --gap-landing: 56px; } }
 
 @theme inline {
@@ -275,7 +276,7 @@
   --sidebar-gap: 0px; /* the only exception: the space between the sidebar and the agent panel */
   --map-pad: 6px; /* the inside padding of the map area (owner, 2026-11-06): page-pad + 4 px, between the map's edges and the stat cards, filters, banner, chips, detail and history cards */
   --group-gap: 6px; /* the space between the panels group (sidebar + agent panel) and what floats on the map (stat cards, filters, chips, detail panels): the map area's 20 px padding, as at the other sides (owner, 2026-11-30; 32 before) */
-  --agent-header-h: 52px; /* height of the agent panel's title row (owner's Figma Header, 2026-11-30; 68, then 52 the same day) */
+  --agent-header-h: 56px; /* height of the app header (owner's Figma Header, 2026-12-07; 52 from 2026-11-30) */
   --border-width: 0.5px; /* every border and divider; same name as the Figma variable */
   /* The whole palette is these colors, named by what they are (family and lightness), not by where they are used. Same names and values as the Figma Colors collection. */
   /* Neutrals: always 100–900, listed 900 (darkest) down to 100 (lightest) */
@@ -454,7 +455,7 @@
 .map-col:has([data-col='bottom'][data-float]) { --dock-b: var(--strip-h); }
 .map-col:has([data-col='left'][data-float]) { --dock-lr: 132px; }
 .map-col:has([data-col='bottom'][data-float]) .map-zoom { bottom: calc(var(--dock-b) + 6px); }
-.map-col { --chart-w: 300px; } /* the Chart Sidebar's width (owner's Figma, 2026-12-05, third pass): Standard 300, Large 450, Extra large 450 (it was 400 / 550) */
+.map-col { --chart-w: 320px; } /* the Chart Sidebar's width (owner's Figma, 2026-12-05, third pass): Standard 300, Large 450, Extra large 450 (it was 400 / 550) */
 @media (min-width: 112.5rem) { .map-col { --chart-w: 450px; } }
 .map-col { --case-right: 6px; } /* from the right edge to the X and the map controls of an open case */
 .map-col[data-rcol] { --case-right: 320px; } /* ... past the right column when there is one */
