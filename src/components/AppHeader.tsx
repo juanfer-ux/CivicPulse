@@ -13,10 +13,10 @@ type Case = { recurrence: SidebarRecurrence | null; incident: SidebarIncident | 
 /** The open case's street, then reference and locality. */
 function CaseTitle({ open }: { open: SidebarRecurrence | SidebarIncident }) {
   return (
-    <div className="flex min-w-0 items-center gap-4">
-      <h2 className="truncate text-body-sm-medium font-semibold text-(--fg-emphasis)" title={open.address}>{open.address}</h2>
+    <div className="flex min-w-0 flex-1 items-center gap-4">
+      <h2 className="min-w-0 truncate text-body-sm-strong text-(--fg-emphasis)" title={open.address}>{open.address}</h2>
       <span className="h-3.5 w-px shrink-0 bg-(--neutral-500)" aria-hidden />
-      <p className="truncate text-body-sm text-(--fg-secondary)">{open.reference}{open.locality ? ` · ${open.locality}` : ''}</p>
+      <p className="min-w-0 shrink-[4] truncate text-body-sm text-(--fg-secondary)">{open.reference}{open.locality ? ` · ${open.locality}` : ''}</p>
     </div>
   )
 }
@@ -25,8 +25,8 @@ function CaseTitle({ open }: { open: SidebarRecurrence | SidebarIncident }) {
 function CaseDetails({ recurrence, incident }: Case) {
   const open = recurrence ?? incident
   return (
-    <div className="flex shrink-0 items-center gap-3">
-      <p className="text-body-sm-medium text-(--fg-tertiary)">{open?.category ?? open?.title}</p>
+    <div className="flex shrink-0 items-center gap-3 [&>span]:h-6">
+      <p className="text-body-sm-medium whitespace-nowrap text-(--fg-tertiary)">{open?.category ?? open?.title}</p>
       {recurrence ? <ProblemStatusPill status={recurrence.status} /> : incident && <IncidentStatusPill group={incident.group} />}
     </div>
   )
@@ -37,7 +37,7 @@ export function CaseTitleRow({ recurrence, incident }: Case) {
   const open = recurrence ?? incident
   if (!open) return null
   return (
-    <div data-case-title className="absolute top-0 left-0 z-40 flex h-[45px] w-(--agent-w) items-center justify-between gap-6 border-b border-(--neutral-700) bg-(--neutral-800) px-[26px]">
+    <div data-case-title className="absolute top-0 left-0 z-40 flex h-[45px] w-(--agent-w) items-center justify-between gap-6 border-r border-r-(--neutral-500) border-b border-b-(--neutral-600) bg-(--neutral-800) px-[26px]">
       <CaseTitle open={open} />
       <CaseDetails recurrence={recurrence} incident={incident} />
     </div>

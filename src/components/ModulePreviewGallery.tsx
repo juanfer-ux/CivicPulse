@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Cube } from '@phosphor-icons/react'
 import { DragOver, Face } from '@/components/ModuleAuthorsGallery'
 import { CountBadge } from '@/components/ui/chip'
+import { ModuleThumbnail } from '@/components/modules/ModuleThumbnail'
 
 /** Open /#module-previews (no sign-in): where a module's preview can show when it does not fit in its 170 px shelf card (owner, 2026-12-08). Point at or focus a card. No popover on top of the shelf's own rollover in any of them. Data is made up. */
 
@@ -104,6 +105,9 @@ function Demo({ id }: { id: Layout }) {
 export function ModulePreviewGallery() {
   return (
     <main className="flex min-h-screen flex-col gap-8 bg-(--neutral-900) p-6 text-(--fg-primary)">
+      <ul aria-label="Thumbnails (live, W2)" className="flex w-max gap-4">
+        {(['held', 'nearby', 'timeline-calendar', 'timeline-time', 'timeline-vehicles'] as const).map((t) => <li key={t} className="flex h-[190px] w-[154px] rounded-md bg-[#19191f] p-2"><ModuleThumbnail type={t} /></li>)}
+      </ul>
       {OPTIONS.map((o) => (
         <section key={o.id} aria-label={o.name} className="flex flex-col gap-2">
           <h2 className="text-body-sm-medium">{o.name}</h2>
