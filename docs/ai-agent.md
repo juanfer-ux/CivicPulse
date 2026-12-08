@@ -175,4 +175,12 @@ None is answerable today: the data holds parking and dumping reports, not the st
 
 A module is a read-only panel computed in the browser by fixed rules from records row-level security lets the user read. No model writes its content. Its note says it was created by AI and asks the person to check before acting (owner, 2026-12-08).
 
-**Every module has a thumbnail (owner, 2026-12-08):** a module added to My AI modules has a small thumbnail, its preview on the shelf: the pointed card grows to show it (option D of `/#module-previews`). It is the module's own component drawn small, from the same records, so nothing is invented and a new module type gets its thumbnail with no extra work.
+**A list module lays out in the bottom strip by the column rule** (docs/design.md, My AI modules): a new list module must use `stripColumns`.
+
+**Every module has a thumbnail (owner, 2026-12-08):** a module created with the AI and added to My AI modules gets one, shown when the pointed shelf card grows (option D of `/#module-previews`). **It is a blueprint, not a preview** (style W2, the owner's pick; drawings in `ModuleThumbnail.tsx`, one per module type, so a new type must add its drawing or the build fails):
+
+1. **Shapes only:** rectangles, circles and a few lines. No text, letters, numbers or real data.
+2. **Say the kind of module, not its content:** bars for a chart over time, a grid for a calendar, a ring on streets plus rows for places, circles and bars for a list of events. Someone should tell the thumbnails apart without the titles.
+3. **Three roles of color:** `neutral-500` supporting shapes, `neutral-300` main shapes, `cobalt-300` for the one thing the module is about (a few shapes at most).
+4. **Fit:** 8 px of padding on every side of the box, drawn on a 138 × 174 canvas.
+5. **Few, big shapes:** nothing that only reads when zoomed. Decorative, so hidden from screen readers; the title names the module.

@@ -82,3 +82,9 @@ export const pushOf = (list: Placed[], area: 'left', follow: boolean, openId: st
 
 /** Modules are on for everyone (owner, 2026-11-09); /?modules=0 turns them off for a look at the page without them. */
 export const MODULES_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('modules') !== '0' // back on (owner, 2026-12-03; off from 2026-12-02 unless /?modules=1)
+
+/** Columns of a list docked in the bottom strip (owner's quiz, 2026-12-08, docs/design.md): all items on one line when each keeps `min` px, else rows as even as possible. The columns always share the whole width. `min`: rows with a bar 240, label and value 120, short texts 260. */
+export const stripColumns = (width: number, n: number, min: number, gap = 24) => {
+  const fit = Math.max(1, Math.floor((width + gap) / (min + gap)))
+  return fit >= n ? Math.max(1, n) : Math.ceil(n / Math.ceil(n / fit))
+}

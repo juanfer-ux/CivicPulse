@@ -1,9 +1,10 @@
 import { shelfModules, suggestedArea, MODULES, type ModuleType } from '@/lib/modules'
-import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, Cube, Sparkle } from '@phosphor-icons/react'
 import { useModules } from '@/components/modules/ModulesProvider'
 import { ModuleByline } from '@/components/modules/ModuleByline'
+import { ModuleThumbnail } from '@/components/modules/ModuleThumbnail'
 import { Button } from '@/components/ui/button'
 
 /** Where each spark flies from the button's star, in px, and when it leaves: 11 placed by hand (two small bursts), then 40 on the golden angle in four rings, thrown in waves over about 1.5 s (owner, 2026-12-04: many more sparks). */
@@ -36,7 +37,7 @@ function NeonLine({ fromY, getTarget }: { fromY: number; getTarget: () => HTMLEl
 }
 
 /** The map's AI modules button. When a module is added from an answer it calls for attention once (owner, 2026-12-04, option D6): a neon line arrives from the Add button's height, then the button glows and throws sparks and a callout says what happened. The star stays still. Styles: `.ai-*` in index.css; with reduced motion only a still cobalt ring and the callout show. */
-export function ModulesButton({ preview }: { preview?: (type: ModuleType) => ReactNode }) {
+export function ModulesButton() {
   const { saved, addedY, open, drag, startDrag, dockAt, by, addedOn } = useModules()
   // the newest first, then what every case has; four at most, as drawn
   const latest = open.kind ? shelfModules(open.kind, saved).sort((a, b) => saved.indexOf(b) - saved.indexOf(a)).slice(0, 4) : []
@@ -82,7 +83,7 @@ export function ModulesButton({ preview }: { preview?: (type: ModuleType) => Rea
           <span className="mt-1 block text-caption text-(--fg-secondary)">Use it on any recurrence or incident.</span>
         </span>
       )}
-      {/* Rolling over (or focusing) the button opens the shelf above it (owner's Figma, 2026-12-08). Drag a card to a docking area; a click docks it in its first one. Pointing at or focusing a card grows its box into a thumbnail of the module for the open case (card G of /#module-authors, preview D of /#module-previews). */}
+      {/* Rolling over (or focusing) the button opens the shelf above it (owner's Figma, 2026-12-08). Drag a card to a docking area; a click docks it in its first one. Pointing at or focusing a card grows its box into the module's blueprint thumbnail (card G of /#module-authors, preview D of /#module-previews). */}
       {latest.length > 0 && (
         <span className={`absolute bottom-full left-0 z-20 block w-max pb-1.5 ${drag ? 'invisible' : 'invisible group-focus-within:visible group-hover:visible'}`}>
           <span className="flex flex-col gap-6 rounded-md border border-(--neutral-700) bg-(--neutral-900) p-4 text-left shadow-lg">
@@ -92,13 +93,13 @@ export function ModulesButton({ preview }: { preview?: (type: ModuleType) => Rea
                 <span key={type} data-drag-header onMouseEnter={() => setPeek(type)} onMouseLeave={() => setPeek(null)}
                   className={`relative flex w-[170px] flex-col gap-2 overflow-hidden rounded-md border p-2 ${peek === type ? 'border-(--neutral-500)' : 'border-(--neutral-700)'}`}>
                   <span className="line-clamp-2 min-h-[2lh] text-caption-medium text-(--fg-secondary)">{MODULES[type].title}</span>
-                  <span className={`flex w-full items-center justify-center overflow-hidden rounded-md bg-[#19191f] ${peek === type && preview ? 'h-[190px]' : 'h-[72px]'}`}>
-                    {peek === type && preview
-                      ? <span inert aria-hidden className="pointer-events-none block h-[345px] w-[280px] shrink-0 p-2 [zoom:0.55]">{preview(type)}</span>
+                  <span className={`flex w-full items-center justify-center overflow-hidden rounded-md bg-[#19191f] ${peek === type ? 'h-[190px] p-2' : 'h-[72px]'}`}>
+                    {peek === type
+                      ? <ModuleThumbnail type={type} />
                       : <Cube className="size-8 text-(--neutral-400)" aria-hidden />}
                   </span>
                   <span id={`shelf-${type}`} className="flex w-full items-center gap-2"><ModuleByline by={by} on={addedOn[type]} /></span>
-                  {/* the whole card: drawn over it, so the thumbnail's own rows and buttons are never nested in a button */}
+                  {/* the whole card is the button, drawn over it */}
                   <button type="button" aria-label={`Add ${MODULES[type].title} to the map`} aria-describedby={`shelf-${type}`} onPointerDown={press(type)} onFocus={() => setPeek(type)} onBlur={() => setPeek(null)}
                     onClick={(e) => { if (dragged.current && e.detail) return; dockAt(suggestedArea(type), type); setPeek(null); e.currentTarget.blur() }}
                     className="absolute inset-0 cursor-grab touch-none rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:cursor-grabbing" />

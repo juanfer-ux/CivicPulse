@@ -43,7 +43,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
   useEffect(() => void window.dispatchEvent(new Event('civic:float')), [left.length, bottom.length, openKind, history])
   if (!on) return null
 
-  /** A module's content for a case: drawn in the docked card, and small as its thumbnail on the shelf. */
+  /** A docked module's content for a case. */
   const body = (type: ModuleType, area: Area, id: string | null) => {
     const problem = id ? problems.find((p) => p.id === id) : undefined
     const incident = !problem && id && openIncident?.id === id ? openIncident : undefined // an incident (it offers only the nearby recurrences)
@@ -111,7 +111,7 @@ export function ModuleDock({ problems, openProblemId, openDetail, openKind, open
       {openKind && (
         // the button sits at the map's bottom left, above the bottom strip (owner's Figma, 2026-12-08)
         <div className="absolute z-30 hidden desk:flex" style={{ left: 'var(--col-left)', bottom: 'calc(var(--dock-b, 0px) + 6px)' }}>
-          <ModulesButton preview={(type) => body(type, 'left', openProblemId ?? openIncident?.id ?? null)} />
+          <ModulesButton />
         </div>
       )}
       {bottom.length > 0 && (

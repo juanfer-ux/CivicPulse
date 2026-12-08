@@ -37,11 +37,11 @@ describe('AI modules button', () => {
   })
   it('grows the focused card into a thumbnail of the module, without a click', () => {
     function Open() { const { setOpen } = useModules(); return <button onClick={() => setOpen({ id: 'p', kind: 'recurrence' })}>open</button> }
-    render(<ModulesProvider conversation={1}><Open /><ModulesButton preview={(type) => <p>thumbnail {type}</p>} /></ModulesProvider>)
+    render(<ModulesProvider conversation={1}><Open /><ModulesButton /></ModulesProvider>)
     fireEvent.click(screen.getByText('open'))
-    expect(screen.queryByText(/thumbnail/)).toBeNull()
+    expect(document.querySelector('[data-thumbnail]')).toBeNull()
     fireEvent.focus(screen.getByLabelText('Add Nearby recurrences to the map'))
-    expect(screen.getByText('thumbnail nearby')).toBeTruthy()
+    expect(document.querySelector('[data-thumbnail="nearby"]')).toBeTruthy()
   })
   it('does not sparkle again just because it reappears', () => {
     const view = render(<Screen />)

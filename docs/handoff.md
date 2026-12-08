@@ -4,6 +4,10 @@
 
 For a new session (local or cloud) that has no memory of the earlier chats. Updated 2026-11-30. This is the only place for "where did we stop"; the decisions and the specs live in their own documents.
 
+## Strip layout, thumbnails and case header (2026-12-08)
+
+Live: blueprint thumbnails on the shelf; lists in the bottom strip follow `stripColumns` (picked by quiz, `/#module-quiz`, `/#module-strip`); the case header has the panel's right line and keeps the category. Open: title and AI note on one line in the strip; facts and text modules do not exist yet.
+
 ## AI modules shelf cards (2026-12-08)
 
 Live: whole-card drag, byline and date, thumbnail on pointing (details in [design.md](design.md)). Galleries: `/#module-authors`, `/#module-previews`. Open: the 11 / 15, 5 % text on the cards is not a text style; added modules are not stored, so the author is always the signed-in person; no operator photos.
