@@ -23,8 +23,12 @@ const buttonVariants = cva(
         icon: "size-(--control-icon)",
         "icon-lg": "size-(--control-icon-lg)",
       },
+      padding: { default: "", none: "" }, // Figma Button `padding` (owner, 2026-12-07): `none` takes the sides off a small button (any style), or a link at default, large and the two icon sizes, so its label lines up with the edge of what holds it
     },
     compoundVariants: [
+      { size: "sm", padding: "none", className: "px-0" },
+      { variant: "link", size: ["default", "lg"], padding: "none", className: "px-0" },
+      { variant: "link", size: ["icon", "icon-lg"], padding: "none", className: "w-auto" }, // the square becomes as wide as its icon, the height stays
       // Secondary with a label (Figma, 2026-11-05): no fill in any state, only a 0.5 px neutral-100 outline (the default border width, so no extra class) (white on hover with the label in brand-primary, neutral-300 when disabled); on focus the outline goes (the 3 px ring stays). The fills Figma draws on its focus and disabled variants are switched off there. The icon sizes keep the neutral-500 fill and have no outline.
       { variant: "secondary", size: ["sm", "default", "lg"], className: "bg-transparent border-(--neutral-100) hover:border-(--white) hover:text-(--fg-emphasis) focus-visible:border-transparent disabled:border-(--neutral-300)" },
     ],
@@ -39,6 +43,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  padding,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> &
@@ -52,7 +57,7 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, padding, className }))}
       {...props}
     />
   )

@@ -417,10 +417,10 @@ function Menu_({ collapsed, chats, activeId, exploring, onPick, onNew, cases, on
   return (
     <div className="flex h-full flex-col justify-between">
       <div className="flex min-h-0 flex-col">
-        <div className={`flex shrink-0 items-center desk:rounded-tl-lg ${collapsed ? 'h-13 justify-center bg-(--neutral-900)' : 'h-13 justify-between bg-(--neutral-800) px-2.5'}`}> {/* Figma Brand header (owner, 2026-12-05): 52 px high, expanded and collapsed, level with the app header (56 until then; 60 and 70 before) */}
+        <div className={`flex shrink-0 items-center desk:rounded-tl-lg ${collapsed ? 'h-14 justify-center bg-(--neutral-900)' : 'h-14 justify-between bg-(--neutral-800) px-2.5'}`}> {/* Figma Brand header (owner, 2026-12-07): 56 px high, level with the app header (52 from 2026-12-05) */}
           <Brand collapsed={collapsed} />
           {!collapsed && onToggle && (
-            <Button variant="ghost" className="h-11 w-10 gap-2 px-2 justify-center text-(--neutral-100)" aria-label={floating ? 'Keep menu open' : 'Collapse menu'} title={floating ? 'Keep menu open' : 'Collapse menu'} onClick={onToggle}>
+            <Button variant="ghost" className={`h-11 w-10 gap-2 px-2 justify-center text-(--neutral-100) ${floating ? 'max-xlarge:hidden' : ''}`} /* the expand button of the peeking menu is for Extra large only (owner, 2026-12-07); the collapse button of an open menu stays, or there would be no way back */ aria-label={floating ? 'Keep menu open' : 'Collapse menu'} title={floating ? 'Keep menu open' : 'Collapse menu'} onClick={onToggle}>
               <SidebarSimple weight="regular" className={`size-5 shrink-0 ${floating ? '-scale-x-100' : ''}`} />
             </Button>
           )}
@@ -658,17 +658,19 @@ export function Sidebar(props: Chats & { initialCollapsed?: boolean }) { // init
   const phone: Chats = { ...props, onPick: (id) => (props.onPick(id), setOpen(false)), onNew: () => (props.onNew(), setOpen(false)), onNewCase: () => (props.onNewCase(), setOpen(false)), onOpenRecurrence: (id) => (props.onOpenRecurrence?.(id), setOpen(false)), onOpenIncident: (id) => (props.onOpenIncident?.(id), setOpen(false)) }
 
   const railSlot = useRailSlot()
-  // The collapsed sidebar is its logo box in the agent panel's header row (owner's Figma, 2026-11-20; a 70 px rail down the panel before): the logo expands the sidebar.
+  // The collapsed sidebar is its logo box in the app header (Figma Header > Logo, owner 2026-12-07): the mark and wordmark always show and do nothing; only the menu button beside them opens the sidebar (pointing at it peeks, a click keeps it).
   const rail =
     collapsed && railSlot
       ? createPortal(
-          <Button variant="ghost" className="group h-full w-[209px] justify-start gap-[11.03px] rounded-none border-0 bg-(--black-extreme) px-[17.53px] hover:bg-(--black-extreme)" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* Figma Header's logo box (owner, 2026-11-30): 56 x 56, `black` (`neutral-800` for part of that day), the 32 px mark; the only line is the header row's own, under it. Before: 70 x 68, 40 px mark, lines at the right and under it. */}
-            <span className="grid size-8 shrink-0 place-items-center"> {/* the mark (32 px) swaps for the expand icon on hover; the wordmark stays (Figma Header > Logo, 209 x 52, owner's Figma V3, 2026-12-07) */}
-              <img src={mark} alt="" width={32} height={32} className="group-hover:hidden group-focus-visible:hidden" />
-              <SidebarSimple weight="regular" className="hidden size-5 -scale-x-100 group-hover:block group-focus-visible:block" aria-hidden />
-            </span>
-            <img src={wordmark} alt="Civic Pulse" width={130.76} height={9.93} className="shrink-0" />
-          </Button>,
+          <div className="flex h-full w-[260.9px] items-center pl-[10px]">
+            <div className="flex w-[188.9px] shrink-0 items-center gap-[11.03px] px-[7.53px]">
+              <img src={mark} alt="" width={32} height={32} />
+              <img src={wordmark} alt="Civic Pulse" width={130.76} height={9.93} className="shrink-0" />
+            </div>
+            <Button size="icon" variant="ghost" className="ml-[26px] size-8" aria-label="Expand menu" title="Expand menu" onClick={toggle} onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={hideSoon}> {/* the 20 px icon sits 32 px from the logo and 10 px from the end, as in Figma; the 32 px button around it takes 6 of each */}
+              <SidebarSimple weight="regular" className="size-5 -scale-x-100 text-(--neutral-200)" aria-hidden />
+            </Button>
+          </div>,
           railSlot,
         )
       : null
